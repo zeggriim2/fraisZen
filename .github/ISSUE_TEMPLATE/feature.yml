@@ -25,8 +25,8 @@ body:
       value: |
         - [ ] 
         - [ ] Tests ajoutés ou adaptés
-        - [ ] `make test` passe
-        - [ ] `make analyse` passe
+        - [ ] `task test` passe
+        - [ ] `task analyse` passe
     validations:
       required: true
   - type: textarea

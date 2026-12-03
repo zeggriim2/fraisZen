@@ -48,7 +48,7 @@ Déclencheur : issue ouverte avec le label `ready-for-dev`.
 5. Ajouter ou modifier les tests nécessaires.
 6. Implémenter la fonctionnalité ou le correctif.
 7. Démarrer l’environnement Docker.
-8. Lancer les tests et contrôles qualité via `make`/Docker.
+8. Lancer les tests et contrôles qualité via `task`/Docker.
 9. Corriger jusqu’à obtention d’un état vert ou documenter le blocage.
 10. Pousser la branche.
 11. Créer une PR **draft** vers `develop`.
@@ -87,24 +87,24 @@ Après correction : relancer les checks Docker, pousser, retirer `need-rework`, 
 
 ## Commandes Docker de référence
 
-Les commandes officielles du repo passent par le `makefile` et Docker Compose :
+Les commandes officielles du repo passent par le `Taskfile.yml` et Docker Compose :
 
 ```bash
-make up
-make test
-make test-browser
-make lint
-make phpstan
-make psalm
-make typecheck
-make actionlint
-make analyse
+task up
+task test
+task test-browser
+task lint
+task phpstan
+task psalm
+task typecheck
+task actionlint
+task analyse
 ```
 
 La commande globale actuelle est :
 
 ```bash
-make analyse
+task analyse
 ```
 
 Elle exécute :
@@ -116,14 +116,14 @@ lint → phpstan → psalm → typecheck → hadolint → actionlint
 Pour les tests backend :
 
 ```bash
-make test
+task test
 ```
 
 Pour les tests browser :
 
 ```bash
-make playwright-install
-make test-browser
+task playwright-install
+task test-browser
 ```
 
 ## GitHub Actions

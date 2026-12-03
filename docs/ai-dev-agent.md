@@ -59,19 +59,19 @@ Zeggriim <lilian.dorazio@hotmail.fr>
 
 ## Checks Docker
 
-Utiliser les commandes du `makefile` :
+Utiliser les commandes du `Taskfile.yml` :
 
 ```bash
-make up
-make test
-make analyse
+task up
+task test
+task analyse
 ```
 
 Si nécessaire :
 
 ```bash
-make playwright-install
-make test-browser
+task playwright-install
+task test-browser
 ```
 
 Ne jamais prétendre qu’un test a été exécuté si la commande n’a pas réellement tourné.

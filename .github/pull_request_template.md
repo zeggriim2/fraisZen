@@ -12,9 +12,9 @@ Closes #
 
 ## Tests exécutés
 
-- [ ] `make test`
-- [ ] `make analyse`
-- [ ] `make playwright-install && make test-browser` si parcours browser concerné
+- [ ] `task test`
+- [ ] `task analyse`
+- [ ] `task playwright-install && task test-browser` si parcours browser concerné
 - [ ] CI GitHub vérifiée
 
 ## Sécurité / RGPD

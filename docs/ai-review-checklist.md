@@ -11,8 +11,8 @@
 
 - [ ] Tests unitaires ajoutés ou adaptés.
 - [ ] Tests browser ajoutés si le parcours utilisateur est touché.
-- [ ] `make test` exécuté ou CI équivalente vérifiée.
-- [ ] `make analyse` exécuté ou CI équivalente vérifiée.
+- [ ] `task test` exécuté ou CI équivalente vérifiée.
+- [ ] `task analyse` exécuté ou CI équivalente vérifiée.
 - [ ] Les résultats sont documentés dans la PR.
 
 ## Sécurité

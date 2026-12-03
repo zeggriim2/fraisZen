@@ -28,7 +28,7 @@ Cette documentation décrit l’organisation technique réelle du dépôt FraisZ
 
 ### Infrastructure locale
 
-Le développement local passe par Docker Compose. Les commandes projet sont exposées par le `makefile` et doivent être lancées via `make`.
+Le développement local passe par Docker Compose. Les commandes projet sont exposées par le `Taskfile.yml` et doivent être lancées via `task`.
 
 ## Architecture générale
 
@@ -373,38 +373,38 @@ Les variables importantes incluent :
 
 Aucun secret ne doit être commité. Les fichiers `.env` locaux et secrets réels restent hors versionnement.
 
-## Commandes Makefile utiles
+## Commandes Task utiles
 
-Toutes les commandes projet doivent passer par `make`.
+Toutes les commandes projet doivent passer par `task`.
 
 ```bash
-make start              # build des images puis démarrage
-make up                 # démarrage sans rebuild
-make down               # arrêt des conteneurs
-make logs               # logs Docker Compose
-make bash               # shell bash dans le conteneur php
-make sh                 # shell sh dans le conteneur php
-make vendor             # composer install depuis le conteneur php
-make composer c='...'   # commande Composer dans le conteneur php
-make sf c='...'         # commande Symfony bin/console dans le conteneur php
-make cc                 # clear cache
-make fixtures           # reset DB + migrations + fixtures
-make test               # tests unitaires Pest
-make test-browser       # tests browser Pest/Playwright
-make typecheck          # TypeScript via le service node
-make analyse            # lint + PHPStan + Psalm + TypeScript + Hadolint + Actionlint
+task start              # build des images puis démarrage
+task up                 # démarrage sans rebuild
+task down               # arrêt des conteneurs
+task logs               # logs Docker Compose
+task bash               # shell bash dans le conteneur php
+task sh                 # shell sh dans le conteneur php
+task vendor             # composer install depuis le conteneur php
+task composer -- ...    # commande Composer dans le conteneur php
+task sf -- ...          # commande Symfony bin/console dans le conteneur php
+task cc                 # clear cache
+task fixtures           # reset DB + migrations + fixtures
+task test               # tests unitaires Pest
+task test-browser       # tests browser Pest/Playwright
+task typecheck          # TypeScript via le service node
+task analyse            # lint + PHPStan + Psalm + TypeScript + Hadolint + Actionlint
 ```
 
 ## Tests et qualité
 
 ### Tests
 
-- `make test` lance les tests unitaires Pest dans `tests/Unit/` avec `APP_ENV=test`.
-- `make test-browser` lance les tests navigateur dans `tests/Browser/`.
+- `task test` lance les tests unitaires Pest dans `tests/Unit/` avec `APP_ENV=test`.
+- `task test-browser` lance les tests navigateur dans `tests/Browser/`.
 
 ### Analyse qualité
 
-`make analyse` agrège :
+`task analyse` agrège :
 
 - PHP CS Fixer en dry-run ;
 - PHPStan ;
@@ -487,7 +487,7 @@ Pour toute contribution automatisée :
 3. créer une branche par issue contenant le numéro d’issue ;
 4. ouvrir une PR vers `develop` ;
 5. lier explicitement la PR avec `Issue: #XX` et `Closes #XX` ;
-6. exécuter les vérifications via Docker/Makefile ;
+6. exécuter les vérifications via Docker/Taskfile ;
 7. ne pas installer PHP, Composer ou Node directement sur l’hôte ;
 8. ne jamais merger automatiquement ;
 9. documenter dans la PR les commandes réellement exécutées et leurs résultats ;
@@ -503,7 +503,7 @@ Flux recommandé :
 4. implémenter dans le contexte borné concerné ;
 5. garder les contrôleurs minces ;
 6. mettre à jour les types et clients frontend si l’API change ;
-7. lancer `make test` puis `make analyse` ;
+7. lancer `task test` puis `task analyse` ;
 8. ouvrir une PR draft vers `develop`.
 
 Pour une tâche purement documentation, aucun test applicatif nouveau n’est requis, mais les commandes projet demandées par l’issue doivent être exécutées et reportées.

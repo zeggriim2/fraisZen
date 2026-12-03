@@ -65,6 +65,7 @@
 ### Prérequis
 
 - [Docker](https://www.docker.com/) + Docker Compose v2.10+
+- [Task](https://taskfile.dev/) 3+ (`brew install go-task`) — lanceur de commandes du projet (`task --list`)
 - [Node.js](https://nodejs.org/) 20+ (pour le frontend en dehors de Docker)
 
 ### Installation
@@ -75,10 +76,10 @@ git clone git@github.com:zeggriim2/fraisZen.git
 cd fraisZen
 
 # 2. Construire les images et démarrer les conteneurs
-make start
+task start
 
 # 3. Charger les données de test
-make fixtures
+task fixtures
 
 # 4. Démarrer le serveur de développement frontend (dans un autre terminal)
 cd frontend && npm install && npm run dev
@@ -100,20 +101,20 @@ L'application est accessible sur **https://localhost** (certificat TLS auto-sign
 ## Commandes disponibles
 
 ```bash
-make start          # build + démarrage des conteneurs
-make up             # démarrage sans rebuild
-make down           # arrêt des conteneurs
-make logs           # logs en temps réel
-make bash           # shell dans le conteneur FrankenPHP
+task start          # build + démarrage des conteneurs
+task up             # démarrage sans rebuild
+task down           # arrêt des conteneurs
+task logs           # logs en temps réel
+task bash           # shell dans le conteneur FrankenPHP
 
-make fixtures       # reset BDD + jeu de données complet
-make cc             # vider le cache Symfony
-make sf c='...'     # exécuter une commande bin/console
-make composer c='...'  # exécuter une commande composer
+task fixtures       # reset BDD + jeu de données complet
+task cc             # vider le cache Symfony
+task sf -- ...      # exécuter une commande bin/console
+task composer -- ... # exécuter une commande composer
 
-make test           # tests unitaires Pest
-make test-browser   # tests Playwright (navigateur)
-make analyse        # lint + PHPStan + Psalm + TypeScript + Dockerfile
+task test           # tests unitaires Pest
+task test-browser   # tests Playwright (navigateur)
+task analyse        # lint + PHPStan + Psalm + TypeScript + Dockerfile
 ```
 
 ---
@@ -147,9 +148,9 @@ src/
 ## Tests
 
 ```bash
-make test              # tests unitaires (Pest)
-make test-browser      # tests navigateur (Playwright)
-make analyse           # analyse statique complète
+task test              # tests unitaires (Pest)
+task test-browser      # tests navigateur (Playwright)
+task analyse           # analyse statique complète
 ```
 
 La CI vérifie à chaque push : PHP CS Fixer · PHPStan (niveau 5) · Psalm · TypeScript · Hadolint · tests Pest · tests Playwright.
