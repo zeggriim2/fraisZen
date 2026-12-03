@@ -24,7 +24,11 @@ RUN <<-EOF
 	apt-get install -y --no-install-recommends \
 		file \
 		git \
-		make
+		make \
+		poppler-utils \
+		tesseract-ocr \
+		tesseract-ocr-eng \
+		tesseract-ocr-fra
 	install-php-extensions \
 		@composer \
 		apcu \
@@ -53,7 +57,7 @@ COPY --link frankenphp/Caddyfile /etc/frankenphp/Caddyfile
 
 ENTRYPOINT ["docker-entrypoint"]
 
-HEALTHCHECK --start-period=60s CMD php -r 'exit(false === @file_get_contents("http://localhost:2019/metrics", context: stream_context_create(["http" => ["timeout" => 5]])) ? 1 : 0);'
+HEALTHCHECK --start-period=60s CMD ["php", "-r", "exit(false === @file_get_contents('http://localhost:2019/metrics', context: stream_context_create(['http' => ['timeout' => 5]])) ? 1 : 0);"]
 CMD [ "frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile" ]
 
 # Dev FrankenPHP image
@@ -181,7 +185,7 @@ ENV XDG_CONFIG_HOME=/config XDG_DATA_HOME=/data
 # hadolint ignore=DL3008
 RUN <<-EOF
 	apt-get update
-	apt-get install -y --no-install-recommends openssl
+	apt-get install -y --no-install-recommends openssl poppler-utils tesseract-ocr tesseract-ocr-eng tesseract-ocr-fra
 	rm -rf /var/lib/apt/lists/*
 	mkdir -p /data/caddy /config/caddy
 	chown -R www-data:www-data /data /config
@@ -199,11 +203,11 @@ COPY --link --chmod=755 frankenphp/docker-entrypoint.sh /usr/local/bin/docker-en
 
 VOLUME /app/var/
 
-USER www-data
+USER 33:33
 
 WORKDIR /app
 
 ENTRYPOINT ["docker-entrypoint"]
 
-HEALTHCHECK --start-period=60s CMD php -r 'exit(false === @file_get_contents("http://localhost:2019/metrics", context: stream_context_create(["http" => ["timeout" => 5]])) ? 1 : 0);'
+HEALTHCHECK --start-period=60s CMD ["php", "-r", "exit(false === @file_get_contents('http://localhost:2019/metrics', context: stream_context_create(['http' => ['timeout' => 5]])) ? 1 : 0);"]
 CMD [ "frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile" ]

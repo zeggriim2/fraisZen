@@ -1,25 +1,13 @@
 <template>
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
-    <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" @click="$emit('close')" />
+  <BaseModal max-width="xl" @close="$emit('close')">
+    <template #title>Trajets récurrents</template>
+    <template #subtitle>Vos habitudes, planifiées en quelques instants.</template>
 
-    <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col">
-      <!-- Header -->
-      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-        <div>
-          <h2 class="text-base font-semibold text-gray-900">Générer des trajets</h2>
-          <p class="text-xs text-gray-400 mt-0.5">Créez plusieurs trajets d'un coup sur une plage de dates</p>
-        </div>
-        <button @click="$emit('close')" class="text-gray-400 hover:text-gray-600 transition-colors">
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="overflow-y-auto flex-1 px-6 py-5 space-y-5">
+    <div ref="stepHeading" tabindex="-1" class="workflow-steps" aria-label="Étapes de création"><span v-for="(label,index) in ['Votre rythme','Votre trajet','Vérification']" :key="label" :class="{active:step === index + 1, complete:step > index + 1}" :aria-current="step === index + 1 ? 'step' : undefined"><b>{{ step > index + 1 ? '✓' : index + 1 }}</b>{{ label }}</span></div>
+    <div class="recurring-form space-y-5">
 
         <!-- Étape 1 : plage de dates -->
-        <section>
+        <section v-show="step === 1">
           <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">1. Période</h3>
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -36,14 +24,15 @@
         </section>
 
         <!-- Étape 2 : jours de la semaine -->
-        <section>
+        <section v-show="step === 1">
           <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">2. Jours travaillés</h3>
           <div class="flex gap-2 flex-wrap">
             <button v-for="d in weekDays" :key="d.value"
               type="button"
+              :aria-pressed="form.weekDays.includes(d.value)"
               @click="toggleDay(d.value)"
               :class="[
-                'px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors',
+                'weekday-choice',
                 form.weekDays.includes(d.value)
                   ? 'bg-indigo-600 text-white border-indigo-600'
                   : 'bg-white text-gray-600 border-gray-200 hover:border-indigo-300'
@@ -55,8 +44,8 @@
         </section>
 
         <!-- Étape 3 : trajet -->
-        <section>
-          <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">3. Trajet</h3>
+        <section v-show="step === 2">
+          <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Votre itinéraire</h3>
 
           <!-- Sélecteur de trajet favori -->
           <div v-if="loadingRoutes" class="flex items-center gap-2 text-sm text-gray-400 py-2">
@@ -124,20 +113,19 @@
             </div>
           </div>
 
-          <div v-if="form.vehicleType === 'car'" class="flex items-center justify-between p-3 rounded-xl border border-gray-200 bg-gray-50 mt-3">
-            <div>
-              <p class="text-sm font-medium text-gray-700">Véhicule électrique</p>
-              <p class="text-xs text-gray-500 mt-0.5">Majoration de +20 % sur l'indemnité calculée</p>
-            </div>
-            <button type="button" @click="form.isElectric = !form.isElectric"
-              :class="['relative inline-flex h-6 w-11 items-center rounded-full transition-colors', form.isElectric ? 'bg-emerald-600' : 'bg-gray-300']">
-              <span :class="['inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform', form.isElectric ? 'translate-x-6' : 'translate-x-1']" />
-            </button>
-          </div>
+          <ToggleField
+            v-if="form.vehicleType === 'car'"
+            label="Véhicule électrique"
+            description="Majoration de +20 % sur l'indemnité calculée"
+            v-model="form.isElectric"
+            active-color="bg-emerald-600"
+            class="mt-3"
+          />
         </section>
 
         <!-- Aperçu des dates -->
-        <section v-if="previewDates.length || form.from">
+        <section v-show="step === 3">
+          <div class="recurring-preview"><span class="eyebrow">PRÊT À PLANIFIER</span><strong>{{ previewDates.length }} <small>trajets</small></strong><p>{{ form.departure || 'Départ' }} → {{ form.arrival || 'Arrivée' }}</p><div><span>{{ ((form.distanceKm || 0) * (form.roundTrip ? 2 : 1) * previewDates.length).toLocaleString('fr-FR') }} km au total</span><span>{{ form.roundTrip ? 'Aller-retour' : 'Aller simple' }}</span></div></div>
           <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
             Aperçu
             <span class="ml-2 font-bold text-indigo-600">{{ previewDates.length }} trajets</span>
@@ -161,30 +149,34 @@
         </section>
 
         <p v-if="error" class="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">{{ error }}</p>
-      </div>
 
-      <!-- Footer -->
-      <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between gap-3">
-        <button @click="$emit('close')"
+    </div>
+
+    <template #footer>
+      <div class="flex items-center justify-between gap-3">
+        <button @click="step > 1 ? step-- : $emit('close')"
           class="px-4 py-2 text-sm text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-          Annuler
+          {{ step > 1 ? '← Retour' : 'Annuler' }}
         </button>
-        <button @click="generate"
+        <button v-if="step < 3" class="primary-action" @click="step++" :disabled="step === 1 ? !previewDates.length : !canGenerate">Continuer →</button>
+        <button v-else @click="generate"
           :disabled="!canGenerate || generating"
           class="flex items-center gap-2 px-5 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition-colors">
           <div v-if="generating" class="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></div>
           {{ generating ? 'Génération…' : `Générer ${previewDates.length} trajet${previewDates.length > 1 ? 's' : ''}` }}
         </button>
       </div>
-    </div>
-  </div>
+    </template>
+  </BaseModal>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import { expenseApi, getPublicHolidays } from '@/api/expenseApi'
 import { personApi } from '@/api/personApi'
 import type { FavoriteRoute } from '@/types'
+import ToggleField from '@/components/ui/ToggleField.vue'
+import BaseModal from '@/components/ui/BaseModal.vue'
 
 const props = defineProps<{
   personId: string
@@ -197,6 +189,10 @@ const emit = defineEmits<{
   close: []
   generated: [count: number]
 }>()
+
+const step = ref(1)
+const stepHeading = ref<HTMLElement | null>(null)
+watch(step, async () => { await nextTick(); stepHeading.value?.focus() })
 
 const weekDays = [
   { value: 1, label: 'Lun' },

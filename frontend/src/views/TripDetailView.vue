@@ -1,7 +1,7 @@
 <template>
-  <div class="p-4 sm:p-6">
+  <div class="workspace-page trips-workspace">
     <!-- Header -->
-    <div class="flex items-center gap-3 mb-6">
+    <div class="workspace-title flex items-center gap-3 mb-6">
       <router-link to="/summary" class="text-gray-400 hover:text-gray-600 text-lg leading-none">←</router-link>
       <h2 class="text-xl font-semibold text-gray-900">Détail des trajets</h2>
       <span v-if="personStore.activePerson" class="text-sm text-gray-400">— {{ personStore.activePerson.fullName }}</span>
@@ -15,18 +15,18 @@
       <!-- Filtres -->
       <div class="flex flex-wrap gap-3 mb-6">
         <select v-model="selectedYear" @change="load"
-          class="rounded-lg border-gray-300 shadow-sm text-sm px-3 py-2">
+          class="trip-filter-select rounded-lg border-gray-300 shadow-sm text-sm px-3 py-2">
           <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
         </select>
 
         <select v-model="selectedMonth"
-          class="rounded-lg border-gray-300 shadow-sm text-sm px-3 py-2">
+          class="trip-filter-select rounded-lg border-gray-300 shadow-sm text-sm px-3 py-2">
           <option :value="0">Tous les mois</option>
           <option v-for="(label, i) in MONTHS" :key="i + 1" :value="i + 1">{{ label }}</option>
         </select>
 
         <select v-model="selectedCv"
-          class="rounded-lg border-gray-300 shadow-sm text-sm px-3 py-2">
+          class="trip-filter-select rounded-lg border-gray-300 shadow-sm text-sm px-3 py-2">
           <option :value="0">Toutes puissances</option>
           <option v-for="cv in [3, 4, 5, 6, 7]" :key="cv" :value="cv">{{ cv }} CV</option>
         </select>
@@ -112,6 +112,7 @@ import { useRoute } from 'vue-router'
 import { usePersonStore } from '@/stores/personStore'
 import { expenseApi } from '@/api/expenseApi'
 import type { TravelExpense } from '@/types'
+import { fmtEur } from '@/utils/formatting'
 
 const MONTHS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre']
 
@@ -179,7 +180,7 @@ function tripDeduction(t: TravelExpense): number {
 const totalKm = computed(() => filteredTrips.value.reduce((s, t) => s + t.distanceKm, 0))
 const totalDeduction = computed(() => filteredTrips.value.reduce((s, t) => s + tripDeduction(t), 0))
 
-const fmt = (v: number) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(v)
+const fmt = fmtEur
 
 async function load() {
   if (!personStore.activePerson) return

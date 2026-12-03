@@ -1,20 +1,10 @@
 <template>
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4" @click.self="$emit('close')">
-    <div class="absolute inset-0 bg-black/40 backdrop-blur-sm"></div>
-    <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col">
+  <BaseModal max-width="wide" @close="$emit('close')">
+    <template #title>{{ expense && !editing ? 'Détail' : expense ? 'Modifier' : 'Déclarer un frais' }}</template>
+    <template #subtitle>{{ formattedDate }}</template>
 
-      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-        <div>
-          <h2 class="text-lg font-semibold text-gray-900">{{ expense && !editing ? 'Détail' : expense ? 'Modifier' : 'Ajouter un frais' }}</h2>
-          <p class="text-sm text-gray-500 mt-0.5">{{ formattedDate }}</p>
-        </div>
-        <button @click="$emit('close')" class="p-2 rounded-lg hover:bg-gray-100">
-          <svg class="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <!-- Detail view -->
-      <div v-if="expense && !editing" class="flex-1 overflow-y-auto px-6 py-5 space-y-1">
+    <!-- Detail view -->
+    <div v-if="expense && !editing" class="space-y-1">
         <div class="flex items-center gap-2 mb-4">
           <span :class="['px-3 py-1 rounded-full text-sm font-medium', badgeClass(expense.type)]">
             {{ expenseIcon(expense.type) }} {{ expense.typeLabel }}
@@ -52,8 +42,8 @@
             </template>
             <template v-else>
               <label class="cursor-pointer text-sm text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
-                <span>📎</span>Attacher un PDF
-                <input type="file" accept=".pdf,application/pdf" class="sr-only" @change="(e) => attachReceiptToExisting(expense!.id, e)" />
+                <span>📎</span>Attacher un justificatif
+                <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" class="sr-only" @change="(e) => attachReceiptToExisting(expense!.id, e)" />
               </label>
             </template>
           </div>
@@ -61,6 +51,21 @@
         <template v-else-if="expense.type === 'remote_work'">
           <InfoRow label="Indemnité" :value="`${expense.amount.toFixed(2)} €`" />
         </template>
+        <div v-if="expense.type !== 'parking'" class="flex items-center gap-3 py-1">
+          <span class="text-sm text-gray-500 w-32 shrink-0">Justificatif</span>
+          <template v-if="expense.receiptFilename">
+            <button @click="viewReceipt(expense.id)" class="text-sm text-indigo-600 hover:underline flex items-center gap-1">
+              <span>📎</span>{{ expense.receiptFilename }}
+            </button>
+            <button @click="removeReceipt(expense.id)" class="text-xs text-red-400 hover:text-red-600 ml-auto">Supprimer</button>
+          </template>
+          <template v-else>
+            <label class="cursor-pointer text-sm text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+              <span>📎</span>Attacher un justificatif
+              <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" class="sr-only" @change="(e) => attachReceiptToExisting(expense!.id, e)" />
+            </label>
+          </template>
+        </div>
         <InfoRow v-if="expense.description" label="Description" :value="expense.description" />
         <div class="flex gap-3 pt-4">
           <button @click="startEdit" class="flex-1 px-4 py-2 bg-indigo-50 border border-indigo-100 rounded-lg text-sm font-medium text-indigo-600 hover:bg-indigo-100">Modifier</button>
@@ -70,7 +75,7 @@
       </div>
 
       <!-- Form -->
-      <div v-else class="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+      <div v-else class="expense-composer space-y-5">
 
         <!-- Active person indicator with favorite toggle -->
         <div v-if="personStore.activePerson" class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-gray-50 border border-gray-200">
@@ -86,17 +91,19 @@
           >★</button>
         </div>
 
-        <div v-if="!expense">
-          <label class="block text-sm font-medium text-gray-700 mb-2">Type de frais</label>
-          <div class="grid grid-cols-5 gap-2">
-            <button v-for="t in expenseTypes" :key="t.value" @click="form.type = t.value"
-              :class="['flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 text-xs font-medium transition-all',
+        <div class="expense-form-layout">
+        <aside v-if="!expense" class="expense-type-panel">
+          <label class="block text-sm font-medium text-gray-700 mb-2"><span class="step-index">01</span> Quel type de frais ?</label>
+          <div class="expense-type-list">
+            <button v-for="t in expenseTypes" :key="t.value" @click="form.type = t.value" :aria-pressed="form.type === t.value"
+              :class="['expense-type-option',
                 form.type === t.value ? t.activeClass : 'border-gray-200 text-gray-600 hover:border-gray-300']">
-              <span class="text-xl">{{ t.icon }}</span>{{ t.label }}
+              <AppIcon :name="typeIcons[t.value]" /><span>{{ t.label }}<small>{{ typeDescriptions[t.value] }}</small></span><span v-if="form.type === t.value" class="ml-auto">✓</span>
             </button>
           </div>
-        </div>
-
+        </aside>
+        <div class="expense-fields space-y-5">
+        <h3 class="form-section-title"><span class="step-index">{{ expense ? '01' : '02' }}</span> Les détails de votre frais</h3>
         <template v-if="form.type === 'travel'">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">Type de véhicule</label>
@@ -175,21 +182,19 @@
             </div>
           </div>
 
-          <div class="flex items-center justify-between p-3 rounded-xl border border-gray-200 bg-gray-50">
-            <div><p class="text-sm font-medium text-gray-700">Aller-retour</p><p class="text-xs text-gray-500 mt-0.5">La distance saisie sera multipliée par 2</p></div>
-            <button type="button" @click="form.roundTrip = !form.roundTrip"
-              :class="['relative inline-flex h-6 w-11 items-center rounded-full transition-colors', form.roundTrip ? 'bg-blue-600' : 'bg-gray-300']">
-              <span :class="['inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform', form.roundTrip ? 'translate-x-6' : 'translate-x-1']" />
-            </button>
-          </div>
+          <ToggleField
+            label="Aller-retour"
+            description="La distance saisie sera multipliée par 2"
+            v-model="form.roundTrip"
+          />
 
-          <div v-if="form.vehicleType === 'car'" class="flex items-center justify-between p-3 rounded-xl border border-gray-200 bg-gray-50">
-            <div><p class="text-sm font-medium text-gray-700">Véhicule électrique</p><p class="text-xs text-gray-500 mt-0.5">Majoration de +20 % sur l'indemnité calculée</p></div>
-            <button type="button" @click="form.isElectric = !form.isElectric"
-              :class="['relative inline-flex h-6 w-11 items-center rounded-full transition-colors', form.isElectric ? 'bg-emerald-600' : 'bg-gray-300']">
-              <span :class="['inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform', form.isElectric ? 'translate-x-6' : 'translate-x-1']" />
-            </button>
-          </div>
+          <ToggleField
+            v-if="form.vehicleType === 'car'"
+            label="Véhicule électrique"
+            description="Majoration de +20 % sur l'indemnité calculée"
+            v-model="form.isElectric"
+            active-color="bg-emerald-600"
+          />
 
           <!-- Save as favorite -->
           <div v-if="form.departure && form.arrival && !showSaveFavorite">
@@ -288,17 +293,19 @@
           <label class="block text-sm font-medium text-gray-700 mb-1.5">Description (optionnel)</label>
           <input v-model="form.description" type="text" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" placeholder="Motif, client…" />
         </div>
-        <p v-if="error" class="text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg">{{ error }}</p>
-      </div>
+        <p v-if="error" role="alert" class="text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg">{{ error }}</p>
+        </div></div>
+    </div>
 
-      <div v-if="!expense || editing" class="px-6 py-4 border-t border-gray-200 flex gap-3">
+    <template v-if="!expense || editing" #footer>
+      <div class="flex gap-3">
         <button @click="editing ? cancelEdit() : $emit('close')" class="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Annuler</button>
         <button @click="save" :disabled="saving" class="flex-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 rounded-lg text-sm font-medium text-white">
           {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
         </button>
       </div>
-    </div>
-  </div>
+    </template>
+  </BaseModal>
 </template>
 
 <script setup lang="ts">
@@ -307,8 +314,12 @@ import { useExpenseStore } from '@/stores/expenseStore'
 import { usePersonStore } from '@/stores/personStore'
 import { useAuthStore } from '@/stores/authStore'
 import { expenseApi } from '@/api/expenseApi'
+import { EXPENSE_TYPES, VEHICLE_TYPES, expenseBadgeClass, expenseIcon, vehicleLabel } from '@/utils/expense'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import BaseModal from '@/components/ui/BaseModal.vue'
 import type { Expense, TravelExpense, TollExpense, MealExpense, ParkingExpense, VehicleType } from '@/types'
 import InfoRow from '@/components/ui/InfoRow.vue'
+import ToggleField from '@/components/ui/ToggleField.vue'
 import { useRouteDistance } from '@/composables/useRouteDistance'
 import { useFavoriteRoutes } from '@/composables/useFavoriteRoutes'
 import AddressAutocompleteInput from '@/components/ui/AddressAutocompleteInput.vue'
@@ -320,6 +331,8 @@ const emit = defineEmits<{ close: []; saved: []; duplicate: [expense: Expense] }
 const expenseStore = useExpenseStore()
 const personStore = usePersonStore()
 const authStore = useAuthStore()
+const typeIcons: Record<string, string> = { travel: 'car', remote_work: 'home', toll: 'receipt', meal: 'receipt', parking: 'car' }
+const typeDescriptions: Record<string, string> = { travel: 'Vos déplacements professionnels', remote_work: 'Une journée à domicile', toll: 'Autoroutes et péages', meal: 'Vos repas professionnels', parking: 'Stationnement et parking' }
 const editing = ref(false)
 const saving = ref(false)
 const error = ref('')
@@ -512,30 +525,10 @@ function cancelEdit() {
   editing.value = false
 }
 
-const expenseTypes = [
-  { value: 'travel' as const, label: 'Trajet', icon: '🚗', activeClass: 'border-blue-500 bg-blue-50 text-blue-700' },
-  { value: 'remote_work' as const, label: 'Télétravail', icon: '🏠', activeClass: 'border-emerald-500 bg-emerald-50 text-emerald-700' },
-  { value: 'toll' as const, label: 'Péage', icon: '🛣️', activeClass: 'border-amber-500 bg-amber-50 text-amber-700' },
-  { value: 'meal' as const, label: 'Repas', icon: '🍽️', activeClass: 'border-orange-500 bg-orange-50 text-orange-700' },
-  { value: 'parking' as const, label: 'Parking', icon: '🅿️', activeClass: 'border-rose-500 bg-rose-50 text-rose-700' },
-]
-
-const vehicleTypes = [
-  { value: 'car' as VehicleType, label: 'Voiture', icon: '🚗' },
-  { value: 'motorcycle' as VehicleType, label: 'Moto', icon: '🏍️' },
-  { value: 'moped' as VehicleType, label: 'Cyclomoteur', icon: '🛵' },
-]
-
-function vehicleTypeLabel(vt: VehicleType): string {
-  return ({ car: 'Voiture', motorcycle: 'Moto', moped: 'Cyclomoteur' } as Record<VehicleType, string>)[vt] ?? vt
-}
-
-function badgeClass(type: string) {
-  return ({ travel: 'bg-blue-100 text-blue-700', remote_work: 'bg-emerald-100 text-emerald-700', toll: 'bg-amber-100 text-amber-700', meal: 'bg-orange-100 text-orange-700', parking: 'bg-rose-100 text-rose-700' } as Record<string, string>)[type] ?? ''
-}
-function expenseIcon(type: string) {
-  return ({ travel: '🚗', remote_work: '🏠', toll: '🛣️', meal: '🍽️', parking: '🅿️' } as Record<string, string>)[type] ?? '📌'
-}
+const expenseTypes = EXPENSE_TYPES
+const vehicleTypes = VEHICLE_TYPES
+const vehicleTypeLabel = vehicleLabel
+const badgeClass = expenseBadgeClass
 
 async function save() {
   error.value = ''

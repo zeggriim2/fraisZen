@@ -10,7 +10,7 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 - **Doctrine ORM 3.6** with **MySQL 8** (default in `compose.yaml`)
 - **Symfony Messenger** — dual bus CQRS (`command.bus` / `query.bus`)
 - **dompdf/dompdf** — PDF generation for expense export
-- **Docker Compose** for local development; all dev commands run inside containers via `make`
+- **Docker Compose** for local development; all dev commands run inside containers via `task`
 
 **Frontend** (`frontend/`)
 - **Vue 3** (Composition API + `<script setup>`)
@@ -21,24 +21,44 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 
 ## Common Commands
 
-All commands run via `make`. The app runs inside Docker — do not invoke `php`/`composer`/`bin/console` directly on the host.
+All commands run via `task`. The app runs inside Docker — do not invoke `php`/`composer`/`bin/console` directly on the host. Commands are defined in `Taskfile.yml` (`task --list` to see them); pass extra arguments after `--`.
 
 ```bash
-make start          # build images + start containers
-make up             # start containers (no rebuild)
-make down           # stop containers
-make logs           # tail container logs
-make sh             # shell into the FrankenPHP container
-make bash           # bash into the FrankenPHP container
+task start          # build images + start containers
+task up             # start containers (no rebuild)
+task down           # stop containers
+task logs           # tail container logs
+task sh             # shell into the FrankenPHP container
+task bash           # bash into the FrankenPHP container
 
-make vendor         # install dependencies (composer install from lock)
-make composer c='require symfony/validator'  # run any composer command
-make sf c='make:entity Foo'                  # run any bin/console command
-make cc             # clear Symfony cache
+task vendor         # install dependencies (composer install from lock)
+task composer -- require symfony/validator  # run any composer command
+task sf -- make:entity Foo                  # run any bin/console command
+task cc             # clear Symfony cache
 
-make test           # run PHPUnit
-make test c='tests/Unit/FooTest.php'         # run a single test file
+task test           # run PHPUnit
+task test -- tests/Unit/FooTest.php         # run a single test file
 ```
+
+## Project Skills
+
+Project-specific skills live in `.agents/skills/` and provide task workflows. They complement the mandatory rules in this file; they do not replace or weaken them.
+
+- Use `.agents/skills/api-developer/SKILL.md` when creating, changing, debugging, or reviewing an HTTP endpoint, controller, JSON contract, command, query, or API-facing use case.
+- Use `.agents/skills/frontend-developer/SKILL.md` for Vue views, reusable components, stores, routes, frontend API clients, responsive design, themes, or accessibility work.
+- Use `.agents/skills/ddd-cqrs-reviewer/SKILL.md` to review backend architecture before delivering a significant backend change or when layer responsibilities are uncertain.
+- Use `.agents/skills/doctrine-migration/SKILL.md` for entity mappings, repositories, schema changes, STI changes, constraints, indexes, or Doctrine migrations.
+- Use `.agents/skills/source-command-check-analyse/SKILL.md` for the complete project quality analysis.
+- Use `.agents/skills/source-command-commit/SKILL.md` when the user asks to prepare or create a commit.
+
+### Cross-cutting delivery rules
+
+- Every endpoint accessing a user-owned or person-owned resource must verify ownership.
+- Keep API response contracts typed in PHP and in `frontend/src/types/index.ts` when consumed by Vue.
+- Never modify a migration that has already been deployed or merged; create a new migration instead.
+- Any modified user-facing flow must remain usable in light mode, dark mode, desktop, and mobile layouts.
+- Prefer a reusable component when the same behavior is used on multiple pages.
+- Before delivery, run the quality checks for every modified layer.
 
 ## Architecture
 
@@ -77,6 +97,18 @@ Infrastructure/
   Persistence/   # Doctrine repository implementations
 ```
 
+### Mandatory DDD/CQRS boundaries
+
+- HTTP controllers are inbound adapters only. They may parse HTTP input, perform authentication/authorization, dispatch one command or query, and build the HTTP response.
+- Controllers must not contain business rules, repository calls, entity mutations, persistence, filesystem access, OCR processing, calculations, filtering, pagination logic, or response-model assembly.
+- Every state change is represented by a command and handled in `Application/Command/<UseCase>/` through `command.bus`.
+- Every read is represented by a query and handled in `Application/Query/<UseCase>/` through `query.bus`.
+- Command and query handlers orchestrate use cases and depend on Domain or Application interfaces. They must not depend on Symfony HTTP classes.
+- External I/O such as filesystem, OCR, email, payment, or third-party APIs is exposed as an Application port and implemented by an Infrastructure adapter.
+- Domain objects contain business invariants and never import Symfony, HTTP requests, uploaded files, or infrastructure services.
+- Add unit tests at the handler/use-case boundary. Test infrastructure adapters separately when their mapping or I/O behavior is significant.
+- Before completing backend work, inspect every modified controller and reject the change if it does more than transport mapping, authorization, bus dispatch, and response construction.
+
 **Expense STI hierarchy** (Doctrine Single Table Inheritance):
 - `Expense` (base) → `TravelExpense`, `RemoteWorkExpense`, `TollExpense`, `MealExpense`
 - `KilometricAllowanceCalculator` — barème kilométrique 2024 (3–7 CV, voiture/moto, électrique +20%)
@@ -107,8 +139,8 @@ The `Dockerfile` uses multi-stage builds: `frankenphp_dev` for development (Xdeb
 ## Doctrine Migrations Workflow
 
 ```bash
-make sf c='doctrine:migrations:diff'    # generate migration from entity changes
-make sf c='doctrine:migrations:migrate' # apply pending migrations
+task sf -- doctrine:migrations:diff    # generate migration from entity changes
+task sf -- doctrine:migrations:migrate # apply pending migrations
 ```
 
 Migrations live in `migrations/` with namespace `DoctrineMigrations`.
