@@ -41,7 +41,7 @@ Utilise les variables du design system plutôt que des couleurs fixes, sauf pour
 Exécute au minimum :
 
 ```bash
-rtk make typecheck
+rtk task typecheck
 ```
 
 Pour une modification visuelle significative, exécute aussi le build frontend et contrôle le rendu dans le navigateur sur les tailles pertinentes. Lance Prettier avec la version attendue par la CI lorsque des fichiers CSS, Vue ou HTML sont modifiés.

@@ -46,6 +46,6 @@ Contrôle au minimum :
 - le statut des migrations après application ;
 - les mappings Doctrine ;
 - les tests des repositories ou handlers concernés ;
-- `rtk make phpstan` et `rtk make psalm` pour les changements PHP associés.
+- `rtk task phpstan` et `rtk task psalm` pour les changements PHP associés.
 
 Dans le compte rendu, précise si la migration a été créée ou consolidée, pourquoi ce choix est sûr et quels impacts elle a sur les données existantes.

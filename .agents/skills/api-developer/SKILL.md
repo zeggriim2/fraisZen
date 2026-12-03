@@ -56,7 +56,7 @@ Couvre au minimum :
 - l’accès par un autre utilisateur ;
 - les invariants et conflits métier pertinents.
 
-Exécute les contrôles adaptés avec `rtk make …`. Pour un changement backend complet, lance au minimum le test ciblé, `rtk make lint`, `rtk make phpstan` et `rtk make psalm`. Si le contrat TypeScript change, lance aussi `rtk make typecheck`.
+Exécute les contrôles adaptés avec `rtk task …`. Pour un changement backend complet, lance au minimum le test ciblé, `rtk task lint`, `rtk task phpstan` et `rtk task psalm`. Si le contrat TypeScript change, lance aussi `rtk task typecheck`.
 
 ## Compte rendu
 

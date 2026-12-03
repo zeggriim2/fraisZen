@@ -10,7 +10,7 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 - **Doctrine ORM 3.6** with **MySQL 8** (default in `compose.yaml`)
 - **Symfony Messenger** — dual bus CQRS (`command.bus` / `query.bus`)
 - **dompdf/dompdf** — PDF generation for expense export
-- **Docker Compose** for local development; all dev commands run inside containers via `make`
+- **Docker Compose** for local development; all dev commands run inside containers via `task`
 
 **Frontend** (`frontend/`)
 - **Vue 3** (Composition API + `<script setup>`)
@@ -21,23 +21,23 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 
 ## Common Commands
 
-All commands run via `make`. The app runs inside Docker — do not invoke `php`/`composer`/`bin/console` directly on the host.
+All commands run via `task`. The app runs inside Docker — do not invoke `php`/`composer`/`bin/console` directly on the host. Commands are defined in `Taskfile.yml` (`task --list` to see them); pass extra arguments after `--`.
 
 ```bash
-make start          # build images + start containers
-make up             # start containers (no rebuild)
-make down           # stop containers
-make logs           # tail container logs
-make sh             # shell into the FrankenPHP container
-make bash           # bash into the FrankenPHP container
+task start          # build images + start containers
+task up             # start containers (no rebuild)
+task down           # stop containers
+task logs           # tail container logs
+task sh             # shell into the FrankenPHP container
+task bash           # bash into the FrankenPHP container
 
-make vendor         # install dependencies (composer install from lock)
-make composer c='require symfony/validator'  # run any composer command
-make sf c='make:entity Foo'                  # run any bin/console command
-make cc             # clear Symfony cache
+task vendor         # install dependencies (composer install from lock)
+task composer -- require symfony/validator  # run any composer command
+task sf -- make:entity Foo                  # run any bin/console command
+task cc             # clear Symfony cache
 
-make test           # run PHPUnit
-make test c='tests/Unit/FooTest.php'         # run a single test file
+task test           # run PHPUnit
+task test -- tests/Unit/FooTest.php         # run a single test file
 ```
 
 ## Project Skills
@@ -139,8 +139,8 @@ The `Dockerfile` uses multi-stage builds: `frankenphp_dev` for development (Xdeb
 ## Doctrine Migrations Workflow
 
 ```bash
-make sf c='doctrine:migrations:diff'    # generate migration from entity changes
-make sf c='doctrine:migrations:migrate' # apply pending migrations
+task sf -- doctrine:migrations:diff    # generate migration from entity changes
+task sf -- doctrine:migrations:migrate # apply pending migrations
 ```
 
 Migrations live in `migrations/` with namespace `DoctrineMigrations`.

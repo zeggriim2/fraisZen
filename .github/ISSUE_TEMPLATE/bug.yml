@@ -39,5 +39,5 @@ body:
       label: Tests attendus
       value: |
         - [ ] Test de non-régression ajouté
-        - [ ] `make test` passe
-        - [ ] `make analyse` passe
+        - [ ] `task test` passe
+        - [ ] `task analyse` passe
