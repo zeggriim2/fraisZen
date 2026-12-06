@@ -13,7 +13,8 @@ git tag vX.Y.Z && git push origin vX.Y.Z
   ├─ GitHub Actions (.github/workflows/cd-prod.yml)
   │    ├─ job build  : image cible frankenphp_prod → ghcr.io/zeggriim2/fraiszen-app
   │    │                tags : sha-<commit>, vX.Y.Z, latest
-  │    └─ job deploy : POST $DOKPLOY_URL/api/compose.deploy  (env GitHub « production »)
+  │    ├─ job deploy : POST $DOKPLOY_URL/api/compose.deploy  (env GitHub « production »)
+  │    └─ job release : Release GitHub vX.Y.Z (changelog de la PR release/vX.Y.Z + notes générées), marquée Latest
   │
   └─ Dokploy (service Compose « fraiszen » du projet « FraisZen »)
        ├─ relit compose.vps.yaml depuis la branche main du dépôt
@@ -33,7 +34,8 @@ git tag vX.Y.Z && git push origin vX.Y.Z
 ## Faire une release
 
 1. Les fonctionnalités et correctifs passent par des PR vers `develop`.
-2. Release : branche `release/vX.Y.Z` → PR vers `main` → merge.
+2. Release : branche `release/vX.Y.Z` → PR vers `main` → merge. Rédiger le changelog dans la description de la PR,
+   sous un titre `## vX.Y.Z` : c'est lui qui devient le texte de la Release GitHub.
 3. Tag sur `main` — **`v` minuscule**, le workflow ne se déclenche que sur `v*` :
 
    ```bash
@@ -43,6 +45,9 @@ git tag vX.Y.Z && git push origin vX.Y.Z
 
 4. Suivre le run « CD — Production » dans l'onglet Actions. Le job `deploy` affiche la réponse de Dokploy
    (`HTTP 200 … "Deployment queued"`) ; le déploiement lui-même se suit dans Dokploy → service `fraiszen` → **Deployments**.
+5. Une fois le déploiement déclenché, le job `release` crée la **Release GitHub** `vX.Y.Z` (page Releases du dépôt),
+   marquée « Latest ». Un tag seul n'apparaît pas dans cette page : c'est ce job qui l'y ajoute.
+   Si la Release existe déjà, le job ne fait rien ; sans PR `release/vX.Y.Z`, seules les notes générées sont utilisées.
 
 Le site renvoie des 404 pendant ~15-20 s au redémarrage, le temps du healthcheck du conteneur `php`.
 

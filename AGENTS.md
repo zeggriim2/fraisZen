@@ -141,7 +141,7 @@ The `Dockerfile` uses multi-stage builds: `frankenphp_dev` for development (Xdeb
 
 Production (https://fraiszen.zeggriim.fr) runs on a Hostinger VPS managed by **Dokploy**. Full process: `docs/deployment.md`.
 
-- Release = tag `vX.Y.Z` (lowercase `v`) on `main` → `cd-prod.yml` builds `ghcr.io/zeggriim2/fraiszen-app` (`:latest`, `:vX.Y.Z`, `:sha-…`) then calls the Dokploy API (`compose.deploy`). Secrets (GitHub env `production`): `DOKPLOY_URL`, `DOKPLOY_API_KEY`, `DOKPLOY_COMPOSE_ID`.
+- Release = tag `vX.Y.Z` (lowercase `v`) on `main` → `cd-prod.yml` builds `ghcr.io/zeggriim2/fraiszen-app` (`:latest`, `:vX.Y.Z`, `:sha-…`) then calls the Dokploy API (`compose.deploy`), then creates the GitHub Release (notes = `## vX.Y.Z` section of the `release/vX.Y.Z` PR body + generated notes). Secrets (GitHub env `production`): `DOKPLOY_URL`, `DOKPLOY_API_KEY`, `DOKPLOY_COMPOSE_ID`.
 - Dokploy re-reads `compose.vps.yaml` from `main`. App env vars live **only in Dokploy** (service `fraiszen` → Environment), never in the repo or GitHub.
 - A new env var read by the app must be added to `compose.vps.yaml` (`php.environment`) **and** in Dokploy.
 - Migrations run automatically at container start (`frankenphp/docker-entrypoint.sh`). Never edit a deployed migration.
