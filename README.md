@@ -16,6 +16,7 @@
 
 - [Documentation fonctionnelle](docs/functional-documentation.md) — proposition de valeur, parcours utilisateur, fonctionnalités existantes et roadmap.
 - [Documentation technique](docs/technical-documentation.md) — architecture, stack, API, Docker, qualité, sécurité et conventions de contribution.
+- [Déploiement en production](docs/deployment.md) — Dokploy, process de release, variables, secrets, rollback et opérations courantes.
 
 ---
 
@@ -53,7 +54,7 @@
 | **Frontend** | Vue 3 (Composition API) · Vite · Pinia · Tailwind CSS · TypeScript |
 | **Architecture** | DDD + CQRS (command.bus / query.bus via Symfony Messenger) |
 | **Tests** | Pest PHP (unit) · Playwright (browser) |
-| **CI/CD** | GitHub Actions → Docker image (GHCR) → déploiement VPS sur tag |
+| **CI/CD** | GitHub Actions → Docker image (GHCR) → déploiement Dokploy sur tag |
 | **PDF** | dompdf · templates Twig |
 | **Auth** | JWT (LexikJWTAuthenticationBundle) · reset password |
 | **Paiement** | Stripe (webhooks · SubscriptionMiddleware) |
@@ -159,13 +160,16 @@ La CI vérifie à chaque push : PHP CS Fixer · PHPStan (niveau 5) · Psalm · T
 
 ## Déploiement
 
-Le déploiement en production est déclenché automatiquement à la création d'un tag Git :
+La production (**https://fraiszen.zeggriim.fr**) tourne sur un VPS piloté par [Dokploy](https://docs.dokploy.com/).
+Le déploiement est déclenché automatiquement par un tag Git sur `main` (`v` minuscule) :
 
 ```bash
-git tag V1.x.x && git push origin V1.x.x
+git tag v1.x.x && git push origin v1.x.x
 ```
 
-Le workflow GitHub Actions construit l'image Docker, la pousse sur GitHub Container Registry (`ghcr.io`) et la déploie sur le VPS via SSH.
+Le workflow GitHub Actions construit l'image Docker, la pousse sur GitHub Container Registry (`ghcr.io`) puis appelle l'API Dokploy, qui redéploie le service à partir de `compose.vps.yaml`. Les migrations s'exécutent au démarrage du conteneur.
+
+Process complet (release, variables, secrets, rollback, accès BDD, admin) : [docs/deployment.md](docs/deployment.md).
 
 ---
 

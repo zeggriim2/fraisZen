@@ -429,7 +429,7 @@ Jobs principaux :
 - `Code Quality` : installe les dépendances PHP et frontend, chauffe le cache Symfony, lance PHP CS Fixer, PHPStan, Psalm et TypeScript ;
 - `Lint` : lance Super-Linter avec plusieurs validateurs désactivés pour éviter les doublons ou contrôles non configurés.
 
-Le déploiement production est documenté comme déclenché par tag Git, avec build d’image Docker et publication vers GHCR avant déploiement VPS.
+Le déploiement production (`cd-prod.yml`) est déclenché par un tag `v*` : build de l’image `frankenphp_prod`, publication vers GHCR, puis appel de l’API Dokploy qui redéploie le service Compose à partir de `compose.vps.yaml`. Voir [deployment.md](deployment.md).
 
 ## Sécurité
 
