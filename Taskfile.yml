@@ -87,9 +87,9 @@ tasks:
       - '{{.COMPOSER}} {{.CLI_ARGS}}'
 
   vendor:
-    desc: Installe les vendors depuis composer.lock
+    desc: Installe les vendors depuis composer.lock (dépendances de dev incluses)
     cmds:
-      - '{{.COMPOSER}} install --prefer-dist --no-dev --no-progress --no-scripts --no-interaction'
+      - '{{.COMPOSER}} install --prefer-dist --no-progress --no-interaction'
 
   # —— Symfony 🎵 —————————————————————————————————————————————————————————————
   sf:
