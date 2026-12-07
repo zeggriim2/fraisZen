@@ -36,6 +36,8 @@ git tag vX.Y.Z && git push origin vX.Y.Z
 1. Les fonctionnalités et correctifs passent par des PR vers `develop`.
 2. Release : branche `release/vX.Y.Z` → PR vers `main` → merge. Rédiger le changelog dans la description de la PR,
    sous un titre `## vX.Y.Z` : c'est lui qui devient le texte de la Release GitHub.
+   Merger avec **« Create a merge commit »**, jamais en squash ni en rebase : sinon `develop` ne contient plus
+   l'historique de `main`, et chaque PR de release suivante entre en conflit (`gh pr merge <n> --merge`).
 3. Tag sur `main` — **`v` minuscule**, le workflow ne se déclenche que sur `v*` :
 
    ```bash
