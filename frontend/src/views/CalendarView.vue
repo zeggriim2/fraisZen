@@ -21,7 +21,7 @@
           <p v-if="expenseStore.error" role="alert" class="text-sm text-red-700 px-5 py-2">{{ expenseStore.error }} <button class="underline" @click="load">Réessayer</button></p>
           <p v-if="expenseStore.loading" role="status" class="text-xs text-gray-500 px-5 py-2">Chargement des frais…</p>
           <div class="calendar-weekdays" aria-hidden="true"><span v-for="d in dayHeaders" :key="d.abbr"><span class="sm:hidden">{{ d.letter }}</span><span class="hidden sm:inline">{{ d.abbr }}</span></span></div>
-          <!-- Grille ARIA à focus itinérant : un seul jour dans l'ordre de tabulation, les flèches pour se déplacer. -->
+          <!-- Grille ARIA à focus itinérant : un seul jour (et ses boutons) dans l'ordre de tabulation, les flèches pour se déplacer. -->
           <div ref="calendarGrid" class="calendar-grid" :class="{'week-view':viewMode === 'week'}" role="grid" :aria-label="gridLabel" @keydown="onGridKeydown">
             <div v-for="(row, r) in visibleRows" :key="r" role="row" class="calendar-row">
               <div
@@ -181,7 +181,7 @@ const visibleRows = computed(() => {
   return rows
 })
 
-/** Le seul jour atteignable par Tab : le jour affiché, sinon le premier jour du mois visible. */
+/** Le seul jour dont la case et les boutons sont atteignables par Tab : le jour affiché, sinon le premier jour du mois visible. */
 const tabbableDate = computed(() => {
   const cellsShown = visibleCells.value
   if (cellsShown.some(c => c.date === focusedDate.value)) return focusedDate.value
@@ -200,10 +200,16 @@ function cellLabel(cell: { date: string; expenses: Expense[]; holidayName: strin
   return `${longDate(cell.date)}${holiday}, ${count === 0 ? 'aucun frais' : `${count} frais`}`
 }
 
-/** Flèches : jour ou semaine voisine ; Début/Fin : bout de la semaine ; Page préc./suiv. : mois voisin. */
+/**
+ * Flèches : jour ou semaine voisine ; Début/Fin : bout de la semaine ; Page préc./suiv. : mois voisin.
+ * Seule la case elle-même navigue : les boutons internes (＋, frais) gardent leur comportement natif,
+ * et les raccourcis avec Alt/Ctrl/Cmd (retour arrière du navigateur…) ne sont pas interceptés.
+ * Le focus est déplacé après le rendu, une fois la nouvelle case présente dans la grille.
+ */
 async function onGridKeydown(event: KeyboardEvent) {
   const target = event.target as HTMLElement
   if (target.getAttribute('role') !== 'gridcell') return
+  if (event.altKey || event.ctrlKey || event.metaKey) return
   const current = new Date(focusedDate.value + 'T12:00:00')
   const weekday = (current.getDay() + 6) % 7
   const next = new Date(current)

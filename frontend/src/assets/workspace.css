@@ -784,10 +784,7 @@
         padding: 0 3px;
     }
     .day-plus {
-        width: 24px;
-        height: 24px;
         flex-shrink: 0;
-        opacity: 1;
         font-size: 12px;
     }
     .calendar-event {
