@@ -78,8 +78,16 @@ test('predictSkips : péage et repas vs télétravail, aucun conflit', () => {
   assert.deepEqual(predictSkips(['toll', 'meal'], ['remote_work']), [])
 })
 
-test('predictSkips : un seul résultat par type source', () => {
-  assert.deepEqual(predictSkips(['meal', 'meal'], ['meal']), [{ type: 'meal', reason: 'same_type' }])
+test('predictSkips : une entrée par frais source', () => {
+  assert.deepEqual(predictSkips(['meal', 'meal'], ['meal']), [
+    { type: 'meal', reason: 'same_type' },
+    { type: 'meal', reason: 'same_type' },
+  ])
+  assert.deepEqual(predictSkips(['toll', 'toll'], []), [])
+})
+
+test('rangeDates traverse le passage à l\'heure d\'été', () => {
+  assert.deepEqual(rangeDates('2026-03-28', '2026-03-30'), ['2026-03-28', '2026-03-29', '2026-03-30'])
 })
 
 test('fériés de deux années', () => {

@@ -64,21 +64,25 @@ export function toggleDay(selected: ReadonlySet<string>, date: string, source: s
   return next
 }
 
-/** Même règle que DayCopyPolicy côté serveur (R3, R3 bis) ; une entrée par type source distinct. */
+/**
+ * Même règle que DayCopyPolicy côté serveur (R3, R3 bis) : une entrée par frais source
+ * (l'appelant passe un type par frais, doublons inclus), dans l'ordre source ;
+ * reflète la liste `skipped` du serveur.
+ */
 export function predictSkips(sourceTypes: ExpenseType[], existingTypes: ExpenseType[]): PredictedSkip[] {
   const conflict =
     (sourceTypes.includes('travel') && existingTypes.includes('remote_work')) ||
     (sourceTypes.includes('remote_work') && existingTypes.includes('travel'))
 
-  const reasons = new Map<ExpenseType, SkipReason>()
+  const skips: PredictedSkip[] = []
   for (const type of sourceTypes) {
     if (conflict) {
-      reasons.set(type, 'remote_work_conflict')
+      skips.push({ type, reason: 'remote_work_conflict' })
     } else if (existingTypes.includes(type)) {
-      reasons.set(type, 'same_type')
+      skips.push({ type, reason: 'same_type' })
     }
   }
-  return [...reasons].map(([type, reason]) => ({ type, reason }))
+  return skips
 }
 
 /** Années distinctes, triées. */
