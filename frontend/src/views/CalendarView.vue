@@ -22,16 +22,17 @@
           <p v-if="expenseStore.loading" role="status" class="text-xs text-gray-500 px-5 py-2">Chargement des frais…</p>
           <div v-if="brushActive" ref="brushBanner" class="brush-banner" role="status">
             <div><strong>Copie de {{ brushSourceLabel }} : {{ brushSourceTypes }}</strong><small>Cliquez ou glissez sur les jours à remplir. Échap pour quitter.</small></div>
-            <button type="button" class="quiet-button" @click="brush.quit()">Quitter</button>
+            <button ref="brushQuitButton" type="button" class="quiet-button" @click="exitBrush">Quitter</button>
           </div>
           <div class="calendar-weekdays"><span v-for="d in dayHeaders" :key="d.abbr"><span class="sm:hidden">{{ d.letter }}</span><span class="hidden sm:inline">{{ d.abbr }}</span></span></div>
-          <div class="calendar-grid" :class="{'week-view':viewMode === 'week', 'brush-active':brushActive}">
+          <div ref="calendarGrid" class="calendar-grid" :class="{'week-view':viewMode === 'week', 'brush-active':brushActive}">
             <div
               v-for="(cell,i) in visibleCells"
               :key="cell.date"
               class="calendar-day"
               :class="{outside:!cell.inMonth, weekend:i % 7 > 4, selected:!brushActive && cell.date === focusedDate, today:cell.isToday, painted:brushActive && brushSelected.has(cell.date), 'copy-source':brushActive && cell.date === brushSource}"
               role="gridcell"
+              :data-date="cell.date"
               :aria-label="cellAriaLabel(cell.date, cell.expenses.length)"
               :aria-selected="brushActive ? brushSelected.has(cell.date) : cell.date === focusedDate"
               tabindex="0"
@@ -79,7 +80,7 @@
           <div v-if="brushActive" class="brush-bar" role="status">
             <span>{{ brushSummary }}</span>
             <div class="brush-bar-actions">
-              <button type="button" class="quiet-button" @click="brush.quit()">Annuler</button>
+              <button type="button" class="quiet-button" @click="exitBrush">Annuler</button>
               <button type="button" class="primary-action" :disabled="!brushSelected.size || applying" @click="applyBrush">{{ applying ? 'Copie…' : 'Appliquer' }}</button>
             </div>
           </div>
@@ -89,7 +90,7 @@
           <div class="flex justify-between items-center"><span class="eyebrow">VOTRE JOURNÉE</span><span class="count-badge">{{ dayExpenses.length }} frais</span></div><h3>{{ focusedLabel }}</h3>
           <div v-if="!dayExpenses.length" class="day-empty"><span class="day-empty-icon"><AppIcon name="calendar" /></span><p>Une journée à compléter</p><span>Aucun frais{{ selectedCategory !== 'all' ? ' de ce type' : '' }} enregistré.</span></div>
           <div v-else class="day-expenses"><button v-for="e in dayExpenses" :key="e.id" :disabled="brushActive" @click="openDetail(e)"><span :class="['expense-mini-icon',badgeClass(e.type)]"><AppIcon :name="e.type === 'travel' ? 'car' : e.type === 'remote_work' ? 'home' : 'receipt'" /></span><span><strong>{{ EXPENSE_TYPES.find(t => t.value === e.type)?.label }}</strong><small>{{ label(e) }}</small></span><span class="ml-auto">↗</span></button></div>
-          <button v-if="!brushActive && expensesByDate.has(focusedDate)" type="button" class="quiet-button w-full justify-center copy-day-action" @click="startBrushFromPanel">Copier cette journée</button>
+          <button v-if="!brushActive && expensesByDate.has(focusedDate)" ref="copyDayButton" type="button" class="quiet-button w-full justify-center copy-day-action" @click="startBrushFromPanel">Copier cette journée</button>
           <button class="quiet-button w-full justify-center" @click="openModal(focusedDate)">＋ Ajouter à cette journée</button>
           <div class="routine-panel"><span class="eyebrow">GAGNEZ DU TEMPS</span><AppIcon name="repeat" /><h4>Un trajet.<br />Toute votre semaine.</h4><p>Préparez vos déplacements habituels en une seule fois.</p><button class="primary-action" @click="showBulkModal = true">Trajets récurrents ↗</button></div>
           <button class="import-action" @click="showCsvImport = true"><AppIcon name="upload" /><span>Importer un relevé CSV</span><span class="ml-auto">↗</span></button>
@@ -281,6 +282,9 @@ onMounted(load)
 
 // ── Mode pinceau : copier une journée sur d'autres jours ──────────────────
 const brushBanner = ref<HTMLElement | null>(null)
+const brushQuitButton = ref<HTMLButtonElement | null>(null)
+const calendarGrid = ref<HTMLElement | null>(null)
+const copyDayButton = ref<HTMLButtonElement | null>(null)
 const applying = ref(false)
 /** Période chargée dans le store (mois affiché, semaines complètes). */
 const loadedRange = ref<{ from: string; to: string } | null>(null)
@@ -374,15 +378,37 @@ function cellAriaLabel(date: string, count: number): string {
   return text
 }
 
-function startBrush(date: string) {
+function dayCell(date: string): HTMLElement | null {
+  return calendarGrid.value?.querySelector<HTMLElement>(`[data-date="${date}"]`) ?? null
+}
+
+/**
+ * Le contrôle activé (poignée, « Copier cette journée ») disparaît à l'entrée du pinceau :
+ * le focus va sur la case source, sinon sur « Quitter ».
+ */
+async function startBrush(date: string) {
   brush.start(date, expensesByDate.value.get(date) ?? [])
   knownDays.value = new Map()
   rememberLoadedDays()
+  await nextTick()
+  ;(dayCell(date) ?? brushQuitButton.value)?.focus({ preventScroll: true })
+}
+
+/**
+ * Sortie du pinceau (Quitter, Annuler, Échap, après « Appliquer ») : le bandeau et la barre
+ * disparaissent ; le focus revient sur la case source, sinon sur « Copier cette journée »,
+ * sinon sur la case du jour affiché dans « Votre journée ».
+ */
+async function exitBrush() {
+  const source = brushSource.value
+  brush.quit()
+  await nextTick()
+  const target = (source ? dayCell(source) : null) ?? copyDayButton.value ?? dayCell(focusedDate.value)
+  target?.focus({ preventScroll: true })
 }
 
 async function startBrushFromPanel() {
-  startBrush(focusedDate.value)
-  await nextTick()
+  await startBrush(focusedDate.value)
   brushBanner.value?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
 }
 
@@ -393,14 +419,14 @@ let suppressClick = false
 
 function onHandlePointerDown(event: PointerEvent, date: string) {
   if (event.pointerType === 'touch' || event.button !== 0) return
-  startBrush(date)
+  void startBrush(date)
   pointerDragging = true
   dragMoved = false
   brush.dragFrom(date)
 }
 
 function onHandleClick(date: string) {
-  if (!brushActive.value || brushSource.value !== date) startBrush(date)
+  if (!brushActive.value || brushSource.value !== date) void startBrush(date)
 }
 
 function onCellPointerDown(event: PointerEvent, date: string) {
@@ -446,7 +472,7 @@ function onEventClick(e: Expense) {
 function onWindowKeydown(event: KeyboardEvent) {
   if (event.key !== 'Escape' || !brushActive.value) return
   if (showModal.value || showBulkModal.value || showCsvImport.value) return
-  brush.quit()
+  void exitBrush()
 }
 
 function copyToastMessage(result: CopyDayResult): string {
@@ -472,7 +498,7 @@ async function applyBrush() {
   try {
     const result = await brush.apply(person.id)
     await load()
-    brush.quit()
+    await exitBrush()
     showToast(
       copyToastMessage(result),
       'success',
