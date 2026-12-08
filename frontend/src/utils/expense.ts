@@ -24,6 +24,23 @@ export function expenseDotClass(type: string): string {
   return (_byType[type]?.dotClass ?? 'bg-gray-400')
 }
 
+const _iconNames: Record<string, string> = {
+  travel: 'car',
+  remote_work: 'home',
+  toll: 'road',
+  meal: 'utensils',
+  parking: 'parking',
+}
+
+/** Nom d'icône AppIcon du type de frais : un repère visuel en plus de la couleur. */
+export function expenseIconName(type: string): string {
+  return _iconNames[type] ?? 'receipt'
+}
+
+export function expenseTypeLabel(type: string): string {
+  return _byType[type]?.label ?? type
+}
+
 export function expenseIcon(type: string, isElectric = false): string {
   if (type === 'travel' && isElectric) return '⚡'
   return _byType[type]?.icon ?? '📌'

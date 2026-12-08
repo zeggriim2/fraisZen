@@ -10,7 +10,7 @@
     margin-bottom: 26px;
 }
 .eyebrow {
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 600;
     letter-spacing: 1.7px;
     color: rgb(var(--gray-500));
@@ -102,7 +102,7 @@
     color: rgb(var(--gray-500));
 }
 .month-overview span:not(.overview-icon) {
-    font-size: 11px;
+    font-size: 12px;
     color: rgb(var(--gray-500));
 }
 .overview-note {
@@ -155,7 +155,7 @@
 }
 .segmented-control button {
     padding: 6px 12px;
-    font-size: 11px;
+    font-size: 12px;
     border-radius: 8px;
     color: rgb(var(--gray-500));
 }
@@ -174,7 +174,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 10px;
+    font-size: 12px;
     padding: 7px 9px;
     color: rgb(var(--gray-500));
     border: 1px solid transparent;
@@ -201,7 +201,7 @@
 }
 .calendar-weekdays > span {
     text-align: center;
-    font-size: 10px;
+    font-size: 12px;
     color: rgb(var(--gray-500));
 }
 .calendar-grid {
@@ -253,7 +253,7 @@
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    font-size: 11px;
+    font-size: 12px;
     padding: 3px 4px 7px;
 }
 .day-selector > span:first-child {
@@ -299,7 +299,7 @@
     border-radius: 6px;
     margin-bottom: 3px;
     text-align: left;
-    font-size: 9px;
+    font-size: 11px;
     box-shadow:
         inset 0 1px 0 #ffffff40,
         0 2px 3px #00000004;
@@ -309,14 +309,24 @@
     white-space: nowrap;
     text-overflow: ellipsis;
 }
+/* Le type se lit à l'icône, pas seulement à la couleur (repas et péage ont des teintes proches). */
+.event-icon {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+}
+/* Les lignes role="row" n'existent que pour l'accessibilité : la grille CSS reste celle des jours. */
+.calendar-row {
+    display: contents;
+}
 .more-events {
-    font-size: 9px;
+    font-size: 11px;
     padding: 3px;
     color: rgb(var(--gray-500));
 }
 .holiday-label {
     display: block;
-    font-size: 8px;
+    font-size: 11px;
     color: rgb(var(--gray-500));
     overflow: hidden;
     white-space: nowrap;
@@ -330,7 +340,7 @@
     justify-content: space-between;
     gap: 8px;
     padding: 14px 18px;
-    font-size: 10px;
+    font-size: 12px;
     color: rgb(var(--gray-500));
     border-top: 1px solid rgb(var(--gray-100));
 }
@@ -351,7 +361,7 @@
     margin: 12px 0 20px;
 }
 .count-badge {
-    font-size: 9px;
+    font-size: 11px;
     padding: 4px 8px;
     background: rgb(var(--gray-100));
     border-radius: 7px;
@@ -375,7 +385,7 @@
     font-size: 12px;
 }
 .day-empty > span:last-child {
-    font-size: 10px;
+    font-size: 12px;
     color: rgb(var(--gray-500));
 }
 .day-expenses {
@@ -394,12 +404,12 @@
 }
 .day-expenses strong {
     display: block;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 500;
 }
 .day-expenses small {
     display: block;
-    font-size: 10px;
+    font-size: 12px;
     color: rgb(var(--gray-500));
 }
 .expense-mini-icon {
@@ -431,14 +441,14 @@
     margin: 20px 0 12px;
 }
 .routine-panel p {
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1.7;
     color: rgb(var(--gray-500));
     margin-bottom: 16px;
 }
 .routine-panel .primary-action {
     width: 100%;
-    font-size: 11px;
+    font-size: 12px;
 }
 .import-action {
     display: flex;
@@ -446,7 +456,7 @@
     gap: 10px;
     width: 100%;
     padding: 12px 0;
-    font-size: 10px;
+    font-size: 12px;
     color: rgb(var(--gray-500));
 }
 .import-action svg {
@@ -737,7 +747,7 @@
         font-size: 19px;
     }
     .month-overview span:not(.overview-icon) {
-        font-size: 9px;
+        font-size: 11px;
     }
     .calendar-toolbar {
         padding: 12px;
@@ -750,7 +760,7 @@
         gap: 2px;
     }
     .category-filters button {
-        font-size: 9px;
+        font-size: 11px;
         padding: 6px;
     }
     .calendar-grid {
@@ -764,13 +774,20 @@
     }
     .day-selector {
         padding: 0 0 4px;
-        font-size: 10px;
+        font-size: 11px;
+    }
+    /* Numéro sans boîte fixe pour laisser 24 px au ＋ dans une case de ~46 px. */
+    .day-selector > span:first-child {
+        width: auto;
+        min-width: 18px;
+        padding: 0 3px;
     }
     .day-plus {
-        width: 20px;
-        height: 20px;
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
         opacity: 1;
-        font-size: 11px;
+        font-size: 12px;
     }
     .calendar-event {
         padding: 4px;
@@ -782,7 +799,7 @@
     }
     .calendar-bottom {
         padding: 12px;
-        font-size: 9px;
+        font-size: 11px;
     }
     .calendar-bottom > span {
         max-width: 50%;
@@ -844,7 +861,7 @@
         min-height: 30px;
     }
     .calendar-event {
-        min-height: 20px;
+        min-height: 24px;
     }
     .modal-surface > div {
         padding-left: 16px;
