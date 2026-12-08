@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T00:00:00Z",
+  "title": "Design System: FraisZen",
+  "extensions": {
+    "colorMeta": {
+      "ink": { "role": "neutral", "displayName": "Encre", "canonical": "rgb(var(--gray-900))", "dark": "#f4f1f2", "tonalRamp": ["#121011", "#231f20", "#393335", "#524b4d", "#6f676a", "#787073", "#ccc6c8", "#f8f7f7"] },
+      "surface": { "role": "neutral", "displayName": "Surface", "canonical": "rgb(var(--surface))", "dark": "#191718" },
+      "paper": { "role": "neutral", "displayName": "Papier", "canonical": "rgb(var(--gray-50))", "dark": "#0f0e0e" },
+      "muted-text": { "role": "neutral", "displayName": "Texte discret", "canonical": "rgb(var(--gray-500))", "dark": "#a79da1" },
+      "quiet-line": { "role": "neutral", "displayName": "Trait discret", "canonical": "rgb(var(--gray-400))", "dark": "#8e8488", "note": "Cible #787073 en clair ; aujourd'hui #978f92." },
+      "raspberry": { "role": "primary", "displayName": "Framboise", "canonical": "rgb(var(--accent-500))", "dark": "#e94581", "tonalRamp": ["#661434", "#941140", "#b5144c", "#d11e5e", "#e73b7a", "#f474a3", "#ffdce9", "#fff1f6"] },
+      "raspberry-deep": { "role": "primary", "displayName": "Framboise profond", "canonical": "rgb(var(--accent-600))", "dark": "#c82560" },
+      "wine": { "role": "secondary", "displayName": "Lie-de-vin", "canonical": "#5b172f" },
+      "tone-travel": { "role": "tertiary", "displayName": "Ton trajet", "canonical": "rgb(var(--tone-blue))", "dark": "#7da8f0" },
+      "tone-remote": { "role": "tertiary", "displayName": "Ton télétravail", "canonical": "rgb(var(--tone-mint))", "dark": "#5cc4a0" },
+      "tone-toll": { "role": "tertiary", "displayName": "Ton péage", "canonical": "rgb(var(--tone-peach))", "dark": "#deaa64" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Montant", "purpose": "Grands montants (total annuel, déduction estimée), chiffres tabulaires." },
+      "headline": { "displayName": "Titre de page", "purpose": "Un seul par écran, en h1." },
+      "title": { "displayName": "Titre de section", "purpose": "Sections et cartes." },
+      "body": { "displayName": "Corps", "purpose": "Texte courant et champs." },
+      "body-small": { "displayName": "Corps dense", "purpose": "Descriptions, tableaux." },
+      "label": { "displayName": "Libellé", "purpose": "Boutons, filtres, en-têtes de tableau." },
+      "overline": { "displayName": "Surtitre", "purpose": "Capitales espacées via text-transform ; seule taille autorisée sous 12 px." }
+    },
+    "shadows": [
+      { "name": "ambient-low", "value": "0 8px 20px rgb(23 16 18 / 0.025)", "purpose": "Cartes de synthèse du haut de page." },
+      { "name": "ambient-card", "value": "0 12px 32px rgb(23 16 18 / 0.035)", "purpose": "Panneaux principaux." },
+      { "name": "primary-button", "value": "0 4px 12px rgb(16 12 13 / 0.12)", "purpose": "Sous le bouton principal à l'encre." }
+    ],
+    "motion": [
+      { "name": "state", "value": "0.15s ease", "purpose": "Survols et changements d'état (fond, couleur)." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Bouton principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Action principale d'une zone : encre, survol framboise profond.",
+      "html": "<button class=\"ds-btn-primary\"><span aria-hidden=\"true\">＋</span> Déclarer un frais</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 10px; border: 0; border-radius: 12px; padding: 11px 17px; font: 600 12px/1.35 Inter, system-ui, sans-serif; background: rgb(var(--gray-900, 18 16 17)); color: rgb(var(--surface, 255 255 255)); box-shadow: 0 4px 12px rgb(16 12 13 / 0.12); cursor: pointer; transition: background 0.15s; } .ds-btn-primary:hover { background: rgb(var(--accent-600, 181 20 76)); } .ds-btn-primary:focus-visible { outline: 2px solid rgb(var(--accent-400, 231 59 122)); outline-offset: 3px; }"
+    },
+    {
+      "name": "Bouton discret",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Actions secondaires (Aujourd'hui, Quitter, Annuler).",
+      "html": "<button class=\"ds-btn-quiet\">Aujourd’hui</button>",
+      "css": ".ds-btn-quiet { display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgb(var(--gray-200, 226 222 223)); background: rgb(var(--surface, 255 255 255)); color: rgb(var(--gray-900, 18 16 17)); padding: 9px 12px; border-radius: 10px; font: 500 12px/1.35 Inter, system-ui, sans-serif; cursor: pointer; transition: background 0.15s; } .ds-btn-quiet:hover { background: rgb(var(--gray-100, 241 239 239)); } .ds-btn-quiet:focus-visible { outline: 2px solid rgb(var(--accent-400, 231 59 122)); outline-offset: 3px; }"
+    },
+    {
+      "name": "Champ",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Champ avec libellé visible relié, filet ≥ 3:1.",
+      "html": "<label class=\"ds-field\"><span>Distance (km)</span><input class=\"ds-input\" inputmode=\"decimal\" placeholder=\"ex : 18\" /></label>",
+      "css": ".ds-field { display: grid; gap: 6px; font: 500 12px/1.35 Inter, system-ui, sans-serif; color: rgb(var(--gray-600, 82 75 77)); } .ds-input { height: 42px; padding: 10px 12px; border: 1px solid rgb(var(--gray-400, 120 112 115)); border-radius: 10px; background: rgb(var(--surface, 255 255 255)); color: rgb(var(--gray-900, 18 16 17)); font: 400 14px/1.5 Inter, system-ui, sans-serif; } .ds-input:focus-visible { outline: 2px solid rgb(var(--accent-400, 231 59 122)); outline-offset: 3px; }"
+    },
+    {
+      "name": "Filtre de catégorie",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "Filtre à bascule, état exposé par aria-pressed.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">Tous les frais</button><button class=\"ds-chip\" aria-pressed=\"false\">Trajet</button></div>",
+      "css": ".ds-chips { display: flex; gap: 6px; } .ds-chip { font: 500 12px/1.35 Inter, system-ui, sans-serif; padding: 7px 9px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: rgb(var(--gray-500, 111 103 106)); cursor: pointer; } .ds-chip[aria-pressed=\"true\"] { border-color: rgb(var(--gray-200, 226 222 223)); background: rgb(var(--gray-50, 248 247 247)); color: rgb(var(--gray-900, 18 16 17)); } .ds-chip:focus-visible { outline: 2px solid rgb(var(--accent-400, 231 59 122)); outline-offset: 3px; }"
+    },
+    {
+      "name": "Carte",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Conteneur sur fond papier : filet fin, ombre ambiante.",
+      "html": "<section class=\"ds-card\"><span class=\"ds-overline\">Votre journée</span><h3>mardi 8 décembre</h3><p>Aucun frais enregistré.</p></section>",
+      "css": ".ds-card { background: rgb(var(--surface, 255 255 255)); border: 1px solid rgb(var(--gray-200, 226 222 223)); border-radius: 18px; padding: 20px; box-shadow: 0 12px 32px rgb(23 16 18 / 0.035); font: 400 14px/1.5 Inter, system-ui, sans-serif; color: rgb(var(--gray-900, 18 16 17)); } .ds-card h3 { font-size: 16px; font-weight: 600; margin: 6px 0; } .ds-card p { color: rgb(var(--gray-500, 111 103 106)); margin: 0; } .ds-overline { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: rgb(var(--gray-500, 111 103 106)); }"
+    },
+    {
+      "name": "Élément de menu",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Menu latéral : page active à l'encre, icône framboise.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item\" aria-current=\"page\" href=\"#\">Calendrier</a><a class=\"ds-nav-item\" href=\"#\">Récapitulatif</a></nav>",
+      "css": ".ds-nav { display: grid; gap: 2px; width: 220px; } .ds-nav-item { display: flex; align-items: center; padding: 10px 11px; border-radius: 10px; font: 500 12px/1.35 Inter, system-ui, sans-serif; color: rgb(var(--gray-600, 82 75 77)); text-decoration: none; transition: background 0.15s, color 0.15s; } .ds-nav-item:hover { background: rgb(var(--gray-50, 248 247 247)); } .ds-nav-item[aria-current=\"page\"] { background: rgb(var(--gray-900, 18 16 17)); color: rgb(var(--surface, 255 255 255)); font-weight: 600; } .ds-nav-item:focus-visible { outline: 2px solid rgb(var(--accent-400, 231 59 122)); outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Le carnet de bord serein",
+    "overview": "FraisZen sert à tenir, jour après jour, le carnet de ses frais réels, puis à en sortir sans stress le montant à reporter sur la déclaration. Le système visuel est celui d'un carnet bien tenu : du papier tiède, de l'encre presque noire, des traits fins, et une seule couleur vive, le framboise, posée là où l'œil doit aller. Rien ne crie ; tout est lisible, aligné, rangé.",
+    "keyCharacteristics": [
+      "Encre et papier tièdes, une seule couleur d'accent (framboise), utilisée avec parcimonie.",
+      "Chiffres en chasse fixe (tabular-nums), format français (1 234,56 €).",
+      "Surfaces plates séparées par des traits fins ; ombres très diffuses, jamais dramatiques.",
+      "Coins arrondis réguliers, plus généreux sur les grands conteneurs.",
+      "Deux thèmes à parité : tout ce qui existe en clair existe en sombre."
+    ],
+    "rules": [
+      { "name": "La règle de l'encre unique", "body": "Le framboise couvre moins de 10 % d'un écran. S'il apparaît partout, il ne signale plus rien.", "section": "colors" },
+      { "name": "La règle du gris lisible", "body": "Aucun texte en dessous de --gray-500 (≥ 4,5:1 sur papier comme sur surface). --gray-400 est réservé aux bordures de contrôles et aux icônes décoratives.", "section": "colors" },
+      { "name": "La règle des deux thèmes", "body": "Aucune couleur littérale (hex, rgb() en dur, white) hors des blocs de variables : toute couleur passe par une variable qui existe en clair et en sombre.", "section": "colors" },
+      { "name": "La règle des 12 pixels", "body": "Aucun texte sous 12 px, y compris sur mobile, à la seule exception des surtitres en capitales (11 px). On ne réduit jamais une taille dans une media query mobile.", "section": "typography" },
+      { "name": "La règle du montant tabulaire", "body": "Tout montant, distance ou compteur s'affiche en chiffres tabulaires et au format fr-FR (Intl.NumberFormat), jamais avec toFixed() brut.", "section": "typography" },
+      { "name": "La règle du papier à plat", "body": "Pas plus de trois ombres différentes dans l'app. Une nouvelle surface reprend une ombre existante ou n'en a pas.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do utiliser .primary-action (encre, survol framboise profond) pour toute action principale, une seule par zone.",
+      "Do passer chaque couleur par une variable qui existe dans les deux thèmes, y compris les nuances 600 des états.",
+      "Do relier chaque champ à un libellé visible, chaque erreur à son champ, et annoncer les confirmations via une région aria-live (toasts compris).",
+      "Do afficher les montants en chiffres tabulaires et au format fr-FR ; les montants fiscaux viennent de l'API, jamais d'un barème recopié côté navigateur.",
+      "Do accompagner chaque couleur de type de frais d'une icône AppIcon et d'un libellé.",
+      "Do donner aux cibles tactiles au moins 24×24 px (44 px visés sur mobile pour les actions fréquentes)."
+    ],
+    "donts": [
+      "Don't écrire de texte sous 12 px (sauf surtitre en capitales à 11 px), ni réduire une taille en media query mobile.",
+      "Don't utiliser --gray-400 ou plus clair pour du texte, ni des nuances 400–600 de rouge, vert, ambre ou bleu pour du texte sur fond clair.",
+      "Don't coder une couleur en dur (#171416, #ded9da, white…) ni recolorer une classe Tailwind par un sélecteur de page (.admin-workspace .bg-indigo-600).",
+      "Don't utiliser d'émoji comme icône d'interface ; AppIcon (masqué aux lecteurs d'écran) les remplace.",
+      "Don't utiliser confirm() natif : ConfirmModal, bâti sur BaseModal, pour toute action destructive.",
+      "Don't couper un tableau avec overflow: hidden ; il défile dans son conteneur."
+    ]
+  }
+}
