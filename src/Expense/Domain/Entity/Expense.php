@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Expense\Domain\Entity;
 
 use App\Expense\Domain\Enum\ExpenseType;
+use App\Expense\Domain\ValueObject\ExpenseCopyRates;
 use App\Expense\Domain\ValueObject\ExpenseId;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -13,6 +14,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'expense')]
 #[ORM\Index(name: 'IDX_EXPENSE_PERSON', columns: ['person_id'])]
 #[ORM\Index(name: 'IDX_EXPENSE_DATE', columns: ['date'])]
+#[ORM\Index(name: 'IDX_EXPENSE_SERIES', columns: ['series_id'])]
 #[ORM\InheritanceType('SINGLE_TABLE')]
 #[ORM\DiscriminatorColumn(name: 'type', type: 'string')]
 #[ORM\DiscriminatorMap([
@@ -52,6 +54,9 @@ abstract class Expense
 
     #[ORM\Column(name: 'receipt_uploaded_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
     protected ?\DateTimeImmutable $receiptUploadedAt = null;
+
+    #[ORM\Column(name: 'series_id', type: Types::STRING, length: 36, nullable: true)]
+    protected ?string $seriesId = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     protected \DateTimeImmutable $createdAt;
@@ -97,6 +102,11 @@ abstract class Expense
     {
         $this->description = $description;
         $this->updatedAt = new \DateTimeImmutable();
+    }
+
+    public function seriesId(): ?string
+    {
+        return $this->seriesId;
     }
 
     public function receiptFilename(): ?string
@@ -150,6 +160,11 @@ abstract class Expense
 
     abstract public function amount(): float;
 
+    /**
+     * Fabrique la copie de ce frais à une autre date, sans justificatif, avec les taux fiscaux fournis.
+     */
+    abstract public function copyTo(ExpenseId $id, \DateTimeImmutable $date, string $seriesId, ExpenseCopyRates $rates): static;
+
     /** @return array<string, mixed> */
     abstract public function toArray(): array;
 
@@ -163,6 +178,7 @@ abstract class Expense
             'typeLabel' => $this->type()->label(),
             'date' => $this->date->format('Y-m-d'),
             'description' => $this->description,
+            'seriesId' => $this->seriesId,
             'amount' => $this->amount(),
             'receiptFilename' => $this->receiptFilename,
             'receiptMimeType' => $this->receiptMimeType,
