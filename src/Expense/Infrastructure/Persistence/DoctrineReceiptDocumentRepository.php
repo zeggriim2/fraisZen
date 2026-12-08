@@ -124,4 +124,27 @@ final readonly class DoctrineReceiptDocumentRepository implements ReceiptDocumen
                 ->getResult()
         ;
     }
+
+    /**
+     * @param list<string> $expenseIds
+     *
+     * @return list<string>
+     */
+    public function expenseIdsWithMatches(array $expenseIds): array
+    {
+        if ([] === $expenseIds) {
+            return [];
+        }
+
+        return array_map(
+            'strval',
+            $this->em->createQueryBuilder()
+                ->select('DISTINCT m.expenseId')
+                ->from(ReceiptMatch::class, 'm')
+                ->where('m.expenseId IN (:ids)')
+                ->setParameter('ids', $expenseIds)
+                ->getQuery()
+                ->getSingleColumnResult()
+        );
+    }
 }

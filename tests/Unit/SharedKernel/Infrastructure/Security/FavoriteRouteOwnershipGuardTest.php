@@ -104,6 +104,11 @@ it('refuses a favorite route when the URL person differs from the route owner', 
         {
             return 0;
         }
+
+        public function findBySeries(string $personId, string $seriesId): array
+        {
+            return [];
+        }
     };
     $guard = new OwnershipGuard($persons, $expenses, $routes);
 

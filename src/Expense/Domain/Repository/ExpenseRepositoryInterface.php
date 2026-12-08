@@ -38,4 +38,7 @@ interface ExpenseRepositoryInterface
     public function findByPeriod(\DateTimeImmutable $from, \DateTimeImmutable $to): array;
 
     public function countByPersonId(string $personId): int;
+
+    /** @return Expense[] */
+    public function findBySeries(string $personId, string $seriesId): array;
 }

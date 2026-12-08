@@ -102,6 +102,11 @@ function copyDayHandler(array $source, array $existing = [], array $configs = []
         {
             return 0;
         }
+
+        public function findBySeries(string $personId, string $seriesId): array
+        {
+            return [];
+        }
     };
 
     $fiscal = new class($configs) implements FiscalConfigRepositoryInterface {

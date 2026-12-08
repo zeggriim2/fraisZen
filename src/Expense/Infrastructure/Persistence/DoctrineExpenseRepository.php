@@ -158,4 +158,16 @@ final readonly class DoctrineExpenseRepository implements ExpenseRepositoryInter
             ->setParameter('personId', $personId)
             ->getQuery()->getSingleScalarResult();
     }
+
+    public function findBySeries(string $personId, string $seriesId): array
+    {
+        return $this->em->createQueryBuilder()
+            ->select('e')->from(Expense::class, 'e')
+            ->where('e.personId = :personId')
+            ->andWhere('e.seriesId = :seriesId')
+            ->orderBy('e.date', 'ASC')
+            ->setParameter('personId', $personId)
+            ->setParameter('seriesId', $seriesId)
+            ->getQuery()->getResult();
+    }
 }

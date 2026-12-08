@@ -74,6 +74,7 @@ function makeExpenseRepositoryForGuard(array $expensesById): ExpenseRepositoryIn
         public function findByPeriod(DateTimeImmutable $from, DateTimeImmutable $to): array { return []; }
 
         public function countByPersonId(string $personId): int { return 0; }
+        public function findBySeries(string $personId, string $seriesId): array { return []; }
     };
 }
 
