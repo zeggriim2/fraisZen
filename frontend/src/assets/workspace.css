@@ -2841,6 +2841,34 @@
     display: block;
     font-weight: 600;
 }
+.brush-banner-text {
+    min-width: 0;
+}
+.brush-banner .quiet-button {
+    flex-shrink: 0;
+}
+/* En mode pinceau, le bandeau remplace les filtres sans changer la hauteur de la zone :
+   la grille ne bouge pas quand un glisser démarre depuis la poignée d'un jour. */
+.filters-slot {
+    position: relative;
+}
+.filters-slot.brush-active .category-filters {
+    visibility: hidden;
+}
+@media (min-width: 640px) {
+    .filters-slot.brush-active .brush-banner {
+        position: absolute;
+        inset: 0 12px 8px;
+        margin: 0;
+        padding: 4px 12px;
+    }
+    .filters-slot.brush-active .brush-banner strong,
+    .filters-slot.brush-active .brush-banner small {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
 .brush-banner small {
     display: block;
     margin-top: 2px;
@@ -2912,6 +2940,10 @@
     }
     .brush-banner {
         flex-wrap: wrap;
+    }
+    /* Pas de glisser au toucher : le bandeau peut reprendre sa place dans le flux. */
+    .filters-slot.brush-active .category-filters {
+        display: none;
     }
     .brush-bar {
         flex-wrap: wrap;

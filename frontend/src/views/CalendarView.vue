@@ -17,13 +17,16 @@
             <div class="period-control"><button class="icon-button" :aria-label="viewMode === 'week' ? 'Semaine précédente' : 'Mois précédent'" @click="prevMonth"><AppIcon name="chevron-left" /></button><select aria-label="Mois" v-model="month"><option v-for="(name, i) in monthNames" :key="i" :value="i">{{ name }}</option></select><select aria-label="Année" v-model="year"><option v-for="y in years" :key="y" :value="y">{{ y }}</option></select><button class="icon-button" :aria-label="viewMode === 'week' ? 'Semaine suivante' : 'Mois suivant'" @click="nextMonth"><AppIcon name="chevron-right" /></button></div>
             <div class="flex items-center gap-2 flex-wrap"><button class="quiet-button" @click="goToday">Aujourd’hui</button><div class="segmented-control" aria-label="Affichage du calendrier"><button :aria-pressed="viewMode === 'month'" :class="{active: viewMode === 'month'}" @click="viewMode = 'month'">Mois</button><button :aria-pressed="viewMode === 'week'" :class="{active: viewMode === 'week'}" @click="viewMode = 'week'">Semaine</button></div></div>
           </div>
-          <div class="category-filters"><button :class="{active:selectedCategory === 'all'}" @click="selectedCategory = 'all'" :aria-pressed="selectedCategory === 'all'">Tous les frais</button><button v-for="t in EXPENSE_TYPES" :key="t.value" :class="{active:selectedCategory === t.value}" :aria-pressed="selectedCategory === t.value" @click="selectedCategory = t.value"><span :class="['category-dot',t.dotClass]" />{{ t.label }}</button></div>
-          <p v-if="expenseStore.error" role="alert" class="text-sm text-red-700 px-5 py-2">{{ expenseStore.error }} <button class="underline" @click="load">Réessayer</button></p>
-          <p v-if="expenseStore.loading" role="status" class="text-xs text-gray-500 px-5 py-2">Chargement des frais…</p>
+          <div class="filters-slot" :class="{'brush-active':brushActive}">
+          <div class="category-filters" :inert="brushActive" :aria-hidden="brushActive ? 'true' : undefined"><button :class="{active:selectedCategory === 'all'}" @click="selectedCategory = 'all'" :aria-pressed="selectedCategory === 'all'">Tous les frais</button><button v-for="t in EXPENSE_TYPES" :key="t.value" :class="{active:selectedCategory === t.value}" :aria-pressed="selectedCategory === t.value" @click="selectedCategory = t.value"><span :class="['category-dot',t.dotClass]" />{{ t.label }}</button></div>
+          <!-- Le bandeau prend la place des filtres (inutiles en mode pinceau, R1) au lieu de pousser la grille : un glisser commencé sur la poignée ne doit pas voir les cases bouger sous le curseur. -->
           <div v-if="brushActive" ref="brushBanner" class="brush-banner" role="status">
-            <div><strong>Copie de {{ brushSourceLabel }} : {{ brushSourceTypes }}</strong><small>Cliquez ou glissez sur les jours à remplir. Échap pour quitter.</small></div>
+            <div class="brush-banner-text"><strong :title="`Copie de ${brushSourceLabel} : ${brushSourceTypes}`">Copie de {{ brushSourceLabel }} : {{ brushSourceTypes }}</strong><small>Cliquez ou glissez sur les jours à remplir. Échap pour quitter.</small></div>
             <button ref="brushQuitButton" type="button" class="quiet-button" @click="exitBrush">Quitter</button>
           </div>
+          </div>
+          <p v-if="expenseStore.error" role="alert" class="text-sm text-red-700 px-5 py-2">{{ expenseStore.error }} <button class="underline" @click="load">Réessayer</button></p>
+          <p v-if="expenseStore.loading" role="status" class="text-xs text-gray-500 px-5 py-2">Chargement des frais…</p>
           <div class="calendar-weekdays"><span v-for="d in dayHeaders" :key="d.abbr"><span class="sm:hidden">{{ d.letter }}</span><span class="hidden sm:inline">{{ d.abbr }}</span></span></div>
           <div ref="calendarGrid" class="calendar-grid" :class="{'week-view':viewMode === 'week', 'brush-active':brushActive}">
             <div
