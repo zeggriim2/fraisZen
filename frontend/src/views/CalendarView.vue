@@ -9,7 +9,7 @@
       <div class="month-overview">
         <div><span class="overview-icon blue"><AppIcon name="car" /></span><div><span>Déplacements</span><strong>{{ stats.travelKm.toFixed(0) }} <small>km</small></strong></div><span class="overview-note">{{ stats.travelCount }} trajets</span></div>
         <div><span class="overview-icon mint"><AppIcon name="home" /></span><div><span>Télétravail</span><strong>{{ stats.remoteCount }} <small>jours</small></strong></div><span class="overview-note">{{ stats.remoteTotalAmount.toFixed(2) }} €</span></div>
-        <div><span class="overview-icon peach"><AppIcon name="receipt" /></span><div><span>Péages</span><strong>{{ stats.tollAmount.toFixed(2) }} <small>€</small></strong></div><span class="overview-note">{{ stats.tollCount }} frais</span></div>
+        <div><span class="overview-icon peach"><AppIcon name="road" /></span><div><span>Péages</span><strong>{{ stats.tollAmount.toFixed(2) }} <small>€</small></strong></div><span class="overview-note">{{ stats.tollCount }} frais</span></div>
       </div>
       <div class="calendar-layout">
         <section class="calendar-panel">
@@ -49,7 +49,7 @@
                     @click.stop="openExpenseForDay(cell.date)"
                   >＋</button>
                 </div>
-                <span v-if="cell.isHoliday" class="holiday-label" aria-hidden="true" :title="cell.holidayName ?? ''">{{ cell.holidayName }}</span>
+                <span v-if="cell.isHoliday" class="holiday-label" aria-hidden="true" :title="cell.holidayName ?? ''"><span class="sm:hidden">Férié</span><span class="hidden sm:inline">{{ cell.holidayName }}</span></span>
                 <button
                   v-for="e in cell.expenses.slice(0,viewMode === 'week' ? 10 : 2)"
                   :key="e.id"

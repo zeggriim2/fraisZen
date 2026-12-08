@@ -65,10 +65,11 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 18px;
+    padding: 17px;
     background: rgb(var(--surface));
-    border: 1px solid rgb(var(--gray-100));
-    border-radius: 18px;
+    border: 1px solid rgb(var(--gray-200));
+    border-radius: 16px;
+    box-shadow: 0 8px 20px rgb(23 16 18 / 0.025);
 }
 .overview-icon,
 .expense-mini-icon {
@@ -80,16 +81,16 @@
     flex-shrink: 0;
 }
 .blue {
-    background: rgb(103 158 248 / 0.13);
-    color: #598ce2;
+    background: rgb(var(--tone-blue) / 0.13);
+    color: rgb(var(--tone-blue));
 }
 .mint {
-    background: rgb(67 183 146 / 0.13);
-    color: #399c7c;
+    background: rgb(var(--tone-mint) / 0.13);
+    color: rgb(var(--tone-mint));
 }
 .peach {
-    background: rgb(237 173 91 / 0.14);
-    color: #b68038;
+    background: rgb(var(--tone-peach) / 0.14);
+    color: rgb(var(--tone-peach));
 }
 .month-overview strong {
     display: block;
@@ -116,10 +117,10 @@
 }
 .calendar-panel {
     background: rgb(var(--surface));
-    border: 1px solid rgb(var(--gray-200) / 0.7);
-    border-radius: 22px;
+    border: 1px solid rgb(var(--gray-200));
+    border-radius: 18px;
     overflow: hidden;
-    box-shadow: 0 4px 16px #00000003;
+    box-shadow: 0 12px 32px rgb(23 16 18 / 0.035);
 }
 .calendar-toolbar {
     padding: 18px;
@@ -228,7 +229,7 @@
     background: rgb(var(--gray-100) / 0.72);
 }
 .calendar-day:focus-visible {
-    outline: 2px solid #6496eb;
+    outline: 2px solid rgb(var(--accent-500));
     outline-offset: 1px;
 }
 .calendar-day.weekend {
@@ -240,13 +241,18 @@
         rgb(var(--gray-200) / 0.2) 5px
     );
 }
+/* Hors du mois : case en retrait (fond nu, bord pointillé, numéro atténué) sans baisser le contraste de ses frais. */
 .calendar-day.outside {
-    opacity: 0.35;
+    background: transparent;
+    border-style: dashed;
+}
+.calendar-day.outside .day-selector > span:first-child {
+    color: rgb(var(--gray-500));
 }
 .calendar-day.selected {
-    border-color: #83a5e7;
-    background: rgb(92 143 242 / 0.055);
-    box-shadow: 0 0 0 1px rgb(92 143 242 / 0.2);
+    border-color: rgb(var(--accent-300));
+    background: rgb(var(--accent-50));
+    box-shadow: 0 0 0 1px rgb(var(--accent-300) / 0.3);
 }
 .day-selector {
     display: flex;
@@ -264,9 +270,9 @@
     border-radius: 8px;
 }
 .today .day-selector > span:first-child {
-    background: #6496eb;
+    background: rgb(var(--accent-500));
     color: #fff;
-    box-shadow: 0 3px 8px #6496eb50;
+    box-shadow: 0 3px 8px rgb(var(--accent-500) / 0.3);
 }
 .day-plus {
     display: grid;
@@ -275,15 +281,9 @@
     height: 24px;
     border-radius: 7px;
     color: rgb(var(--gray-500));
-    opacity: 0;
     transition:
-        opacity 0.15s,
         background-color 0.15s,
         color 0.15s;
-}
-.calendar-day:hover .day-plus,
-.calendar-day:focus-within .day-plus {
-    opacity: 1;
 }
 .day-plus:hover,
 .day-plus:focus-visible {
@@ -348,10 +348,11 @@
     color: rgb(var(--gray-800));
 }
 .day-panel {
-    border: 1px solid rgb(var(--gray-100));
-    border-radius: 22px;
+    border: 1px solid rgb(var(--gray-200));
+    border-radius: 18px;
     background: rgb(var(--surface));
     padding: 20px;
+    box-shadow: 0 12px 32px rgb(23 16 18 / 0.035);
 }
 .day-panel h3 {
     font-size: 20px;
@@ -422,17 +423,17 @@
     padding: 20px;
     border-radius: 18px;
     background: linear-gradient(
-        130deg,
-        rgb(122 166 229 / 0.12),
-        rgb(150 178 220 / 0.04)
+        135deg,
+        rgb(var(--accent-50)),
+        rgb(var(--surface))
     );
-    border: 1px solid rgb(122 166 229 / 0.18);
+    border: 1px solid rgb(var(--accent-200));
 }
 .routine-panel > svg {
     position: absolute;
     right: 20px;
     top: 20px;
-    color: #7093c7;
+    color: rgb(var(--accent-500));
 }
 .routine-panel h4 {
     font-size: 24px;
@@ -885,38 +886,6 @@
 }
 .primary-action:hover {
     background: rgb(var(--accent-600));
-}
-.month-overview > div {
-    padding: 17px;
-    border-color: rgb(var(--gray-200));
-    border-radius: 16px;
-    box-shadow: 0 8px 20px rgb(23 16 18 / 0.025);
-}
-.calendar-panel,
-.day-panel {
-    border-color: rgb(var(--gray-200));
-    border-radius: 18px;
-    box-shadow: 0 12px 32px rgb(23 16 18 / 0.035);
-}
-.calendar-day.selected {
-    border-color: rgb(var(--accent-300));
-    background: rgb(var(--accent-50));
-    box-shadow: 0 0 0 1px rgb(var(--accent-300) / 0.3);
-}
-.today .day-selector > span:first-child {
-    background: rgb(var(--accent-500));
-    box-shadow: 0 3px 8px rgb(var(--accent-500) / 0.3);
-}
-.routine-panel {
-    background: linear-gradient(
-        135deg,
-        rgb(var(--accent-50)),
-        rgb(var(--surface))
-    );
-    border-color: rgb(var(--accent-200));
-}
-.routine-panel > svg {
-    color: rgb(var(--accent-500));
 }
 .report-total {
     border-radius: 18px;
