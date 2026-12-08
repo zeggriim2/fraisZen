@@ -136,7 +136,7 @@ final readonly class DoctrineReceiptDocumentRepository implements ReceiptDocumen
             return [];
         }
 
-        return array_map(
+        return array_values(array_map(
             'strval',
             $this->em->createQueryBuilder()
                 ->select('DISTINCT m.expenseId')
@@ -145,6 +145,6 @@ final readonly class DoctrineReceiptDocumentRepository implements ReceiptDocumen
                 ->setParameter('ids', $expenseIds)
                 ->getQuery()
                 ->getSingleColumnResult()
-        );
+        ));
     }
 }

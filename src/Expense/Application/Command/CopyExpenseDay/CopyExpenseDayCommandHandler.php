@@ -78,7 +78,7 @@ final readonly class CopyExpenseDayCommandHandler implements CommandHandlerInter
     /**
      * @param string[] $dates
      *
-     * @return array<string, \DateTimeImmutable> triées chronologiquement, indexées par Y-m-d
+     * @return non-empty-array<string, \DateTimeImmutable> triées chronologiquement, indexées par Y-m-d
      */
     private function normalizeTargets(array $dates, string $sourceDate): array
     {

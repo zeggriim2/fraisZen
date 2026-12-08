@@ -13,10 +13,18 @@ interface ExpenseRepositoryInterface
 
     public function delete(Expense $expense): void;
 
-    /** Persiste tous les frais en un seul flush (no-op si vide). @param Expense[] $expenses */
+    /**
+     * Persiste tous les frais en un seul flush (no-op si vide).
+     *
+     * @param Expense[] $expenses
+     */
     public function saveAll(array $expenses): void;
 
-    /** Supprime tous les frais en un seul flush (no-op si vide). @param Expense[] $expenses */
+    /**
+     * Supprime tous les frais en un seul flush (no-op si vide).
+     *
+     * @param Expense[] $expenses
+     */
     public function deleteAll(array $expenses): void;
 
     /**
@@ -52,6 +60,6 @@ interface ExpenseRepositoryInterface
 
     public function countByPersonId(string $personId): int;
 
-    /** @return Expense[] */
+    /** @return list<Expense> */
     public function findBySeries(string $personId, string $seriesId): array;
 }

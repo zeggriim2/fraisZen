@@ -30,6 +30,7 @@ final readonly class DoctrineExpenseRepository implements ExpenseRepositoryInter
         $this->em->flush();
     }
 
+    /** @param Expense[] $expenses */
     public function saveAll(array $expenses): void
     {
         if ([] === $expenses) {
@@ -41,6 +42,7 @@ final readonly class DoctrineExpenseRepository implements ExpenseRepositoryInter
         $this->em->flush();
     }
 
+    /** @param Expense[] $expenses */
     public function deleteAll(array $expenses): void
     {
         if ([] === $expenses) {
