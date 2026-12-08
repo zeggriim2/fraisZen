@@ -83,9 +83,9 @@ class TollExpense extends Expense
         return $this->arrival;
     }
 
-    public function copyTo(ExpenseId $id, \DateTimeImmutable $date, string $seriesId, ExpenseCopyRates $rates): static
+    public function copyTo(ExpenseId $id, \DateTimeImmutable $date, string $seriesId, ExpenseCopyRates $rates): self
     {
-        $copy = new static($id, $this->personId, $date, $this->description, $this->amount(), $this->departure, $this->arrival);
+        $copy = new self($id, $this->personId, $date, $this->description, $this->amount(), $this->departure, $this->arrival);
         $copy->seriesId = $seriesId;
 
         return $copy;

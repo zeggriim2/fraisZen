@@ -72,9 +72,9 @@ class ParkingExpense extends Expense
         $this->touch();
     }
 
-    public function copyTo(ExpenseId $id, \DateTimeImmutable $date, string $seriesId, ExpenseCopyRates $rates): static
+    public function copyTo(ExpenseId $id, \DateTimeImmutable $date, string $seriesId, ExpenseCopyRates $rates): self
     {
-        $copy = new static($id, $this->personId, $date, $this->description, $this->parkingAmount(), $this->location);
+        $copy = new self($id, $this->personId, $date, $this->description, $this->parkingAmount(), $this->location);
         $copy->seriesId = $seriesId;
 
         return $copy;

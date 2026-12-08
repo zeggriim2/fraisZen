@@ -162,8 +162,9 @@ abstract class Expense
 
     /**
      * Fabrique la copie de ce frais à une autre date, sans justificatif, avec les taux fiscaux fournis.
+     * Retourne une nouvelle instance non persistée du type concret (jamais une sous-classe proxy).
      */
-    abstract public function copyTo(ExpenseId $id, \DateTimeImmutable $date, string $seriesId, ExpenseCopyRates $rates): static;
+    abstract public function copyTo(ExpenseId $id, \DateTimeImmutable $date, string $seriesId, ExpenseCopyRates $rates): self;
 
     /** @return array<string, mixed> */
     abstract public function toArray(): array;

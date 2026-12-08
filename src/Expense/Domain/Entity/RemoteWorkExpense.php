@@ -32,9 +32,9 @@ class RemoteWorkExpense extends Expense
         return (float) $this->dailyAllowance;
     }
 
-    public function copyTo(ExpenseId $id, \DateTimeImmutable $date, string $seriesId, ExpenseCopyRates $rates): static
+    public function copyTo(ExpenseId $id, \DateTimeImmutable $date, string $seriesId, ExpenseCopyRates $rates): self
     {
-        $copy = new static($id, $this->personId, $date, $this->description, $rates->remoteWorkDailyAllowance);
+        $copy = new self($id, $this->personId, $date, $this->description, $rates->remoteWorkDailyAllowance);
         $copy->seriesId = $seriesId;
 
         return $copy;

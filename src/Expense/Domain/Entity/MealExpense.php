@@ -111,9 +111,9 @@ class MealExpense extends Expense
         $this->touch();
     }
 
-    public function copyTo(ExpenseId $id, \DateTimeImmutable $date, string $seriesId, ExpenseCopyRates $rates): static
+    public function copyTo(ExpenseId $id, \DateTimeImmutable $date, string $seriesId, ExpenseCopyRates $rates): self
     {
-        $copy = new static(
+        $copy = new self(
             $id,
             $this->personId,
             $date,

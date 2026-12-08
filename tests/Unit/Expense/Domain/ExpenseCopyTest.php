@@ -11,14 +11,14 @@ use App\Expense\Domain\Enum\VehicleType;
 use App\Expense\Domain\ValueObject\ExpenseCopyRates;
 use App\Expense\Domain\ValueObject\ExpenseId;
 
-const COPY_SERIES = '0b0d6c1e-9a7f-4a8e-9a54-2f8f3c1d7e10';
+const EXPENSE_COPY_TEST_SERIES = '0b0d6c1e-9a7f-4a8e-9a54-2f8f3c1d7e10';
 
-function copyRates(): ExpenseCopyRates
+function expenseCopyTestRates(): ExpenseCopyRates
 {
     return new ExpenseCopyRates(2.90, 5.60);
 }
 
-function copyDate(): DateTimeImmutable
+function expenseCopyTestDate(): DateTimeImmutable
 {
     return new DateTimeImmutable('2026-01-12');
 }
@@ -29,7 +29,7 @@ it('copie un trajet avec tous ses champs', function () {
         'Paris', 'La Défense', 18.0, 5, true, VehicleType::Car, true,
     );
 
-    $copy = $source->copyTo(ExpenseId::generate(), copyDate(), COPY_SERIES, copyRates());
+    $copy = $source->copyTo(ExpenseId::generate(), expenseCopyTestDate(), EXPENSE_COPY_TEST_SERIES, expenseCopyTestRates());
 
     expect($copy)->toBeInstanceOf(TravelExpense::class)
         ->and($copy->personId())->toBe('person-1')
@@ -42,7 +42,7 @@ it('copie un trajet avec tous ses champs', function () {
         ->and($copy->isElectric())->toBeTrue()
         ->and($copy->description())->toBe('bureau')
         ->and($copy->date()->format('Y-m-d'))->toBe('2026-01-12')
-        ->and($copy->seriesId())->toBe(COPY_SERIES)
+        ->and($copy->seriesId())->toBe(EXPENSE_COPY_TEST_SERIES)
         ->and($copy->id()->value())->not->toBe($source->id()->value());
 });
 
@@ -51,9 +51,9 @@ it('copie un péage, un parking et un repas avec leurs champs', function () {
     $parking = new ParkingExpense(ExpenseId::generate(), 'p', new DateTimeImmutable('2026-01-05'), 'b', 12.00, 'Gare');
     $meal = new MealExpense(ExpenseId::generate(), 'p', new DateTimeImmutable('2026-01-05'), 'c', 14.00, 5.35, 4.50, false);
 
-    $tollCopy = $toll->copyTo(ExpenseId::generate(), copyDate(), COPY_SERIES, copyRates());
-    $parkingCopy = $parking->copyTo(ExpenseId::generate(), copyDate(), COPY_SERIES, copyRates());
-    $mealCopy = $meal->copyTo(ExpenseId::generate(), copyDate(), COPY_SERIES, copyRates());
+    $tollCopy = $toll->copyTo(ExpenseId::generate(), expenseCopyTestDate(), EXPENSE_COPY_TEST_SERIES, expenseCopyTestRates());
+    $parkingCopy = $parking->copyTo(ExpenseId::generate(), expenseCopyTestDate(), EXPENSE_COPY_TEST_SERIES, expenseCopyTestRates());
+    $mealCopy = $meal->copyTo(ExpenseId::generate(), expenseCopyTestDate(), EXPENSE_COPY_TEST_SERIES, expenseCopyTestRates());
 
     expect($tollCopy->amount())->toBe(7.40)
         ->and($tollCopy->departure())->toBe('A6')
@@ -72,8 +72,8 @@ it('applique les taux fournis au télétravail et au repas', function () {
     $remote = new RemoteWorkExpense(ExpenseId::generate(), 'p', new DateTimeImmutable('2025-01-05'), null, 2.70);
     $meal = new MealExpense(ExpenseId::generate(), 'p', new DateTimeImmutable('2025-01-05'), null, 14.00, 5.35);
 
-    $remoteCopy = $remote->copyTo(ExpenseId::generate(), copyDate(), COPY_SERIES, copyRates());
-    $mealCopy = $meal->copyTo(ExpenseId::generate(), copyDate(), COPY_SERIES, copyRates());
+    $remoteCopy = $remote->copyTo(ExpenseId::generate(), expenseCopyTestDate(), EXPENSE_COPY_TEST_SERIES, expenseCopyTestRates());
+    $mealCopy = $meal->copyTo(ExpenseId::generate(), expenseCopyTestDate(), EXPENSE_COPY_TEST_SERIES, expenseCopyTestRates());
 
     expect($remoteCopy->amount())->toBe(2.90)
         ->and($mealCopy->homeMealValue())->toBe(5.60);
@@ -84,7 +84,7 @@ it('ne copie pas le justificatif', function () {
     $source->setReceipt('a.pdf', 'application/pdf');
     $source->setReceiptMetadata(str_repeat('a', 64), ['k' => 1], new DateTimeImmutable());
 
-    $copy = $source->copyTo(ExpenseId::generate(), copyDate(), COPY_SERIES, copyRates());
+    $copy = $source->copyTo(ExpenseId::generate(), expenseCopyTestDate(), EXPENSE_COPY_TEST_SERIES, expenseCopyTestRates());
 
     expect($copy->receiptFilename())->toBeNull()
         ->and($copy->receiptMimeType())->toBeNull()
@@ -96,7 +96,7 @@ it('ne copie pas le justificatif', function () {
 it('laisse la source intacte et sans série', function () {
     $source = new TollExpense(ExpenseId::generate(), 'p', new DateTimeImmutable('2026-01-05'), null, 7.40, 'A6', 'A7');
 
-    $source->copyTo(ExpenseId::generate(), copyDate(), COPY_SERIES, copyRates());
+    $source->copyTo(ExpenseId::generate(), expenseCopyTestDate(), EXPENSE_COPY_TEST_SERIES, expenseCopyTestRates());
 
     expect($source->seriesId())->toBeNull()
         ->and($source->date()->format('Y-m-d'))->toBe('2026-01-05');
@@ -105,9 +105,9 @@ it('laisse la source intacte et sans série', function () {
 it('expose seriesId dans toArray', function () {
     $source = new RemoteWorkExpense(ExpenseId::generate(), 'p', new DateTimeImmutable('2026-01-05'), null);
 
-    $copy = $source->copyTo(ExpenseId::generate(), copyDate(), COPY_SERIES, copyRates());
+    $copy = $source->copyTo(ExpenseId::generate(), expenseCopyTestDate(), EXPENSE_COPY_TEST_SERIES, expenseCopyTestRates());
 
-    expect($copy->toArray()['seriesId'])->toBe(COPY_SERIES)
+    expect($copy->toArray()['seriesId'])->toBe(EXPENSE_COPY_TEST_SERIES)
         ->and($source->toArray())->toHaveKey('seriesId')
         ->and($source->toArray()['seriesId'])->toBeNull();
 });

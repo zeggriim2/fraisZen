@@ -159,9 +159,9 @@ class TravelExpense extends Expense
         return $this->roundTrip ? $this->distanceKm() * 2.0 : $this->distanceKm();
     }
 
-    public function copyTo(ExpenseId $id, \DateTimeImmutable $date, string $seriesId, ExpenseCopyRates $rates): static
+    public function copyTo(ExpenseId $id, \DateTimeImmutable $date, string $seriesId, ExpenseCopyRates $rates): self
     {
-        $copy = new static(
+        $copy = new self(
             $id,
             $this->personId,
             $date,

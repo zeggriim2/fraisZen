@@ -20,7 +20,7 @@ use App\Expense\Domain\Service\KilometricAllowanceCalculator;
 use App\Expense\Domain\ValueObject\ExpenseCopyRates;
 use App\Expense\Domain\ValueObject\ExpenseId;
 
-function summaryFor(ExpenseRepositoryInterface $repository): array
+function summaryTestSummaryFor(ExpenseRepositoryInterface $repository): array
 {
     $fiscalRepository = new class implements FiscalConfigRepositoryInterface {
         public function findByYear(int $year): ?FiscalConfig
@@ -60,7 +60,7 @@ function summaryFor(ExpenseRepositoryInterface $repository): array
 }
 
 /** @return Expense[] */
-function dayOfExpenses(DateTimeImmutable $date): array
+function summaryTestDayOfExpenses(DateTimeImmutable $date): array
 {
     return [
         new TravelExpense(ExpenseId::generate(), 'person-1', $date, 'bureau', 'Paris', 'La Défense', 18.0, 5, true, VehicleType::Car, false),
@@ -76,10 +76,10 @@ it('donne le même récapitulatif pour des copies que pour une saisie à la main
 
     $manual = [];
     foreach ($days as $day) {
-        array_push($manual, ...dayOfExpenses($day));
+        array_push($manual, ...summaryTestDayOfExpenses($day));
     }
 
-    $firstDay = dayOfExpenses($days[0]);
+    $firstDay = summaryTestDayOfExpenses($days[0]);
     $rates = new ExpenseCopyRates(2.90, 5.60);
     $copied = $firstDay;
     foreach ([$days[1], $days[2]] as $target) {
@@ -95,5 +95,5 @@ it('donne le même récapitulatif pour des copies que pour une saisie à la main
         return $repository;
     };
 
-    expect(summaryFor($repositoryFor($copied)))->toEqual(summaryFor($repositoryFor($manual)));
+    expect(summaryTestSummaryFor($repositoryFor($copied)))->toEqual(summaryTestSummaryFor($repositoryFor($manual)));
 });
