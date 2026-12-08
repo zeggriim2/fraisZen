@@ -2,7 +2,7 @@
   <div class="workspace-page">
     <div class="workspace-title">
       <div><span class="eyebrow">MON QUOTIDIEN</span><h2>Un mois bien organisé.</h2><p>Vos déplacements et vos frais, au même endroit.</p></div>
-      <button v-if="personStore.activePerson" class="primary-action" @click="openModal(focusedDate)"><span aria-hidden="true">＋</span> Déclarer un frais</button>
+      <button v-if="personStore.activePerson && !brushActive" class="primary-action" @click="openModal(focusedDate)"><span aria-hidden="true">＋</span> Déclarer un frais</button>
     </div>
     <div v-if="!personStore.loading && !personStore.persons.length" class="empty-workspace"><AppIcon name="users" /><h3>Votre espace commence ici</h3><p>Créez un profil pour ajouter vos premiers frais professionnels.</p><RouterLink to="/persons" class="primary-action">Créer mon profil ↗</RouterLink></div>
     <template v-else>
@@ -91,7 +91,7 @@
           <div v-if="!dayExpenses.length" class="day-empty"><span class="day-empty-icon"><AppIcon name="calendar" /></span><p>Une journée à compléter</p><span>Aucun frais{{ selectedCategory !== 'all' ? ' de ce type' : '' }} enregistré.</span></div>
           <div v-else class="day-expenses"><button v-for="e in dayExpenses" :key="e.id" :disabled="brushActive" @click="openDetail(e)"><span :class="['expense-mini-icon',badgeClass(e.type)]"><AppIcon :name="e.type === 'travel' ? 'car' : e.type === 'remote_work' ? 'home' : 'receipt'" /></span><span><strong>{{ EXPENSE_TYPES.find(t => t.value === e.type)?.label }}</strong><small>{{ label(e) }}</small></span><span class="ml-auto">↗</span></button></div>
           <button v-if="!brushActive && expensesByDate.has(focusedDate)" ref="copyDayButton" type="button" class="quiet-button w-full justify-center copy-day-action" @click="startBrushFromPanel">Copier cette journée</button>
-          <button class="quiet-button w-full justify-center" @click="openModal(focusedDate)">＋ Ajouter à cette journée</button>
+          <button v-if="!brushActive" class="quiet-button w-full justify-center" @click="openModal(focusedDate)">＋ Ajouter à cette journée</button>
           <div class="routine-panel"><span class="eyebrow">GAGNEZ DU TEMPS</span><AppIcon name="repeat" /><h4>Un trajet.<br />Toute votre semaine.</h4><p>Préparez vos déplacements habituels en une seule fois.</p><button class="primary-action" @click="showBulkModal = true">Trajets récurrents ↗</button></div>
           <button class="import-action" @click="showCsvImport = true"><AppIcon name="upload" /><span>Importer un relevé CSV</span><span class="ml-auto">↗</span></button>
         </aside>
@@ -438,6 +438,7 @@ function onCellPointerDown(event: PointerEvent, date: string) {
 
 function onCellPointerEnter(event: PointerEvent, date: string) {
   if (!pointerDragging || event.pointerType === 'touch') return
+  if (!(event.buttons & 1)) { endPointerDrag(); return }
   dragMoved = true
   brush.dragOver(date)
 }
