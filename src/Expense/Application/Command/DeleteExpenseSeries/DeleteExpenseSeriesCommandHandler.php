@@ -30,7 +30,7 @@ final readonly class DeleteExpenseSeriesCommandHandler implements CommandHandler
             array_map(static fn ($expense): string => $expense->id()->value(), $copies),
         ));
 
-        $deleted = 0;
+        $toDelete = [];
         $kept = 0;
         foreach ($copies as $expense) {
             if (null !== $expense->receiptFilename() || isset($matched[$expense->id()->value()])) {
@@ -38,10 +38,10 @@ final readonly class DeleteExpenseSeriesCommandHandler implements CommandHandler
 
                 continue;
             }
-            $this->expenses->delete($expense);
-            ++$deleted;
+            $toDelete[] = $expense;
         }
+        $this->expenses->deleteAll($toDelete);
 
-        return ['deleted' => $deleted, 'kept' => $kept];
+        return ['deleted' => count($toDelete), 'kept' => $kept];
     }
 }

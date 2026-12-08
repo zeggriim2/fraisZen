@@ -58,15 +58,37 @@ function copyDayHandler(array $source, array $existing = [], array $configs = []
 
         public function save(Expense $expense): void
         {
-            $this->saved[] = $expense;
+            throw new LogicException('save() par frais : utiliser saveAll().');
+        }
+
+        public function saveAll(array $expenses): void
+        {
+            foreach ($expenses as $expense) {
+                $this->saved[] = $expense;
+            }
+        }
+
+        public function deleteAll(array $expenses): void
+        {
         }
 
         public function findByPersonAndPeriod(string $personId, DateTimeImmutable $from, DateTimeImmutable $to): array
         {
             $this->periods[] = [$from->format('Y-m-d H:i:s'), $to->format('Y-m-d H:i:s')];
 
-            // 1er appel : le jour source ; 2e appel : les frais existants sur les cibles.
-            return 1 === count($this->periods) ? $this->source : $this->existing;
+            return $this->source;
+        }
+
+        public function findTypesByPersonAndPeriod(string $personId, DateTimeImmutable $from, DateTimeImmutable $to): array
+        {
+            $this->periods[] = [$from->format('Y-m-d H:i:s'), $to->format('Y-m-d H:i:s')];
+
+            $types = [];
+            foreach ($this->existing as $expense) {
+                $types[$expense->date()->format('Y-m-d')][] = $expense->type()->value;
+            }
+
+            return $types;
         }
 
         public function delete(Expense $expense): void

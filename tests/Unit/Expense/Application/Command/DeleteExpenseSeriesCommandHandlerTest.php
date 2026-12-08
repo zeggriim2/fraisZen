@@ -27,8 +27,11 @@ function deleteSeriesHandler(array $series, array $matchedIds = []): array
 
     $expenses = test()->createMock(ExpenseRepositoryInterface::class);
     $expenses->method('findBySeries')->willReturn($series);
-    $expenses->method('delete')->willReturnCallback(static function (Expense $e) use ($deleted): void {
-        $deleted[] = $e;
+    $expenses->expects(test()->never())->method('delete');
+    $expenses->method('deleteAll')->willReturnCallback(static function (array $batch) use ($deleted): void {
+        foreach ($batch as $e) {
+            $deleted[] = $e;
+        }
     });
 
     $documents = test()->createMock(ReceiptDocumentRepositoryInterface::class);

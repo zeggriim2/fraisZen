@@ -44,18 +44,15 @@ final readonly class CopyExpenseDayCommandHandler implements CommandHandlerInter
         }
         $sourceTypes = array_map(static fn ($expense) => $expense->type()->value, $sourceExpenses);
 
-        $existingByDate = [];
-        foreach ($this->repository->findByPersonAndPeriod(
+        $existingByDate = $this->repository->findTypesByPersonAndPeriod(
             $command->personId,
             $targets[array_key_first($targets)],
             $targets[array_key_last($targets)]->setTime(23, 59, 59),
-        ) as $existing) {
-            $existingByDate[$existing->date()->format('Y-m-d')][] = $existing->type()->value;
-        }
+        );
 
         $seriesId = Uuid::v4()->toRfc4122();
         $ratesByYear = [];
-        $created = 0;
+        $copies = [];
         $skipped = [];
 
         foreach ($targets as $key => $target) {
@@ -69,12 +66,13 @@ final readonly class CopyExpenseDayCommandHandler implements CommandHandlerInter
                     continue;
                 }
 
-                $this->repository->save($expense->copyTo(ExpenseId::generate(), $target, $seriesId, $rates));
-                ++$created;
+                $copies[] = $expense->copyTo(ExpenseId::generate(), $target, $seriesId, $rates);
             }
         }
 
-        return new CopyExpenseDayResult($seriesId, $created, $skipped);
+        $this->repository->saveAll($copies);
+
+        return new CopyExpenseDayResult($seriesId, count($copies), $skipped);
     }
 
     /**

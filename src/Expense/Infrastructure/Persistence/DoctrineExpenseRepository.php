@@ -30,6 +30,43 @@ final readonly class DoctrineExpenseRepository implements ExpenseRepositoryInter
         $this->em->flush();
     }
 
+    public function saveAll(array $expenses): void
+    {
+        if ([] === $expenses) {
+            return;
+        }
+        foreach ($expenses as $expense) {
+            $this->em->persist($expense);
+        }
+        $this->em->flush();
+    }
+
+    public function deleteAll(array $expenses): void
+    {
+        if ([] === $expenses) {
+            return;
+        }
+        foreach ($expenses as $expense) {
+            $this->em->remove($expense);
+        }
+        $this->em->flush();
+    }
+
+    public function findTypesByPersonAndPeriod(string $personId, \DateTimeImmutable $from, \DateTimeImmutable $to): array
+    {
+        $rows = $this->em->getConnection()->executeQuery(
+            'SELECT DATE(date) AS day, type FROM expense WHERE person_id = :personId AND date >= :from AND date <= :to',
+            ['personId' => $personId, 'from' => $from->format('Y-m-d H:i:s'), 'to' => $to->format('Y-m-d H:i:s')],
+        )->fetchAllAssociative();
+
+        $types = [];
+        foreach ($rows as $row) {
+            $types[(string) $row['day']][] = (string) $row['type'];
+        }
+
+        return $types;
+    }
+
     /**
      * @throws ORMException
      * @throws OptimisticLockException

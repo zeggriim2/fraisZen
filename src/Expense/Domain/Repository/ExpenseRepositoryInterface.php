@@ -13,6 +13,19 @@ interface ExpenseRepositoryInterface
 
     public function delete(Expense $expense): void;
 
+    /** Persiste tous les frais en un seul flush (no-op si vide). @param Expense[] $expenses */
+    public function saveAll(array $expenses): void;
+
+    /** Supprime tous les frais en un seul flush (no-op si vide). @param Expense[] $expenses */
+    public function deleteAll(array $expenses): void;
+
+    /**
+     * Types de frais existants par jour sur la période (sans hydrater les entités).
+     *
+     * @return array<string, list<string>> Y-m-d => valeurs d'ExpenseType
+     */
+    public function findTypesByPersonAndPeriod(string $personId, \DateTimeImmutable $from, \DateTimeImmutable $to): array;
+
     public function findById(ExpenseId $id): ?Expense;
 
     /** @return Expense[] */
