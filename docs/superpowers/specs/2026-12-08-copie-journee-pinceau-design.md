@@ -1,7 +1,7 @@
 # Copier une journée sur une période (mode pinceau)
 
 **Date** : 2026-12-08
-**Statut** : En attente d'approbation
+**Statut** : Approuvé
 
 ## Contexte et intention
 
