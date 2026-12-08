@@ -69,7 +69,7 @@
                 <label class="flex items-center gap-2 cursor-pointer text-xs text-gray-700">
                   <button type="button" @click="newRoute.isElectric = !newRoute.isElectric" role="switch" :aria-checked="newRoute.isElectric" aria-label="Véhicule électrique"
                     :class="['relative inline-flex h-5 w-9 items-center rounded-full transition-colors shrink-0', newRoute.isElectric ? 'bg-emerald-500' : 'bg-gray-300']">
-                    <span :class="['inline-block h-3 w-3 transform rounded-full bg-white shadow transition-transform', newRoute.isElectric ? 'translate-x-5' : 'translate-x-1']" />
+                    <span :class="['inline-block h-3 w-3 transform rounded-full switch-knob shadow transition-transform', newRoute.isElectric ? 'translate-x-5' : 'translate-x-1']" />
                   </button>
                   Électrique
                 </label>
@@ -79,7 +79,7 @@
               <label class="flex items-center gap-2 cursor-pointer text-xs text-gray-700">
                 <button type="button" @click="newRoute.roundTrip = !newRoute.roundTrip" role="switch" :aria-checked="newRoute.roundTrip" aria-label="Aller-retour"
                   :class="['relative inline-flex h-5 w-9 items-center rounded-full transition-colors shrink-0', newRoute.roundTrip ? 'bg-blue-500' : 'bg-gray-300']">
-                  <span :class="['inline-block h-3 w-3 transform rounded-full bg-white shadow transition-transform', newRoute.roundTrip ? 'translate-x-5' : 'translate-x-1']" />
+                  <span :class="['inline-block h-3 w-3 transform rounded-full switch-knob shadow transition-transform', newRoute.roundTrip ? 'translate-x-5' : 'translate-x-1']" />
                 </button>
                 Aller-retour
               </label>
@@ -120,7 +120,7 @@
                     <label class="flex items-center gap-2 cursor-pointer text-xs text-gray-700">
                       <button type="button" @click="editForm.isElectric = !editForm.isElectric" role="switch" :aria-checked="editForm.isElectric" aria-label="Véhicule électrique"
                         :class="['relative inline-flex h-5 w-9 items-center rounded-full transition-colors shrink-0', editForm.isElectric ? 'bg-emerald-500' : 'bg-gray-300']">
-                        <span :class="['inline-block h-3 w-3 transform rounded-full bg-white shadow transition-transform', editForm.isElectric ? 'translate-x-5' : 'translate-x-1']" />
+                        <span :class="['inline-block h-3 w-3 transform rounded-full switch-knob shadow transition-transform', editForm.isElectric ? 'translate-x-5' : 'translate-x-1']" />
                       </button>
                       Électrique
                     </label>
@@ -130,7 +130,7 @@
                   <label class="flex items-center gap-2 cursor-pointer text-xs text-gray-700">
                     <button type="button" @click="editForm.roundTrip = !editForm.roundTrip" role="switch" :aria-checked="editForm.roundTrip" aria-label="Aller-retour"
                       :class="['relative inline-flex h-5 w-9 items-center rounded-full transition-colors shrink-0', editForm.roundTrip ? 'bg-blue-500' : 'bg-gray-300']">
-                      <span :class="['inline-block h-3 w-3 transform rounded-full bg-white shadow transition-transform', editForm.roundTrip ? 'translate-x-5' : 'translate-x-1']" />
+                      <span :class="['inline-block h-3 w-3 transform rounded-full switch-knob shadow transition-transform', editForm.roundTrip ? 'translate-x-5' : 'translate-x-1']" />
                     </button>
                     Aller-retour
                   </label>
