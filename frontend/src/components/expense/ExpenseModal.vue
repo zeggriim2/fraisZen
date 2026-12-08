@@ -22,16 +22,16 @@
         <template v-else-if="expense.type === 'toll'">
           <InfoRow label="Départ" :value="(expense as TollExpense).departure ?? '—'" />
           <InfoRow label="Arrivée" :value="(expense as TollExpense).arrival ?? '—'" />
-          <InfoRow label="Montant" :value="`${(expense as TollExpense).tollAmount.toFixed(2)} €`" />
+          <InfoRow label="Montant" :value="`${fmtEur((expense as TollExpense).tollAmount)}`" />
         </template>
         <template v-else-if="expense.type === 'meal'">
-          <InfoRow label="Montant du repas" :value="`${(expense as MealExpense).mealAmount.toFixed(2)} €`" />
-          <InfoRow label="Valeur repas domicile" :value="`− ${(expense as MealExpense).homeMealValue.toFixed(2)} €`" />
-          <InfoRow label="Montant déductible" :value="`${expense.amount.toFixed(2)} €`" />
+          <InfoRow label="Montant du repas" :value="`${fmtEur((expense as MealExpense).mealAmount)}`" />
+          <InfoRow label="Valeur repas domicile" :value="`− ${fmtEur((expense as MealExpense).homeMealValue)}`" />
+          <InfoRow label="Montant déductible" :value="`${fmtEur(expense.amount)}`" />
         </template>
         <template v-else-if="expense.type === 'parking'">
           <InfoRow label="Lieu" :value="(expense as ParkingExpense).location ?? '—'" />
-          <InfoRow label="Montant" :value="`${(expense as ParkingExpense).parkingAmount.toFixed(2)} €`" />
+          <InfoRow label="Montant" :value="`${fmtEur((expense as ParkingExpense).parkingAmount)}`" />
           <div class="flex items-center gap-3 py-1">
             <span class="text-sm text-gray-500 w-32 shrink-0">Justificatif</span>
             <template v-if="(expense as ParkingExpense).receiptFilename">
@@ -49,7 +49,7 @@
           </div>
         </template>
         <template v-else-if="expense.type === 'remote_work'">
-          <InfoRow label="Indemnité" :value="`${expense.amount.toFixed(2)} €`" />
+          <InfoRow label="Indemnité" :value="`${fmtEur(expense.amount)}`" />
         </template>
         <div v-if="expense.type !== 'parking'" class="flex items-center gap-3 py-1">
           <span class="text-sm text-gray-500 w-32 shrink-0">Justificatif</span>
@@ -257,13 +257,13 @@
 
           <div v-if="form.withoutReceipt" class="bg-orange-50 border border-orange-100 rounded-xl p-4 text-sm text-orange-700">
             <p class="font-medium">Mode forfaitaire</p>
-            <p class="mt-1 text-orange-600">Déduction directe de <strong>{{ mealRate.toFixed(2) }} €</strong> par repas (valeur repas domicile {{ mealRateYear }}).</p>
+            <p class="mt-1 text-orange-600">Déduction directe de <strong>{{ fmtEur(mealRate) }}</strong> par repas (valeur repas domicile {{ mealRateYear }}).</p>
           </div>
 
           <template v-else>
             <div class="bg-orange-50 border border-orange-100 rounded-xl p-4 text-sm text-orange-700">
               <p class="font-medium">Repas professionnel</p>
-              <p class="mt-1 text-orange-600"><strong>{{ mealRate.toFixed(2) }} €</strong> (valeur repas à domicile {{ mealRateYear }}) seront déduits automatiquement du montant saisi.</p>
+              <p class="mt-1 text-orange-600"><strong>{{ fmtEur(mealRate) }}</strong> (valeur repas à domicile {{ mealRateYear }}) seront déduits automatiquement du montant saisi.</p>
             </div>
             <div><label class="block text-sm font-medium text-gray-700 mb-1.5">Montant du repas (€)</label><input v-model.number="form.mealAmount" type="number" min="0" step="0.01" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" placeholder="ex : 12.50" /></div>
 
@@ -277,7 +277,7 @@
               <input v-model.number="form.employerTicketContribution" type="number" min="0" step="0.01" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" placeholder="ex : 5.00" />
             </div>
 
-            <p v-if="mealDeductible > 0" class="text-xs text-emerald-600">Montant déductible : {{ mealDeductible.toFixed(2) }} €</p>
+            <p v-if="mealDeductible > 0" class="text-xs text-emerald-600">Montant déductible : {{ fmtEur(mealDeductible) }}</p>
             <p v-else-if="form.mealAmount > 0" class="text-xs text-amber-600">Montant non déductible (inférieur ou égal au seuil).</p>
           </template>
         </template>
@@ -309,6 +309,7 @@
 </template>
 
 <script setup lang="ts">
+import { fmtEur } from '@/utils/formatting'
 import { ref, computed, watch } from 'vue'
 import { useExpenseStore } from '@/stores/expenseStore'
 import { usePersonStore } from '@/stores/personStore'
