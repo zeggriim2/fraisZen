@@ -123,7 +123,7 @@ La copie est atomique : soit tous les frais sont créés, soit aucun.
 
 Après « Appliquer », un message indique le nombre de frais créés et propose « Annuler » pendant environ 10 secondes.
 
-Chaque copie forme une série. Un frais créé par une copie affiche la mention « Fait partie d’une copie de journée » dans sa fiche, avec un bouton « Supprimer toute la série ». Cette action supprime toutes les copies de la série, sauf celles qui ont un justificatif : elles sont conservées, pour ne jamais perdre un justificatif téléversé.
+Chaque copie forme une série. Un frais créé par une copie affiche la mention « Fait partie d’une copie de journée » dans sa fiche, avec un bouton « Supprimer toute la série ». Cette action supprime toutes les copies de la série, sauf celles qui ont un justificatif ou qui sont rattachées à un justificatif de la boîte (rapprochement) : elles sont conservées, pour ne jamais perdre un justificatif téléversé ou un rapprochement.
 
 ## Calcul des indemnités kilométriques
 
