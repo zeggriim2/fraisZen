@@ -1,6 +1,6 @@
 <template>
   <Teleport to="body">
-    <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 items-center pointer-events-none">
+    <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 items-center pointer-events-none" aria-live="polite">
       <TransitionGroup
         enter-active-class="transition duration-300 ease-out"
         enter-from-class="opacity-0 translate-y-2 scale-95"
@@ -22,7 +22,13 @@
           <span v-if="toast.variant === 'success'" class="text-base leading-none">✓</span>
           <span v-else-if="toast.variant === 'error'" class="text-base leading-none">✕</span>
           <span v-else class="text-base leading-none">ℹ</span>
-          {{ toast.message }}
+          <span class="flex-1">{{ toast.message }}</span>
+          <button
+            v-if="toast.action"
+            type="button"
+            class="toast-action"
+            @click="runAction(toast.id)"
+          >{{ toast.action.label }}</button>
         </div>
       </TransitionGroup>
     </div>
@@ -31,5 +37,5 @@
 
 <script setup lang="ts">
 import { useToast } from '@/composables/useToast'
-const { toasts } = useToast()
+const { toasts, runAction } = useToast()
 </script>
