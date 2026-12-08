@@ -113,7 +113,7 @@
             <button v-for="t in expenseTypes" :key="t.value" @click="form.type = t.value" :aria-pressed="form.type === t.value"
               :class="['expense-type-option',
                 form.type === t.value ? t.activeClass : 'border-gray-200 text-gray-600 hover:border-gray-300']">
-              <AppIcon :name="typeIcons[t.value]" /><span>{{ t.label }}<small>{{ typeDescriptions[t.value] }}</small></span><span v-if="form.type === t.value" class="ml-auto">✓</span>
+              <AppIcon :name="expenseIconName(t.value)" /><span>{{ t.label }}<small>{{ typeDescriptions[t.value] }}</small></span><span v-if="form.type === t.value" class="ml-auto">✓</span>
             </button>
           </div>
         </aside>
@@ -329,7 +329,7 @@ import { useExpenseStore } from '@/stores/expenseStore'
 import { usePersonStore } from '@/stores/personStore'
 import { useAuthStore } from '@/stores/authStore'
 import { expenseApi } from '@/api/expenseApi'
-import { EXPENSE_TYPES, VEHICLE_TYPES, expenseBadgeClass, expenseIcon, vehicleLabel } from '@/utils/expense'
+import { EXPENSE_TYPES, VEHICLE_TYPES, expenseBadgeClass, expenseIcon, expenseIconName, vehicleLabel } from '@/utils/expense'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
@@ -348,7 +348,6 @@ const emit = defineEmits<{ close: []; saved: []; duplicate: [expense: Expense] }
 const expenseStore = useExpenseStore()
 const personStore = usePersonStore()
 const authStore = useAuthStore()
-const typeIcons: Record<string, string> = { travel: 'car', remote_work: 'home', toll: 'receipt', meal: 'receipt', parking: 'car' }
 const typeDescriptions: Record<string, string> = { travel: 'Vos déplacements professionnels', remote_work: 'Une journée à domicile', toll: 'Autoroutes et péages', meal: 'Vos repas professionnels', parking: 'Stationnement et parking' }
 const editing = ref(false)
 const saving = ref(false)

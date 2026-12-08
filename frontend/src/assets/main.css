@@ -26,6 +26,10 @@
     --accent-700: 148 17 64;
     --accent-800: 122 19 57;
     --accent-900: 102 20 52;
+    /* Teintes des pastilles d'icônes (trajet, télétravail, péage). */
+    --tone-blue: 66 116 204;
+    --tone-mint: 38 128 99;
+    --tone-peach: 150 101 36;
 }
 :root[data-theme="dark"] {
     color-scheme: dark;
@@ -51,6 +55,9 @@
     --accent-700: 247 111 160;
     --accent-800: 250 145 181;
     --accent-900: 253 184 205;
+    --tone-blue: 125 168 240;
+    --tone-mint: 92 196 160;
+    --tone-peach: 222 170 100;
 }
 @layer base {
     body {

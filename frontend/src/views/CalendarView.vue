@@ -9,7 +9,7 @@
       <div class="month-overview">
         <div><span class="overview-icon blue"><AppIcon name="car" /></span><div><span>Déplacements</span><strong>{{ stats.travelKm.toFixed(0) }} <small>km</small></strong></div><span class="overview-note">{{ stats.travelCount }} trajets</span></div>
         <div><span class="overview-icon mint"><AppIcon name="home" /></span><div><span>Télétravail</span><strong>{{ stats.remoteCount }} <small>jours</small></strong></div><span class="overview-note">{{ stats.remoteTotalAmount.toFixed(2) }} €</span></div>
-        <div><span class="overview-icon peach"><AppIcon name="receipt" /></span><div><span>Péages</span><strong>{{ stats.tollAmount.toFixed(2) }} <small>€</small></strong></div><span class="overview-note">{{ stats.tollCount }} frais</span></div>
+        <div><span class="overview-icon peach"><AppIcon name="road" /></span><div><span>Péages</span><strong>{{ stats.tollAmount.toFixed(2) }} <small>€</small></strong></div><span class="overview-note">{{ stats.tollCount }} frais</span></div>
       </div>
       <div class="calendar-layout">
         <section class="calendar-panel" :class="{'brush-mode':brushActive}">
@@ -27,57 +27,72 @@
           </div>
           <p v-if="expenseStore.error" role="alert" class="text-sm text-red-700 px-5 py-2">{{ expenseStore.error }} <button class="underline" @click="load">Réessayer</button></p>
           <p v-if="expenseStore.loading" role="status" class="text-xs text-gray-500 px-5 py-2">Chargement des frais…</p>
-          <div class="calendar-weekdays"><span v-for="d in dayHeaders" :key="d.abbr"><span class="sm:hidden">{{ d.letter }}</span><span class="hidden sm:inline">{{ d.abbr }}</span></span></div>
-          <div ref="calendarGrid" class="calendar-grid" :class="{'week-view':viewMode === 'week', 'brush-active':brushActive}">
-            <div
-              v-for="(cell,i) in visibleCells"
-              :key="cell.date"
-              class="calendar-day"
-              :class="{outside:!cell.inMonth, weekend:i % 7 > 4, selected:!brushActive && cell.date === focusedDate, today:cell.isToday, painted:brushActive && brushSelected.has(cell.date), 'copy-source':brushActive && cell.date === brushSource}"
-              role="gridcell"
-              :data-date="cell.date"
-              :aria-label="cellAriaLabel(cell.date, cell.expenses.length)"
-              :aria-selected="brushActive ? brushSelected.has(cell.date) : cell.date === focusedDate"
-              tabindex="0"
-              @click="onCellClick(cell.date)"
-              @keydown.enter.prevent="onCellKey(cell.date)"
-              @keydown.space.prevent="onCellKey(cell.date)"
-              @pointerdown="onCellPointerDown($event, cell.date)"
-              @pointerenter="onCellPointerEnter($event, cell.date)"
-            >
-              <div class="day-selector">
-                <span>{{ cell.day }}</span>
-                <span class="day-tools">
-                  <span
-                    v-if="skipInfo.has(cell.date)"
-                    class="copy-warning"
-                    :class="{'whole-day':skipInfo.get(cell.date)!.wholeDay}"
-                    :title="skipInfo.get(cell.date)!.messages.join('\n')"
-                    aria-hidden="true"
-                  >⚠</span>
-                  <button
-                    v-if="!brushActive && expensesByDate.has(cell.date)"
-                    type="button"
-                    class="day-copy-handle"
-                    :aria-label="`Copier la journée du ${cell.date}`"
-                    title="Glisser pour copier cette journée"
-                    @pointerdown.stop="onHandlePointerDown($event, cell.date)"
-                    @click.stop="onHandleClick(cell.date)"
-                    @keydown.enter.stop
-                    @keydown.space.stop
-                  ><span aria-hidden="true">⠿</span></button>
-                  <button
-                    v-if="!brushActive"
-                    class="day-plus"
-                    :aria-label="`Ajouter un frais le ${cell.date}`"
-                    title="Ajouter un frais"
-                    @click.stop="openExpenseForDay(cell.date)"
-                  >＋</button>
-                </span>
+          <div class="calendar-weekdays" aria-hidden="true"><span v-for="d in dayHeaders" :key="d.abbr"><span class="sm:hidden">{{ d.letter }}</span><span class="hidden sm:inline">{{ d.abbr }}</span></span></div>
+          <!-- Grille ARIA à focus itinérant : un seul jour (et ses boutons) dans l'ordre de tabulation, les flèches pour se déplacer. -->
+          <div ref="calendarGrid" class="calendar-grid" :class="{'week-view':viewMode === 'week', 'brush-active':brushActive}" role="grid" :aria-label="gridLabel" @keydown="onGridKeydown">
+            <div v-for="(row, r) in visibleRows" :key="r" role="row" class="calendar-row">
+              <div
+                v-for="(cell,i) in row"
+                :key="cell.date"
+                class="calendar-day"
+                :class="{outside:!cell.inMonth, weekend:i > 4, selected:!brushActive && cell.date === focusedDate, today:cell.isToday, painted:brushActive && brushSelected.has(cell.date), 'copy-source':brushActive && cell.date === brushSource}"
+                role="gridcell"
+                :data-date="cell.date"
+                :aria-label="cellAriaLabel(cell)"
+                :aria-selected="brushActive ? brushSelected.has(cell.date) : cell.date === focusedDate"
+                :aria-current="cell.isToday ? 'date' : undefined"
+                :tabindex="cell.date === tabbableDate ? 0 : -1"
+                @click="onCellClick(cell.date)"
+                @keydown.enter.self.prevent="onCellKey(cell.date)"
+                @keydown.space.self.prevent="onCellKey(cell.date)"
+                @pointerdown="onCellPointerDown($event, cell.date)"
+                @pointerenter="onCellPointerEnter($event, cell.date)"
+              >
+                <div class="day-selector">
+                  <span aria-hidden="true">{{ cell.day }}</span>
+                  <span class="day-tools">
+                    <span
+                      v-if="skipInfo.has(cell.date)"
+                      class="copy-warning"
+                      :class="{'whole-day':skipInfo.get(cell.date)!.wholeDay}"
+                      :title="skipInfo.get(cell.date)!.messages.join('\n')"
+                      aria-hidden="true"
+                    >⚠</span>
+                    <button
+                      v-if="!brushActive && expensesByDate.has(cell.date)"
+                      type="button"
+                      class="day-copy-handle"
+                      :tabindex="cell.date === tabbableDate ? 0 : -1"
+                      :aria-label="`Copier la journée du ${longDate(cell.date)}`"
+                      title="Glisser pour copier cette journée"
+                      @pointerdown.stop="onHandlePointerDown($event, cell.date)"
+                      @click.stop="onHandleClick(cell.date)"
+                      @keydown.enter.stop
+                      @keydown.space.stop
+                    ><span aria-hidden="true">⠿</span></button>
+                    <button
+                      v-if="!brushActive"
+                      class="day-plus"
+                      :tabindex="cell.date === tabbableDate ? 0 : -1"
+                      :aria-label="`Ajouter un frais le ${longDate(cell.date)}`"
+                      title="Ajouter un frais"
+                      @click.stop="openExpenseForDay(cell.date)"
+                    >＋</button>
+                  </span>
+                </div>
+                <span v-if="cell.isHoliday" class="holiday-label" aria-hidden="true" :title="cell.holidayName ?? ''"><span class="sm:hidden">Férié</span><span class="hidden sm:inline">{{ cell.holidayName }}</span></span>
+                <button
+                  v-for="e in cell.expenses.slice(0,viewMode === 'week' ? 10 : 2)"
+                  :key="e.id"
+                  class="calendar-event"
+                  :class="badgeClass(e.type)"
+                  :tabindex="cell.date === tabbableDate ? 0 : -1"
+                  :aria-label="`${expenseTypeLabel(e.type)} : ${label(e)}`"
+                  :title="`${expenseTypeLabel(e.type)} : ${label(e)}`"
+                  @click.stop="onEventClick(e)"
+                ><AppIcon :name="expenseIconName(e.type)" class="event-icon" /><span class="event-label">{{ label(e) }}</span></button>
+                <button v-if="cell.expenses.length > (viewMode === 'week' ? 10 : 2)" class="more-events" :tabindex="cell.date === tabbableDate ? 0 : -1" @click.stop="onCellClick(cell.date)">+{{ cell.expenses.length - (viewMode === 'week' ? 10 : 2) }} <span class="hidden sm:inline">frais</span></button>
               </div>
-              <span v-if="cell.isHoliday" class="holiday-label" :title="cell.holidayName ?? ''">{{ cell.holidayName }}</span>
-              <button v-for="e in cell.expenses.slice(0,viewMode === 'week' ? 10 : 2)" :key="e.id" class="calendar-event" :class="badgeClass(e.type)" @click.stop="onEventClick(e)" :title="label(e)"><span :class="['category-dot',dotClass(e.type)]" /><span class="event-label">{{ label(e) }}</span></button>
-              <button v-if="cell.expenses.length > (viewMode === 'week' ? 10 : 2)" class="more-events" @click.stop="onCellClick(cell.date)">+{{ cell.expenses.length - (viewMode === 'week' ? 10 : 2) }} <span class="hidden sm:inline">frais</span></button>
             </div>
           </div>
           <div v-if="brushActive" class="brush-bar" role="status">
@@ -92,7 +107,7 @@
         <aside class="day-panel">
           <div class="flex justify-between items-center"><span class="eyebrow">VOTRE JOURNÉE</span><span class="count-badge">{{ dayExpenses.length }} frais</span></div><h3>{{ focusedLabel }}</h3>
           <div v-if="!dayExpenses.length" class="day-empty"><span class="day-empty-icon"><AppIcon name="calendar" /></span><p>Une journée à compléter</p><span>Aucun frais{{ selectedCategory !== 'all' ? ' de ce type' : '' }} enregistré.</span></div>
-          <div v-else class="day-expenses"><button v-for="e in dayExpenses" :key="e.id" :disabled="brushActive" @click="openDetail(e)"><span :class="['expense-mini-icon',badgeClass(e.type)]"><AppIcon :name="e.type === 'travel' ? 'car' : e.type === 'remote_work' ? 'home' : 'receipt'" /></span><span><strong>{{ EXPENSE_TYPES.find(t => t.value === e.type)?.label }}</strong><small>{{ label(e) }}</small></span><span class="ml-auto">↗</span></button></div>
+          <div v-else class="day-expenses"><button v-for="e in dayExpenses" :key="e.id" :disabled="brushActive" @click="openDetail(e)"><span :class="['expense-mini-icon',badgeClass(e.type)]"><AppIcon :name="expenseIconName(e.type)" /></span><span><strong>{{ expenseTypeLabel(e.type) }}</strong><small>{{ label(e) }}</small></span><span class="ml-auto">↗</span></button></div>
           <button v-if="!brushActive && expensesByDate.has(focusedDate)" ref="copyDayButton" type="button" class="quiet-button w-full justify-center copy-day-action" @click="startBrushFromPanel">Copier cette journée</button>
           <button v-if="!brushActive" class="quiet-button w-full justify-center" @click="openModal(focusedDate)">＋ Ajouter à cette journée</button>
           <div class="routine-panel"><span class="eyebrow">GAGNEZ DU TEMPS</span><AppIcon name="repeat" /><h4>Un trajet.<br />Toute votre semaine.</h4><p>Préparez vos déplacements habituels en une seule fois.</p><button class="primary-action" @click="showBulkModal = true">Trajets récurrents ↗</button></div>
@@ -112,7 +127,7 @@ import { usePersonStore } from '@/stores/personStore'
 import { useExpenseStore } from '@/stores/expenseStore'
 import { useAuthStore } from '@/stores/authStore'
 import { useToast } from '@/composables/useToast'
-import { EXPENSE_TYPES, expenseBadgeClass, expenseDotClass } from '@/utils/expense'
+import { EXPENSE_TYPES, expenseBadgeClass, expenseIconName, expenseTypeLabel } from '@/utils/expense'
 import type { Expense, TravelExpense, TollExpense, MealExpense } from '@/types'
 import ExpenseModal from '@/components/expense/ExpenseModal.vue'
 import CsvImportModal from '@/components/expense/CsvImportModal.vue'
@@ -200,6 +215,66 @@ function moveWeek(direction: number) {
   selected.setDate(selected.getDate() + direction * 7)
   focusDay(toDateStr(selected))
 }
+
+// ── Grille accessible au clavier ──────────────────────────────────────────
+const calendarGrid = ref<HTMLElement | null>(null)
+
+/** Les cases par semaine, pour les lignes role="row" de la grille. */
+const visibleRows = computed(() => {
+  const rows = []
+  for (let i = 0; i < visibleCells.value.length; i += 7) rows.push(visibleCells.value.slice(i, i + 7))
+  return rows
+})
+
+/** Le seul jour dont la case et les boutons sont atteignables par Tab : le jour affiché, sinon le premier jour du mois visible. */
+const tabbableDate = computed(() => {
+  const cellsShown = visibleCells.value
+  if (cellsShown.some(c => c.date === focusedDate.value)) return focusedDate.value
+  return (cellsShown.find(c => c.inMonth) ?? cellsShown[0])?.date
+})
+
+const gridLabel = computed(() => `${monthNames[month.value]} ${year.value}`)
+
+function longDate(date: string): string {
+  return new Date(date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+}
+
+function cellLabel(cell: { date: string; expenses: Expense[]; holidayName: string | null }): string {
+  const count = cell.expenses.length
+  const holiday = cell.holidayName ? `, ${cell.holidayName}` : ''
+  return `${longDate(cell.date)}${holiday}, ${count === 0 ? 'aucun frais' : `${count} frais`}`
+}
+
+/**
+ * Flèches : jour ou semaine voisine ; Début/Fin : bout de la semaine ; Page préc./suiv. : mois voisin.
+ * Seule la case elle-même navigue : les boutons internes (＋, frais) gardent leur comportement natif,
+ * et les raccourcis avec Alt/Ctrl/Cmd (retour arrière du navigateur…) ne sont pas interceptés.
+ * Le focus est déplacé après le rendu, une fois la nouvelle case présente dans la grille.
+ */
+async function onGridKeydown(event: KeyboardEvent) {
+  const target = event.target as HTMLElement
+  if (target.getAttribute('role') !== 'gridcell') return
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+  // Part de la case qui a le focus : en mode pinceau, elle peut différer du jour affiché.
+  const current = new Date((target.dataset.date ?? focusedDate.value) + 'T12:00:00')
+  const weekday = (current.getDay() + 6) % 7
+  const next = new Date(current)
+  switch (event.key) {
+    case 'ArrowLeft': next.setDate(current.getDate() - 1); break
+    case 'ArrowRight': next.setDate(current.getDate() + 1); break
+    case 'ArrowUp': next.setDate(current.getDate() - 7); break
+    case 'ArrowDown': next.setDate(current.getDate() + 7); break
+    case 'Home': next.setDate(current.getDate() - weekday); break
+    case 'End': next.setDate(current.getDate() + 6 - weekday); break
+    case 'PageUp': next.setMonth(current.getMonth() - 1, Math.min(current.getDate(), new Date(current.getFullYear(), current.getMonth(), 0).getDate())); break
+    case 'PageDown': next.setMonth(current.getMonth() + 1, Math.min(current.getDate(), new Date(current.getFullYear(), current.getMonth() + 2, 0).getDate())); break
+    default: return
+  }
+  event.preventDefault()
+  focusDay(toDateStr(next))
+  await nextTick()
+  calendarGrid.value?.querySelector<HTMLElement>(`[role="gridcell"][data-date="${focusedDate.value}"]`)?.focus()
+}
 const cells = computed(() => {
   const first = new Date(year.value, month.value, 1)
   const last = new Date(year.value, month.value + 1, 0)
@@ -237,7 +312,6 @@ const stats = computed(() => {
 })
 
 function badgeClass(type: string) { return expenseBadgeClass(type) }
-function dotClass(type: string) { return expenseDotClass(type) }
 
 function label(e: Expense): string {
   if (e.type === 'travel') { const t = e as TravelExpense; return t.arrival ? `→ ${t.arrival}` : `${t.distanceKm} km` }
@@ -286,7 +360,6 @@ onMounted(load)
 // ── Mode pinceau : copier une journée sur d'autres jours ──────────────────
 const brushBanner = ref<HTMLElement | null>(null)
 const brushQuitButton = ref<HTMLButtonElement | null>(null)
-const calendarGrid = ref<HTMLElement | null>(null)
 const copyDayButton = ref<HTMLButtonElement | null>(null)
 const applying = ref(false)
 /** Période chargée dans le store (mois affiché, semaines complètes). */
@@ -372,11 +445,11 @@ const brushSummary = computed(() => {
   return `${days} · ${planned} · ${known} ${known > 1 ? 'déjà saisis' : 'déjà saisi'}`
 })
 
-function cellAriaLabel(date: string, count: number): string {
-  let text = `${date} : ${count} frais`
+function cellAriaLabel(cell: { date: string; expenses: Expense[]; holidayName: string | null }): string {
+  let text = cellLabel(cell)
   if (!brushActive.value) return text
-  if (date === brushSource.value) text += ' · journée copiée'
-  const info = skipInfo.value.get(date)
+  if (cell.date === brushSource.value) text += ' · journée copiée'
+  const info = skipInfo.value.get(cell.date)
   if (info) text += ` · ${info.messages.join(' · ')}`
   return text
 }
