@@ -60,7 +60,7 @@
 
       <!-- Liste : cartes en mobile, tableau à partir de sm -->
       <div v-else-if="filteredTrips.length" class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-        <ul class="sm:hidden divide-y divide-gray-100" aria-label="Trajets">
+        <ul role="list" class="sm:hidden divide-y divide-gray-100" :aria-label="listLabel">
           <li v-for="(t, i) in filteredTrips" :key="i" class="px-4 py-3">
             <div class="flex items-baseline justify-between gap-3">
               <span class="text-xs text-gray-500">{{ fmtDate(t.date) }}</span>
@@ -84,7 +84,7 @@
 
         <div class="hidden sm:block overflow-x-auto">
         <table class="w-full text-sm">
-          <caption class="sr-only">Trajets {{ selectedYear }} et part de la déduction de chacun</caption>
+          <caption class="sr-only">{{ listLabel }}</caption>
           <thead>
             <tr class="border-b border-gray-100 bg-gray-50">
               <th scope="col" class="px-5 py-3 text-left text-xs font-semibold text-gray-500">Date</th>
@@ -197,6 +197,11 @@ const fmtDate = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString(
 // Cyclomoteur : pas de puissance fiscale dans le barème.
 const fmtCv = (cv: number | null) => (cv ? `${cv} CV` : '—')
 const filterLabelClass = 'block text-xs font-medium text-gray-600 mb-1'
+// Nom de la liste et légende du tableau : période et filtres actifs.
+const listLabel = computed(() => [
+  selectedMonth.value ? `Trajets de ${MONTHS[selectedMonth.value - 1].toLowerCase()} ${selectedYear.value}` : `Trajets de ${selectedYear.value}`,
+  selectedCv.value ? `${selectedCv.value} CV` : '',
+].filter(Boolean).join(', '))
 
 let requestId = 0
 async function load() {
