@@ -122,3 +122,54 @@ it('utilise le barème de la BDD quand disponible', function () {
     // 100 km × 1.0 = 100.0 (taux custom de la BDD, pas le fallback PHP)
     expect($calc->calculateForPowerAndDistance(5, 100.0, 2026))->toBe(100.0);
 });
+it('détaille le calcul par véhicule avec la tranche, le taux et le forfait appliqués', function () use ($calc) {
+    $trips = [
+        ['distanceKm' => 3000.0, 'vehiclePower' => 5, 'vehicleType' => 'car', 'isElectric' => false],
+        ['distanceKm' => 7000.0, 'vehiclePower' => 5, 'vehicleType' => 'car', 'isElectric' => false],
+        ['distanceKm' => 1000.0, 'vehiclePower' => 4, 'vehicleType' => 'motorcycle', 'isElectric' => false],
+    ];
+
+    $breakdown = $calc->breakdown($trips, 2025);
+
+    expect($breakdown)->toHaveCount(2);
+    // Voiture 5 CV, 10 000 km cumulés → tranche 2 : 10 000 × 0.357 + 1395
+    expect($breakdown[0])->toMatchArray([
+        'vehicleType' => 'car',
+        'baremePower' => 5,
+        'totalKm' => 10000.0,
+        'tranche' => 2,
+        'rate' => 0.357,
+        'fixed' => 1395.0,
+        'electricMultiplier' => 1.0,
+        'deduction' => 4965.0,
+    ]);
+    // Moto 4 CV → groupe « 3 à 5 CV »
+    expect($breakdown[1]['vehicleType'])->toBe('motorcycle')
+        ->and($breakdown[1]['baremePower'])->toBe(3)
+        ->and($breakdown[1]['tranche'])->toBe(1);
+});
+
+it('donne un détail dont la somme égale la déduction annuelle', function () use ($calc) {
+    $trips = [
+        ['distanceKm' => 1234.5, 'vehiclePower' => 5, 'vehicleType' => 'car', 'isElectric' => true],
+        ['distanceKm' => 800.0, 'vehiclePower' => 3, 'vehicleType' => 'car', 'isElectric' => false],
+        ['distanceKm' => 450.0, 'vehiclePower' => 0, 'vehicleType' => 'moped', 'isElectric' => false],
+    ];
+
+    $sum = array_sum(array_column($calc->breakdown($trips, 2025), 'deduction'));
+
+    expect(round($sum, 2))->toBe($calc->calculateAnnualDeduction($trips, 2025));
+});
+
+it('applique la majoration électrique dans le détail', function () use ($calc) {
+    $breakdown = $calc->breakdown([
+        ['distanceKm' => 1000.0, 'vehiclePower' => 5, 'vehicleType' => 'car', 'isElectric' => true],
+    ], 2025);
+
+    expect($breakdown[0]['electricMultiplier'])->toBe(1.2)
+        ->and($breakdown[0]['deduction'])->toBe(round(1000 * 0.636 * 1.2, 2));
+});
+
+it('renvoie un détail vide sans trajet', function () use ($calc) {
+    expect($calc->breakdown([], 2025))->toBe([]);
+});

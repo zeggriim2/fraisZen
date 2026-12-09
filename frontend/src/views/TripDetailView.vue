@@ -14,7 +14,7 @@
     <template v-else>
       <!-- Filtres -->
       <div class="flex flex-wrap gap-3 mb-6">
-        <select v-model="selectedYear" @change="load"
+        <select v-model="selectedYear"
           class="trip-filter-select rounded-lg border-gray-300 shadow-sm text-sm px-3 py-2">
           <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
         </select>
@@ -40,7 +40,7 @@
         </div>
         <div class="bg-blue-50 rounded-2xl p-4 border border-blue-100">
           <p class="text-xs text-blue-500 font-medium uppercase tracking-wide mb-1">Distance totale</p>
-          <p class="text-2xl font-bold text-blue-700">{{ totalKm.toFixed(0) }} km</p>
+          <p class="text-2xl font-bold text-blue-700">{{ fmtKm(totalKm) }}</p>
         </div>
         <div class="bg-indigo-50 rounded-2xl p-4 border border-indigo-100">
           <p class="text-xs text-indigo-500 font-medium uppercase tracking-wide mb-1">Déduction estimée</p>
@@ -68,12 +68,12 @@
           </thead>
           <tbody class="divide-y divide-gray-50">
             <tr v-for="(t, i) in filteredTrips" :key="i" class="hover:bg-gray-50 transition-colors">
-              <td class="px-5 py-3 text-gray-400 text-xs whitespace-nowrap">{{ t.date }}</td>
+              <td class="px-5 py-3 text-gray-400 text-xs whitespace-nowrap">{{ fmtDate(t.date) }}</td>
               <td class="px-5 py-3 text-gray-700">
                 <span v-if="t.departure && t.arrival">{{ t.departure }} → {{ t.arrival }}</span>
                 <span v-else class="italic text-gray-400">{{ t.description ?? '—' }}</span>
               </td>
-              <td class="px-3 py-3 text-right text-gray-600 whitespace-nowrap">{{ t.distanceKm }} km</td>
+              <td class="px-3 py-3 text-right text-gray-600 whitespace-nowrap">{{ fmtKm(t.distanceKm) }}</td>
               <td class="px-3 py-3 text-center">
                 <span class="text-xs font-medium bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
                   {{ t.vehiclePower ?? '—' }} CV
@@ -84,14 +84,14 @@
                 <span v-else class="text-gray-300 text-xs">—</span>
               </td>
               <td class="px-5 py-3 text-right font-medium text-indigo-600 whitespace-nowrap">
-                {{ fmt(tripDeduction(t)) }}
+                {{ fmt(t.deduction) }}
               </td>
             </tr>
           </tbody>
           <tfoot>
             <tr class="border-t-2 border-gray-200 bg-indigo-50">
               <td colspan="2" class="px-5 py-3 text-sm font-semibold text-gray-700">Total ({{ filteredTrips.length }} trajets)</td>
-              <td class="px-3 py-3 text-right text-sm font-semibold text-gray-700">{{ totalKm.toFixed(0) }} km</td>
+              <td class="px-3 py-3 text-right text-sm font-semibold text-gray-700">{{ fmtKm(totalKm) }}</td>
               <td colspan="2"></td>
               <td class="px-5 py-3 text-right text-sm font-bold text-indigo-700">{{ fmt(totalDeduction) }}</td>
             </tr>
@@ -99,9 +99,19 @@
         </table>
       </div>
 
-      <div v-else class="bg-white rounded-2xl border border-gray-200 p-12 text-center text-gray-400">
+      <div v-else-if="loadError" role="alert" class="bg-white rounded-2xl border border-gray-200 p-12 text-center text-sm text-red-700">
+        Impossible de charger les trajets. <button type="button" class="underline font-medium" @click="load">Réessayer</button>
+      </div>
+
+      <div v-else class="bg-white rounded-2xl border border-gray-200 p-12 text-center text-gray-500">
         Aucun trajet trouvé pour cette période.
       </div>
+
+      <p v-if="filteredTrips.length" class="mt-3 text-xs text-gray-500">
+        Distance retenue (aller-retour compris) et part de la déduction de chaque trajet, calculées selon le barème
+        kilométrique {{ selectedYear }} sur le kilométrage annuel cumulé du véhicule, comme dans le récapitulatif.
+        <template v-if="isFiltered">Avec un filtre, le total additionne les parts arrondies au centime.</template>
+      </p>
     </template>
   </div>
 </template>
@@ -111,18 +121,10 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { usePersonStore } from '@/stores/personStore'
 import { expenseApi } from '@/api/expenseApi'
-import type { TravelExpense } from '@/types'
-import { fmtEur } from '@/utils/formatting'
+import type { TripData } from '@/types'
+import { fmtEur, fmtNumber } from '@/utils/formatting'
 
 const MONTHS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre']
-
-const BAREME: Record<number, { rate1: number; rate2: number; fixed2: number; rate3: number }> = {
-  3: { rate1: 0.456, rate2: 0.273, fixed2: 915,  rate3: 0.318 },
-  4: { rate1: 0.523, rate2: 0.294, fixed2: 1147, rate3: 0.352 },
-  5: { rate1: 0.548, rate2: 0.308, fixed2: 1200, rate3: 0.368 },
-  6: { rate1: 0.574, rate2: 0.323, fixed2: 1256, rate3: 0.386 },
-  7: { rate1: 0.601, rate2: 0.340, fixed2: 1301, rate3: 0.405 },
-}
 
 const personStore = usePersonStore()
 const route = useRoute()
@@ -134,7 +136,11 @@ const selectedYear  = ref(parseInt(route.query.year as string) || now)
 const selectedMonth = ref(0)
 const selectedCv    = ref(0)
 const loading       = ref(false)
-const trips         = ref<TravelExpense[]>([])
+const loadError     = ref(false)
+/** Trajets du récapitulatif annuel : distance retenue et part de déduction calculées par le serveur. */
+const trips         = ref<TripData[]>([])
+/** Déduction annuelle exacte du serveur (la somme des parts arrondies peut s'en écarter de quelques centimes). */
+const travelDeduction = ref(0)
 
 const filteredTrips = computed(() => {
   return trips.value.filter(t => {
@@ -147,51 +153,32 @@ const filteredTrips = computed(() => {
   })
 })
 
-// Annual km totals per bucket (unfiltered) — determines which barème tranche applies
-const annualKmByBucket = computed(() => {
-  const buckets: Record<string, number> = {}
-  for (const t of trips.value) {
-    const key = bucketKey(t)
-    buckets[key] = (buckets[key] ?? 0) + t.distanceKm
-  }
-  return buckets
-})
-
-function bucketKey(t: TravelExpense) {
-  const cv = Math.min(Math.max(t.vehiclePower ?? 5, 3), 7)
-  return `${t.vehicleType}|${cv}|${t.isElectric ? 1 : 0}`
-}
-
-function tripDeduction(t: TravelExpense): number {
-  const cv = Math.min(Math.max(t.vehiclePower ?? 5, 3), 7)
-  const annualKm = annualKmByBucket.value[bucketKey(t)] ?? t.distanceKm
-  const b = BAREME[cv] ?? BAREME[5]
-
-  // Rate determined by annual total, applied proportionally per trip
-  let rate: number
-  if (annualKm <= 5000)       rate = b.rate1
-  else if (annualKm <= 20000) rate = b.rate2 + b.fixed2 / annualKm
-  else                        rate = b.rate3
-
-  const deduction = t.distanceKm * rate
-  return t.isElectric ? deduction * 1.20 : deduction
-}
-
 const totalKm = computed(() => filteredTrips.value.reduce((s, t) => s + t.distanceKm, 0))
-const totalDeduction = computed(() => filteredTrips.value.reduce((s, t) => s + tripDeduction(t), 0))
+const isFiltered = computed(() => selectedMonth.value !== 0 || selectedCv.value !== 0)
+const totalDeduction = computed(() => isFiltered.value
+  ? filteredTrips.value.reduce((s, t) => s + t.deduction, 0)
+  : travelDeduction.value)
 
 const fmt = fmtEur
+const fmtKm = (km: number) => `${fmtNumber(km, 1)} km`
+const fmtDate = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR')
 
+let requestId = 0
 async function load() {
   if (!personStore.activePerson) return
+  const current = ++requestId
   loading.value = true
+  loadError.value = false
   try {
-    const from = `${selectedYear.value}-01-01`
-    const to   = `${selectedYear.value}-12-31`
-    const data = await expenseApi.getByPeriod(from, to, personStore.activePerson.id)
-    trips.value = data.filter((e): e is TravelExpense => e.type === 'travel')
+    const summary = await expenseApi.getSummary(personStore.activePerson.id, selectedYear.value)
+    if (current === requestId) {
+      trips.value = summary.travel.trips
+      travelDeduction.value = summary.travel.deduction
+    }
+  } catch {
+    if (current === requestId) { trips.value = []; loadError.value = true }
   } finally {
-    loading.value = false
+    if (current === requestId) loading.value = false
   }
 }
 
