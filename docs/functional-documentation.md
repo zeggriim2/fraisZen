@@ -143,7 +143,14 @@ Le fournisseur de barème contient des valeurs pour 2023, avec réutilisation po
 
 ## Comparaison frais réels vs abattement de 10 %
 
-La comparaison automatique entre frais réels et abattement forfaitaire de 10 % est indiquée comme **roadmap** dans `FEATURES.md`. Elle n’est pas documentée ici comme fonctionnalité existante, car le code inspecté ne montre pas de calcul complet du seuil de rentabilité ni de gain fiscal final basé sur le revenu imposable.
+Le récapitulatif compare le total des frais réels à l’abattement forfaitaire de 10 % (depuis la v1.5.0) :
+
+- l’utilisateur saisit son salaire net imposable annuel (case « salaires » de la déclaration). Il est mémorisé dans le navigateur, séparément pour chaque personne du foyer ;
+- le forfait vaut 10 % de ce salaire, borné par le minimum et le maximum de l’année de revenus (de 448 € / 12 829 € pour 2021 à 509 € / 14 555 € pour 2025). Le minimum ne dépasse jamais le salaire lui-même ;
+- l’application indique l’option la plus avantageuse et l’écart en euros entre les deux déductions, ou leur égalité ;
+- pour une année dont les bornes ne sont pas encore publiées, elle reprend celles de la dernière année connue et le précise à l’écran.
+
+L’écart affiché porte sur le montant déduit du revenu, pas sur l’impôt économisé : le gain d’impôt réel dépend du taux marginal du foyer et n’est pas calculé.
 
 ## Exports PDF et CSV
 
@@ -185,6 +192,18 @@ Les écrans d’administration présents côté frontend couvrent :
 - barème kilométrique.
 
 Côté API, les routes d’administration sont protégées par `ROLE_ADMIN`.
+
+Statuts d’abonnement affichés dans l’administration :
+
+| Statut | Libellé | Signification |
+|---|---|---|
+| `active` | Actif | Abonnement en cours (paiement Stripe ou administrateur) : seul statut qui donne accès à l’API |
+| `past_due` | En retard | Échec de paiement signalé par Stripe |
+| `canceled` | Annulé | Abonnement résilié côté Stripe, ou par un administrateur |
+| `inactive` | Inactif | Accès coupé par un administrateur |
+| _(aucun)_ | Aucun abonnement | Le compte n’a jamais souscrit |
+
+« Aucun abonnement » et « Inactif » sont deux états distincts : la liste des utilisateurs a un filtre pour chacun. Depuis la fiche d’un utilisateur, l’administrateur peut poser `active`, `canceled` ou `inactive` ; `past_due` n’est posé que par Stripe. Tant qu’aucun statut n’est choisi, rien n’est enregistré.
 
 ## Limites connues et roadmap
 
