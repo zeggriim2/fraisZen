@@ -33,12 +33,12 @@
               <thead>
                 <tr>
                   <th scope="col">{{ group.rowHeader }}</th>
-                  <th v-for="col in group.columns" :key="col.field" scope="col" :id="`${group.key}-${row.year}-${col.field}`">{{ col.label }}</th>
+                  <th v-for="col in group.columns" :key="col.field" scope="col">{{ col.label }}</th>
                 </tr>
               </thead>
               <tbody>
                 <tr v-for="line in group.lines" :key="line.key">
-                  <th scope="row" :id="`${group.key}-${row.year}-${line.key}`">{{ line.label }}</th>
+                  <th scope="row">{{ line.label }}</th>
                   <td v-for="col in group.columns" :key="col.field">
                     <!-- Nom du champ = ligne + colonne, ex. « Voitures 5 CV, jusqu’à 5 000 km (€/km) ». -->
                     <input
@@ -154,7 +154,18 @@ async function init() {
   }
 }
 
+// Un champ number vidé donne '' avec v-model.number : le serveur répondrait par une erreur générique.
+function hasEmptyRate(value: unknown): boolean {
+  if (value === '' || (typeof value === 'number' && !Number.isFinite(value))) return true
+  return typeof value === 'object' && value !== null && Object.values(value).some(hasEmptyRate)
+}
+
 async function save(row: Row) {
+  if (hasEmptyRate(row.draft)) {
+    row.error = true
+    row.message = `Barème ${row.year} : remplissez toutes les cases avant d’enregistrer.`
+    return
+  }
   row.saving = true
   row.message = ''
   row.error = false

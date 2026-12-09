@@ -31,15 +31,15 @@
 
     <!-- Nombre de résultats annoncé à chaque recherche ou filtre. -->
     <div class="directory-result-count" role="status">
-      <span v-if="!loading">{{ fmtNumber(total) }} compte{{ total > 1 ? 's' : '' }} correspondant{{ total > 1 ? 's' : '' }}</span>
-      <span v-else>Recherche en cours…</span>
+      <span v-if="loading">Recherche en cours…</span>
+      <span v-else-if="!error">{{ fmtNumber(total) }} compte{{ total > 1 ? 's' : '' }} correspondant{{ total > 1 ? 's' : '' }}</span>
       <span v-if="pages > 1">Page {{ page }} sur {{ pages }}</span>
     </div>
     <p v-if="error" role="alert" class="text-sm text-red-700 mb-4">{{ error }} <button type="button" class="quiet-button ml-2" @click="load">Réessayer</button></p>
 
     <div class="bg-white rounded-2xl border border-gray-200 overflow-x-auto" :aria-busy="loading">
       <p v-if="loading && !users.length" class="p-8 text-center text-gray-600 text-sm">Chargement des comptes…</p>
-      <table v-else class="admin-table w-full text-sm">
+      <table v-else-if="!error" class="admin-table w-full text-sm">
         <caption class="sr-only">Comptes utilisateurs, page {{ page }} sur {{ Math.max(1, pages) }}</caption>
         <thead>
           <tr class="border-b border-gray-200">
@@ -75,21 +75,21 @@
 
     <!-- Pagination : précédent / suivant et page courante annoncée (aria-current). -->
     <nav v-if="pages > 1" class="admin-pagination" aria-label="Pagination des comptes">
-      <button type="button" class="quiet-button" :disabled="page === 1 || loading" @click="goTo(page - 1)">
+      <button type="button" class="quiet-button" :disabled="page === 1" @click="goTo(page - 1)">
         <span aria-hidden="true">←</span> Précédente
       </button>
       <ul>
         <li v-for="p in pageList" :key="p">
           <span v-if="p === 0" aria-hidden="true" class="px-1 text-gray-500">…</span>
           <button
-            v-else type="button" @click="goTo(p)" :disabled="loading"
+            v-else type="button" @click="goTo(p)"
             :aria-current="p === page ? 'page' : undefined"
             :aria-label="`Page ${p}`"
             :class="{ active: p === page }"
           >{{ p }}</button>
         </li>
       </ul>
-      <button type="button" class="quiet-button" :disabled="page === pages || loading" @click="goTo(page + 1)">
+      <button type="button" class="quiet-button" :disabled="page === pages" @click="goTo(page + 1)">
         Suivante <span aria-hidden="true">→</span>
       </button>
     </nav>
@@ -136,7 +136,10 @@ function debouncedLoad() {
   debounceTimer = setTimeout(() => { page.value = 1; load() }, 300)
 }
 
+// Les boutons de pagination ne sont pas désactivés pendant le chargement : un bouton
+// désactivé perd le focus clavier. Un clic pendant un chargement est ignoré.
 function goTo(p: number) {
+  if (loading.value || p < 1 || p > pages.value || p === page.value) return
   page.value = p
   load()
 }
@@ -156,7 +159,12 @@ async function load() {
     total.value = res.total
     pages.value = res.pages
   } catch {
-    if (version === loadVersion) error.value = 'Impossible de charger les utilisateurs.'
+    if (version !== loadVersion) return
+    // Ne pas laisser l'ancienne liste (ou « aucun compte ») sous une recherche ou une page qui a échoué.
+    users.value = []
+    total.value = 0
+    pages.value = 0
+    error.value = 'Impossible de charger les utilisateurs.'
   } finally {
     if (version === loadVersion) loading.value = false
   }

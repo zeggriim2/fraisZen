@@ -29,7 +29,7 @@
         <div class="fiscal-field flex items-center gap-2">
           <label :for="`teletravail-${row.year}`" class="fiscal-field-label">Télétravail (€ par jour)</label>
           <input
-            :id="`teletravail-${row.year}`" :aria-label="`Télétravail ${row.year}, en euros par jour`"
+            :id="`teletravail-${row.year}`" :aria-label="`Télétravail (€ par jour), ${row.year}`"
             v-model.number="row.draftAllowance" @input="row.message = ''"
             type="number" step="0.01" min="0" inputmode="decimal"
             class="admin-input w-24"
@@ -40,7 +40,7 @@
         <div class="fiscal-field flex items-center gap-2">
           <label :for="`repas-${row.year}`" class="fiscal-field-label">Repas à domicile (€ par repas)</label>
           <input
-            :id="`repas-${row.year}`" :aria-label="`Repas à domicile ${row.year}, en euros par repas`"
+            :id="`repas-${row.year}`" :aria-label="`Repas à domicile (€ par repas), ${row.year}`"
             v-model.number="row.draftMeal" @input="row.message = ''"
             type="number" step="0.01" min="0" inputmode="decimal"
             class="admin-input w-24"
@@ -136,13 +136,21 @@ async function init() {
 }
 
 async function save(row: Row) {
+  // Valeurs envoyées figées : une saisie faite pendant l'enregistrement reste « à enregistrer ».
+  const allowance = row.draftAllowance
+  const meal = row.draftMeal
+  if (!isAmount(allowance) || !isAmount(meal)) {
+    row.error = true
+    row.message = `Saisissez les deux montants de ${row.year} (0 ou plus).`
+    return
+  }
   row.saving = true
   row.message = ''
   row.error = false
   try {
-    await adminApi.upsertFiscalConfig(row.year, row.draftAllowance, row.draftMeal)
-    row.savedAllowance = row.draftAllowance
-    row.savedMeal = row.draftMeal
+    await adminApi.upsertFiscalConfig(row.year, allowance, meal)
+    row.savedAllowance = allowance
+    row.savedMeal = meal
     row.message = `${row.year} enregistré.`
   } catch (e) {
     row.error = true
@@ -151,6 +159,9 @@ async function save(row: Row) {
     row.saving = false
   }
 }
+
+// Un champ number vidé donne '' avec v-model.number : le serveur répondrait par une erreur en anglais.
+const isAmount = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0
 
 async function addYear() {
   if (!newYear.value || !newAllowance.value || !newMealValue.value) return
