@@ -23,7 +23,7 @@
                     </select>
                 </label>
                 <label
-                    class="primary-action receipt-upload-button"
+                    class="primary-action receipt-upload-button has-focus-ring"
                     :class="{ disabled: uploading }"
                 >
                     <AppIcon name="upload" />
@@ -53,21 +53,31 @@
         </div>
 
         <template v-else>
-            <p v-if="error" class="receipt-error" role="alert">{{ error }}</p>
+            <p v-if="error && !attachLine" class="receipt-error" role="alert">
+                {{ error }}
+            </p>
+            <p class="sr-only" role="status">{{ announcement }}</p>
 
             <ol
                 class="receipt-steps"
                 aria-label="Fonctionnement des justificatifs"
             >
                 <li class="done">
-                    <span>1</span>
+                    <span aria-hidden="true">1</span
+                    ><span class="sr-only">Étape 1, terminée :</span>
                     <div>
                         <strong>Importez</strong
                         ><small>Ajoutez votre facture PDF</small>
                     </div>
                 </li>
                 <li :class="{ done: documents.length > 0 }">
-                    <span>2</span>
+                    <span aria-hidden="true">2</span
+                    ><span class="sr-only"
+                        >Étape 2{{
+                            documents.length > 0 ? ", terminée" : ""
+                        }}
+                        :</span
+                    >
                     <div>
                         <strong>Vérifiez</strong
                         ><small>Contrôlez les passages détectés</small>
@@ -80,7 +90,16 @@
                             selectedProgress.remaining === 0,
                     }"
                 >
-                    <span>3</span>
+                    <span aria-hidden="true">3</span
+                    ><span class="sr-only"
+                        >Étape 3{{
+                            selectedProgress.total > 0 &&
+                            selectedProgress.remaining === 0
+                                ? ", terminée"
+                                : ""
+                        }}
+                        :</span
+                    >
                     <div>
                         <strong>Associez</strong
                         ><small>Reliez chaque passage à une dépense</small>
@@ -94,8 +113,9 @@
                         ><AppIcon name="receipt"
                     /></span>
                     <p>
-                        <strong>{{ total }}</strong
-                        ><span>justificatif{{ total > 1 ? "s" : "" }}</span>
+                        <strong>{{ total }}</strong><span
+                            >justificatif{{ total > 1 ? "s" : "" }}</span
+                        >
                     </p>
                 </div>
                 <div>
@@ -103,8 +123,7 @@
                         ><AppIcon name="check"
                     /></span>
                     <p>
-                        <strong>{{ completed }}</strong
-                        ><span
+                        <strong>{{ completed }}</strong><span
                             >analyse{{ completed > 1 ? "s" : "" }} terminée{{
                                 completed > 1 ? "s" : ""
                             }}</span
@@ -116,8 +135,9 @@
                         ><AppIcon name="alert"
                     /></span>
                     <p>
-                        <strong>{{ selectedProgress.remaining }}</strong
-                        ><span>à traiter sur cette facture</span>
+                        <strong>{{ selectedProgress.remaining }}</strong><span
+                            >à traiter sur cette facture</span
+                        >
                     </p>
                 </div>
             </div>
@@ -149,10 +169,16 @@
                             <button
                                 v-for="document in documents"
                                 :key="document.id"
+                                type="button"
                                 class="receipt-document-item"
                                 :class="{
                                     active: selected?.id === document.id,
                                 }"
+                                :aria-current="
+                                    selected?.id === document.id
+                                        ? 'true'
+                                        : undefined
+                                "
                                 @click="selectDocument(document.id)"
                             >
                                 <span class="document-file-icon"
@@ -212,18 +238,20 @@
                             </div>
                             <div class="receipt-detail-actions">
                                 <button
+                                    type="button"
                                     class="quiet-button"
                                     @click="openDocument(selected.id)"
                                 >
                                     Voir le PDF
                                 </button>
                                 <button
+                                    type="button"
                                     class="icon-danger-button"
                                     title="Supprimer la facture"
                                     aria-label="Supprimer la facture"
-                                    @click="removeDocument(selected.id)"
+                                    @click="removeDocument(selected)"
                                 >
-                                    ×
+                                    <span aria-hidden="true">×</span>
                                 </button>
                             </div>
                         </header>
@@ -233,7 +261,7 @@
                         </p>
 
                         <div class="receipt-review-progress">
-                            <div>
+                            <div ref="progressSummary" tabindex="-1">
                                 <span
                                     class="overview-icon"
                                     :class="
@@ -272,6 +300,7 @@
                             <div
                                 class="receipt-progress-track"
                                 role="progressbar"
+                                aria-label="Passages associés"
                                 :aria-valuenow="selectedProgress.percent"
                                 aria-valuemin="0"
                                 aria-valuemax="100"
@@ -287,19 +316,24 @@
                         <div class="receipt-line-toolbar">
                             <div
                                 class="segmented-control"
+                                role="group"
                                 aria-label="Filtrer les passages"
                             >
                                 <button
+                                    type="button"
                                     :class="{ active: lineFilter === 'all' }"
+                                    :aria-pressed="lineFilter === 'all'"
                                     @click="lineFilter = 'all'"
                                 >
                                     Tous
                                     <span>{{ selectedProgress.total }}</span>
                                 </button>
                                 <button
+                                    type="button"
                                     :class="{
                                         active: lineFilter === 'unmatched',
                                     }"
+                                    :aria-pressed="lineFilter === 'unmatched'"
                                     @click="lineFilter = 'unmatched'"
                                 >
                                     À traiter
@@ -308,9 +342,11 @@
                                     }}</span>
                                 </button>
                                 <button
+                                    type="button"
                                     :class="{
                                         active: lineFilter === 'matched',
                                     }"
+                                    :aria-pressed="lineFilter === 'matched'"
                                     @click="lineFilter = 'matched'"
                                 >
                                     Associés
@@ -324,7 +360,7 @@
                             >
                         </div>
 
-                        <div class="receipt-lines-heading">
+                        <div class="receipt-lines-heading" aria-hidden="true">
                             <span>Passage</span><span>Montant</span
                             ><span>Rattachement</span>
                         </div>
@@ -334,6 +370,9 @@
                                 :key="line.id"
                                 class="receipt-line-card"
                                 :class="{ resolved: isMatched(line) }"
+                                :data-line-id="line.id"
+                                tabindex="-1"
+                                :aria-label="`Passage ${index + 1} du ${formatDate(line.date)}`"
                             >
                                 <div class="receipt-line-route">
                                     <time :datetime="line.date"
@@ -345,7 +384,8 @@
                                             line.departure ||
                                             "Départ non détecté"
                                         }}
-                                        <span>→</span>
+                                        <span aria-hidden="true">→</span
+                                        ><span class="sr-only">vers</span>
                                         {{
                                             line.arrival ||
                                             "Arrivée non détectée"
@@ -415,9 +455,11 @@
                                             "
                                         >
                                             <button
+                                                type="button"
                                                 class="compact-action success"
                                                 @click="
                                                     review(
+                                                        line,
                                                         activeMatch(line)!.id,
                                                         'confirm',
                                                     )
@@ -426,9 +468,11 @@
                                                 Confirmer
                                             </button>
                                             <button
+                                                type="button"
                                                 class="compact-action"
                                                 @click="
                                                     review(
+                                                        line,
                                                         activeMatch(line)!.id,
                                                         'reject',
                                                     )
@@ -438,8 +482,14 @@
                                             </button>
                                         </template>
                                         <button
+                                            type="button"
                                             class="compact-action primary"
-                                            @click="openAttachModal(line)"
+                                            @click="
+                                                openAttachModal(
+                                                    line,
+                                                    $event.currentTarget as HTMLElement,
+                                                )
+                                            "
                                         >
                                             {{
                                                 activeMatch(line)
@@ -452,11 +502,13 @@
                                                 activeMatch(line)?.status ===
                                                 'confirmed'
                                             "
+                                            type="button"
                                             class="compact-action"
                                             @click="
                                                 review(
+                                                    line,
                                                     activeMatch(line)!.id,
-                                                    'reject',
+                                                    'detach',
                                                 )
                                             "
                                         >
@@ -506,7 +558,7 @@
                     Importez une facture Fulli au format PDF pour détecter
                     automatiquement ses passages.
                 </p>
-                <label class="primary-action cursor-pointer"
+                <label class="primary-action cursor-pointer has-focus-ring"
                     ><span>Importer ma première facture</span
                     ><input
                         class="sr-only"
@@ -521,13 +573,15 @@
             <div
                 v-if="attachLine"
                 class="receipt-modal-backdrop"
-                @click.self="closeAttachModal"
+                @click.self="closeAttachModal()"
             >
                 <section
+                    ref="attachModal"
                     class="receipt-attach-modal"
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="attach-title"
+                    @keydown="onAttachModalKeydown"
                 >
                     <header>
                         <div>
@@ -541,13 +595,18 @@
                             </p>
                         </div>
                         <button
+                            type="button"
                             class="modal-close-button"
                             aria-label="Fermer"
-                            @click="closeAttachModal"
+                            @click="closeAttachModal()"
                         >
-                            ×
+                            <span aria-hidden="true">×</span>
                         </button>
                     </header>
+
+                    <p v-if="error" class="receipt-error" role="alert">
+                        {{ error }}
+                    </p>
 
                     <div class="source-line-card">
                         <span
@@ -562,9 +621,12 @@
                     </div>
 
                     <label class="candidate-search"
-                        ><AppIcon name="search" /><input
+                        ><AppIcon name="search" /><span class="sr-only"
+                            >Rechercher une dépense</span
+                        ><input
+                            ref="candidateInput"
                             v-model="candidateSearch"
-                            autofocus
+                            type="search"
                             placeholder="Rechercher une date, un trajet ou un montant"
                     /></label>
                     <p class="candidate-help">
@@ -572,7 +634,11 @@
                         et du montant détectés.
                     </p>
 
-                    <div v-if="candidateLoading" class="candidate-loading">
+                    <div
+                        v-if="candidateLoading"
+                        class="candidate-loading"
+                        role="status"
+                    >
                         <span class="receipt-loading-indicator"
                             ><i></i> Recherche des dépenses…</span
                         >
@@ -581,11 +647,14 @@
                         <button
                             v-for="(candidate, index) in filteredCandidates"
                             :key="candidate.id"
+                            type="button"
                             class="candidate-card"
                             :disabled="linkingExpenseId !== null"
                             @click="attach(candidate.id)"
                         >
-                            <span class="candidate-rank">{{ index + 1 }}</span>
+                            <span class="candidate-rank" aria-hidden="true">{{
+                                index + 1
+                            }}</span>
                             <span class="candidate-copy"
                                 ><strong>{{
                                     candidate.description || "Frais de péage"
@@ -641,9 +710,12 @@
                             ></span
                         >
                         <button
+                            type="button"
                             class="primary-action create-expense-button"
                             :disabled="
-                                creatingExpense || linkingExpenseId !== null
+                                creatingExpense ||
+                                candidateLoading ||
+                                linkingExpenseId !== null
                             "
                             @click="createExpenseFromLine"
                         >
@@ -660,8 +732,16 @@
     </div>
 </template>
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import {
+    computed,
+    nextTick,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    watch,
+} from "vue";
 import { usePersonStore } from "@/stores/personStore";
+import { useConfirm } from "@/composables/useConfirm";
 import { expenseApi } from "@/api/expenseApi";
 import { extractApiError } from "@/utils/apiError";
 import AppIcon from "@/components/ui/AppIcon.vue";
@@ -696,6 +776,19 @@ const page = ref(1);
 const hasMore = ref(false);
 const total = ref(0);
 const lineFilter = ref<"all" | "unmatched" | "matched">("unmatched");
+/** Message annoncé aux lecteurs d'écran après une action (région role="status"). */
+const announcement = ref("");
+const progressSummary = ref<HTMLElement | null>(null);
+const attachModal = ref<HTMLElement | null>(null);
+const candidateInput = ref<HTMLInputElement | null>(null);
+/** Bouton qui a ouvert la fenêtre d'association : le focus y revient à la fermeture. */
+let attachTrigger: HTMLElement | null = null;
+// Une réponse n'est appliquée que si elle correspond encore à la dernière demande
+// (changement d'année, de personne ou de facture pendant le chargement).
+let loadSeq = 0;
+let selectSeq = 0;
+let candidateSeq = 0;
+const { confirm } = useConfirm();
 
 const completed = computed(
     () =>
@@ -741,24 +834,29 @@ const filteredCandidates = computed(() => {
 });
 
 async function load(reset = false) {
+    const current = ++loadSeq;
     if (!personStore.activePerson) {
         documents.value = [];
         selected.value = null;
+        loading.value = false;
         return;
     }
     if (reset) {
         page.value = 1;
         documents.value = [];
         selected.value = null;
+        ++selectSeq;
     }
     loading.value = true;
-    error.value = null;
+    // Un chargement de page suivante (défilement) n'efface pas une erreur pas encore lue.
+    if (reset) error.value = null;
     try {
         const result = await expenseApi.getReceiptDocuments(
             personStore.activePerson.id,
             year.value,
             page.value,
         );
+        if (current !== loadSeq) return;
         documents.value = reset
             ? result.items
             : [...documents.value, ...result.items];
@@ -767,9 +865,12 @@ async function load(reset = false) {
         if (!selected.value && documents.value[0])
             await selectDocument(documents.value[0].id);
     } catch (caught) {
+        if (current !== loadSeq) return;
         error.value = extractApiError(caught);
+        // La page en échec sera redemandée au prochain défilement.
+        if (!reset) page.value--;
     } finally {
-        loading.value = false;
+        if (current === loadSeq) loading.value = false;
     }
 }
 
@@ -801,30 +902,95 @@ async function upload(event: Event) {
     }
 }
 
-async function selectDocument(id: string) {
-    if (!personStore.activePerson) return;
+/** Vrai si la facture demandée est chargée et affichée. */
+async function selectDocument(id: string): Promise<boolean> {
+    if (!personStore.activePerson) return false;
+    const current = ++selectSeq;
+    // Le filtre des passages n'est réinitialisé qu'en changeant de facture,
+    // pas au rechargement qui suit une action sur un passage.
+    const changed = selected.value?.id !== id;
     try {
-        selected.value = await expenseApi.getReceiptDocument(
+        const document = await expenseApi.getReceiptDocument(
             id,
             personStore.activePerson.id,
         );
-        lineFilter.value =
-            selectedProgress.value.remaining > 0 ? "unmatched" : "all";
+        if (current !== selectSeq) return false;
+        selected.value = document;
+        if (changed)
+            lineFilter.value =
+                selectedProgress.value.remaining > 0 ? "unmatched" : "all";
+        return true;
     } catch (caught) {
-        error.value = extractApiError(caught);
+        if (current === selectSeq) error.value = extractApiError(caught);
+        return false;
     }
 }
 
-async function review(matchId: string, decision: "confirm" | "reject") {
+/**
+ * Recharge la facture après une action sur un passage, annonce le résultat et
+ * place le focus : sur le même passage s'il est encore affiché, sinon sur celui
+ * qui a pris sa place, sinon sur le résumé de progression.
+ */
+async function refreshAfterLineAction(
+    documentId: string,
+    lineId: string,
+    message: string,
+) {
+    // L'utilisateur a ouvert une autre facture pendant l'action : rien à recharger
+    // ni à focaliser ici, l'action est enregistrée.
+    if (selected.value?.id !== documentId) return;
+    const previousIndex = filteredLines.value.findIndex(
+        (line) => line.id === lineId,
+    );
+    if (!(await selectDocument(documentId))) {
+        if (selected.value?.id === documentId)
+            error.value = `${message.replace(/\.$/, "")}, mais l’affichage n’a pas pu être actualisé. Rechargez la page.`;
+        return;
+    }
+    announce(message);
+    await nextTick();
+    const cards = Array.from(
+        window.document.querySelectorAll<HTMLElement>(".receipt-line-card"),
+    );
+    const target =
+        cards.find((card) => card.dataset.lineId === lineId) ??
+        cards[Math.min(Math.max(previousIndex, 0), cards.length - 1)] ??
+        progressSummary.value;
+    target?.focus();
+}
+
+function announce(message: string) {
+    // Vider puis remplir : un message identique au précédent est annoncé à nouveau.
+    announcement.value = "";
+    void nextTick(() => (announcement.value = message));
+}
+
+const reviewMessages = {
+    confirm: "Rapprochement confirmé.",
+    reject: "Suggestion ignorée.",
+    detach: "Passage détaché de sa dépense.",
+} as const;
+
+async function review(
+    line: ReceiptLine,
+    matchId: string,
+    action: "confirm" | "reject" | "detach",
+) {
     if (!selected.value || !personStore.activePerson) return;
+    const documentId = selected.value.id;
+    error.value = null;
     try {
         await expenseApi.reviewReceiptMatch(
-            selected.value.id,
+            documentId,
             matchId,
             personStore.activePerson.id,
-            decision,
+            action === "confirm" ? "confirm" : "reject",
         );
-        await selectDocument(selected.value.id);
+        await refreshAfterLineAction(
+            documentId,
+            line.id,
+            reviewMessages[action],
+        );
     } catch (caught) {
         error.value = extractApiError(caught);
     }
@@ -833,47 +999,90 @@ async function review(matchId: string, decision: "confirm" | "reject") {
 const activeMatch = (line: ReceiptLine): ReceiptMatch | undefined =>
     line.matches.find((match) => match.status !== "rejected");
 
-async function openAttachModal(line: ReceiptLine) {
+async function openAttachModal(line: ReceiptLine, trigger: HTMLElement) {
     if (!selected.value || !personStore.activePerson) return;
+    const current = ++candidateSeq;
+    // Le bouton cliqué, pas document.activeElement : Safari et Firefox (macOS)
+    // ne donnent pas le focus à un bouton cliqué à la souris.
+    attachTrigger = trigger;
+    error.value = null;
     attachLine.value = line;
+    candidates.value = [];
     candidateSearch.value = "";
     candidateLoading.value = true;
+    void nextTick(() => candidateInput.value?.focus());
     try {
-        candidates.value = await expenseApi.getReceiptLineCandidates(
+        const result = await expenseApi.getReceiptLineCandidates(
             selected.value.id,
             line.id,
             personStore.activePerson.id,
         );
+        if (current === candidateSeq) candidates.value = result;
     } catch (caught) {
+        if (current !== candidateSeq) return;
         error.value = extractApiError(caught);
-        attachLine.value = null;
+        closeAttachModal({ force: true });
     } finally {
-        candidateLoading.value = false;
+        if (current === candidateSeq) candidateLoading.value = false;
     }
 }
 
-function closeAttachModal() {
-    if (linkingExpenseId.value || creatingExpense.value) return;
+/**
+ * Ferme la fenêtre, sauf pendant un rattachement ou une création (sauf `force`).
+ * Sans `restoreFocus`, l'appelant place lui-même le focus.
+ */
+function closeAttachModal({ restoreFocus = true, force = false } = {}) {
+    if (!force && (linkingExpenseId.value || creatingExpense.value)) return;
+    ++candidateSeq;
     attachLine.value = null;
     candidates.value = [];
+    candidateLoading.value = false;
+    const trigger = attachTrigger;
+    attachTrigger = null;
+    if (restoreFocus && trigger?.isConnected)
+        void nextTick(() => trigger.focus());
+}
+
+function onAttachModalKeydown(event: KeyboardEvent) {
+    if (event.key !== "Tab" || !attachModal.value) return;
+    const focusable = Array.from(
+        attachModal.value.querySelectorAll<HTMLElement>(
+            "button:not(:disabled), input:not(:disabled), [href]",
+        ),
+    ).filter((element) => element.getClientRects().length > 0);
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (!first || !last) return;
+    if (event.shiftKey && window.document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+    } else if (!event.shiftKey && window.document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+    }
 }
 
 async function attach(expenseId: string) {
     if (!selected.value || !attachLine.value || !personStore.activePerson)
         return;
+    const lineId = attachLine.value.id;
+    const documentId = selected.value.id;
+    error.value = null;
     linkingExpenseId.value = expenseId;
     try {
         await expenseApi.attachReceiptLine(
-            selected.value.id,
-            attachLine.value.id,
+            documentId,
+            lineId,
             expenseId,
             personStore.activePerson.id,
         );
-        const documentId = selected.value.id;
-        closeAttachModal();
-        attachLine.value = null;
-        candidates.value = [];
-        await selectDocument(documentId);
+        linkingExpenseId.value = null;
+        closeAttachModal({ restoreFocus: false });
+        await refreshAfterLineAction(
+            documentId,
+            lineId,
+            "Passage associé à la dépense.",
+        );
     } catch (caught) {
         error.value = extractApiError(caught);
     } finally {
@@ -884,17 +1093,23 @@ async function attach(expenseId: string) {
 async function createExpenseFromLine() {
     if (!selected.value || !attachLine.value || !personStore.activePerson)
         return;
+    const lineId = attachLine.value.id;
+    const documentId = selected.value.id;
+    error.value = null;
     creatingExpense.value = true;
     try {
-        const documentId = selected.value.id;
         await expenseApi.createTollExpenseFromReceiptLine(
             documentId,
-            attachLine.value.id,
+            lineId,
             personStore.activePerson.id,
         );
-        attachLine.value = null;
-        candidates.value = [];
-        await selectDocument(documentId);
+        creatingExpense.value = false;
+        closeAttachModal({ restoreFocus: false });
+        await refreshAfterLineAction(
+            documentId,
+            lineId,
+            "Frais de péage créé et associé au passage.",
+        );
     } catch (caught) {
         error.value = extractApiError(caught);
     } finally {
@@ -915,11 +1130,35 @@ async function openDocument(id: string) {
     }
 }
 
-async function removeDocument(id: string) {
+async function removeDocument(document: ReceiptDocument) {
     if (!personStore.activePerson) return;
+    const lines = document.lines?.length ?? 0;
+    const confirmed = await confirm({
+        title: "Supprimer cette facture ?",
+        message: lines
+            ? `La facture ${document.supplier || document.filename} et ses ${lines} passage${lines > 1 ? "s" : ""} seront supprimés, avec leurs rapprochements. Les dépenses elles-mêmes sont conservées.`
+            : `La facture ${document.supplier || document.filename} sera supprimée.`,
+        confirmLabel: "Supprimer la facture",
+    });
+    if (!confirmed) return;
+    error.value = null;
     try {
-        await expenseApi.deleteReceiptDocument(id, personStore.activePerson.id);
+        await expenseApi.deleteReceiptDocument(
+            document.id,
+            personStore.activePerson.id,
+        );
         await load(true);
+        announce("Facture supprimée.");
+        await nextTick();
+        // Le bouton supprimé n'existe plus : focus sur la facture désormais affichée.
+        (
+            window.document.querySelector<HTMLElement>(
+                ".receipt-document-item.active",
+            ) ??
+            window.document.querySelector<HTMLElement>(
+                ".receipt-upload-button input",
+            )
+        )?.focus();
     } catch (caught) {
         error.value = extractApiError(caught);
     }

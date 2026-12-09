@@ -2205,6 +2205,15 @@
 .compact-action.primary:hover {
     background: rgb(var(--accent-600));
 }
+/* En sombre, accent-500 sous texte blanc ne donne que 3,7:1 : teinte plus profonde (≥ 5:1). */
+:root[data-theme="dark"] .compact-action.primary {
+    border-color: rgb(var(--action-hover));
+    background: rgb(var(--action-hover));
+}
+:root[data-theme="dark"] .compact-action.primary:hover {
+    border-color: rgb(var(--accent-600));
+    background: rgb(var(--accent-600));
+}
 .receipt-filter-empty {
     display: grid;
     place-items: center;
