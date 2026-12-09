@@ -9,7 +9,7 @@
     --gray-100: 241 239 239;
     --gray-200: 226 222 223;
     --gray-300: 204 198 200;
-    /* Trait discret : bordures de contrôles (≥ 3:1). Jamais en dessous de gray-500 pour du texte. */
+    /* Trait discret : bordures de contrôles (≥ 3:1) ; ≈ 4,8:1 sur blanc, donc lisible en texte secondaire. */
     --gray-400: 120 112 115;
     --gray-500: 111 103 106;
     --gray-600: 82 75 77;
@@ -623,7 +623,7 @@
     background-color: rgb(var(--surface));
     cursor: pointer;
 }
-/* Pages anciennes : leurs boutons bg-indigo-600 prennent l'apparence de .primary-action (un seul style). */
+/* Pages anciennes : leurs boutons bg-indigo-600 reprennent les couleurs de fond et de texte de .primary-action. */
 .admin-workspace .bg-indigo-600,
 .settings-workspace .bg-indigo-600,
 .pricing-page .bg-indigo-600 {
