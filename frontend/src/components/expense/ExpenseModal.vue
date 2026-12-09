@@ -597,7 +597,13 @@ async function save() {
 async function confirmDelete() {
   if (!props.expense) return
   if (!await confirm({ title: 'Supprimer ce frais ?', message: `${props.expense.typeLabel} du ${formattedDate.value} sera supprimé.`, confirmLabel: 'Supprimer' })) return
-  await expenseStore.remove(props.expense.id)
+  error.value = ''
+  try {
+    await expenseStore.remove(props.expense.id)
+  } catch {
+    error.value = 'Ce frais n’a pas pu être supprimé. Réessayez dans un instant.'
+    return
+  }
   emit('saved')
 }
 </script>

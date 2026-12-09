@@ -265,7 +265,12 @@ async function confirmDelete() {
     confirmLabel: 'Supprimer mon compte',
   })
   if (!confirmed) return
-  await authStore.deleteAccount()
+  try {
+    await authStore.deleteAccount()
+  } catch {
+    toast.show('Votre compte n’a pas pu être supprimé. Réessayez dans un instant.', 'error', 6000)
+    return
+  }
   router.push('/login')
 }
 </script>
