@@ -250,7 +250,7 @@
             <span class="relative inline-flex h-5 w-9 shrink-0">
               <input type="checkbox" v-model="form.withoutReceipt" class="peer sr-only" />
               <span class="w-9 h-5 rounded-full bg-gray-200 peer-checked:bg-orange-500 transition-colors"></span>
-              <span class="absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span>
+              <span class="absolute top-0.5 left-0.5 h-4 w-4 rounded-full switch-knob shadow transition-transform peer-checked:translate-x-4"></span>
             </span>
             <span class="text-sm font-medium text-gray-700">Sans justificatif</span>
           </label>
