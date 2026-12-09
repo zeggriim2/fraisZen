@@ -87,6 +87,44 @@ La gestion de justificatifs est présente pour les frais de parking : upload, t�
 
 L’interface contient un composant d’import CSV pour faciliter la création de dépenses à partir d’un relevé bancaire. La roadmap du projet indique l’objectif de détecter automatiquement les péages et repas depuis un export bancaire.
 
+## Copier une journée
+
+Une journée type (trajet, péage, repas…) se saisit une fois, puis se recopie sur d’autres jours directement dans le calendrier, en mode pinceau.
+
+### Démarrer la copie
+
+- Cliquer sur « Copier cette journée » dans le panneau « Votre journée », ou glisser depuis la poignée d’une case qui a déjà des frais (sur ordinateur).
+- La journée source est alors marquée, et tous ses frais sont copiés, quel que soit le filtre de catégorie affiché.
+
+### Choisir les jours
+
+- Cliquer sur un jour l’ajoute ou le retire de la sélection ; glisser sur plusieurs jours ajoute la plage.
+- Lors d’un glissé, les samedis, dimanches et jours fériés sont ignorés. Un clic sur un de ces jours l’ajoute quand même.
+- La sélection reste active quand on change de mois.
+- La barre du bas indique le nombre de jours, le nombre de frais qui seront créés et le nombre de frais déjà saisis. Elle propose « Appliquer ».
+- « Quitter » ou la touche Échap sort du mode pinceau sans rien créer.
+
+Les jours qui recevraient un frais déjà présent sont signalés à l’avance par un ⚠ :
+
+- un frais du même type déjà présent le jour cible : ce frais n’est pas copié, les autres frais de la journée le sont ;
+- un jour en télétravail ne reçoit aucun trajet, et un jour avec trajet ne reçoit aucun télétravail : le jour est alors sauté en entier.
+
+Le serveur applique ces mêmes règles au moment de la copie et renvoie la liste des frais sautés, avec la raison.
+
+### Ce qui est copié
+
+- Le type, la description et tous les champs propres au type (par exemple le départ, l’arrivée, la distance et le véhicule pour un trajet ; le montant et la contribution employeur pour un repas).
+- Pour le télétravail et les repas, les montants sont ceux de l’année du jour cible, et non ceux de la journée source.
+- Les justificatifs, les données extraites par OCR et les rapprochements de la boîte à justificatifs ne sont jamais copiés.
+
+La copie est atomique : soit tous les frais sont créés, soit aucun.
+
+### Annuler une copie
+
+Après « Appliquer », un message indique le nombre de frais créés et propose « Annuler » pendant environ 10 secondes.
+
+Chaque copie forme une série. Un frais créé par une copie affiche la mention « Fait partie d’une copie de journée » dans sa fiche, avec un bouton « Supprimer toute la série ». Cette action supprime toutes les copies de la série, sauf celles qui ont un justificatif ou qui sont rattachées à un justificatif de la boîte (rapprochement) : elles sont conservées, pour ne jamais perdre un justificatif téléversé ou un rapprochement.
+
 ## Calcul des indemnités kilométriques
 
 Le calcul kilométrique est centralisé dans `KilometricAllowanceCalculator` et `BaremeKilometriqueProvider`.

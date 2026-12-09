@@ -23,7 +23,13 @@
             ]"
           >
             <span aria-hidden="true" class="text-base leading-none">{{ glyph[toast.variant] }}</span>
-            <span>{{ toast.message }}</span>
+            <span class="flex-1">{{ toast.message }}</span>
+            <button
+              v-if="toast.action"
+              type="button"
+              class="toast-action"
+              @click="runAction(toast.id)"
+            >{{ toast.action.label }}</button>
           </div>
         </TransitionGroup>
       </div>
@@ -35,7 +41,7 @@
 import { computed } from 'vue'
 import { useToast } from '@/composables/useToast'
 
-const { toasts } = useToast()
+const { toasts, runAction } = useToast()
 
 const glyph = { success: '✓', error: '✕', info: 'ℹ' } as const
 

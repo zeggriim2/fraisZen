@@ -30,6 +30,45 @@ final readonly class DoctrineExpenseRepository implements ExpenseRepositoryInter
         $this->em->flush();
     }
 
+    /** @param Expense[] $expenses */
+    public function saveAll(array $expenses): void
+    {
+        if ([] === $expenses) {
+            return;
+        }
+        foreach ($expenses as $expense) {
+            $this->em->persist($expense);
+        }
+        $this->em->flush();
+    }
+
+    /** @param Expense[] $expenses */
+    public function deleteAll(array $expenses): void
+    {
+        if ([] === $expenses) {
+            return;
+        }
+        foreach ($expenses as $expense) {
+            $this->em->remove($expense);
+        }
+        $this->em->flush();
+    }
+
+    public function findTypesByPersonAndPeriod(string $personId, \DateTimeImmutable $from, \DateTimeImmutable $to): array
+    {
+        $rows = $this->em->getConnection()->executeQuery(
+            'SELECT DATE(date) AS day, type FROM expense WHERE person_id = :personId AND date >= :from AND date <= :to',
+            ['personId' => $personId, 'from' => $from->format('Y-m-d H:i:s'), 'to' => $to->format('Y-m-d H:i:s')],
+        )->fetchAllAssociative();
+
+        $types = [];
+        foreach ($rows as $row) {
+            $types[(string) $row['day']][] = (string) $row['type'];
+        }
+
+        return $types;
+    }
+
     /**
      * @throws ORMException
      * @throws OptimisticLockException
@@ -157,5 +196,17 @@ final readonly class DoctrineExpenseRepository implements ExpenseRepositoryInter
             ->where('e.personId = :personId')
             ->setParameter('personId', $personId)
             ->getQuery()->getSingleScalarResult();
+    }
+
+    public function findBySeries(string $personId, string $seriesId): array
+    {
+        return $this->em->createQueryBuilder()
+            ->select('e')->from(Expense::class, 'e')
+            ->where('e.personId = :personId')
+            ->andWhere('e.seriesId = :seriesId')
+            ->orderBy('e.date', 'ASC')
+            ->setParameter('personId', $personId)
+            ->setParameter('seriesId', $seriesId)
+            ->getQuery()->getResult();
     }
 }
