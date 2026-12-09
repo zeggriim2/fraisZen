@@ -14,7 +14,7 @@ Liste des idées de fonctionnalités à implémenter, classées par catégorie.
 
 ## Intelligence & Calculs
 
-- [ ] **Seuil de rentabilité frais réels vs forfait 10 %** — Calculer automatiquement si les frais réels dépassent l'abattement forfaitaire et afficher le gain fiscal réel.
+- [x] **Seuil de rentabilité frais réels vs forfait 10 %** — Calculer automatiquement si les frais réels dépassent l'abattement forfaitaire et afficher le gain fiscal réel. _Fait en v1.5.0 : comparaison avec les bornes de chaque année et écart de déduction en euros. Reste à faire : le gain d'impôt réel, qui dépend du taux marginal._
 - [ ] **Barème kilométrique multi-années** — Gérer les barèmes 2022, 2023, 2024, 2025 pour permettre des déclarations d'années antérieures.
 - [ ] **Simulateur "et si"** — Permettre de simuler le gain avec d'autres paramètres (ex : changement de puissance fiscale, plus de jours de télétravail).
 
