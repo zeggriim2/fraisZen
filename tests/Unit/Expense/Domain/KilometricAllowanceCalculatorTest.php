@@ -173,3 +173,33 @@ it('applique la majoration électrique dans le détail', function () use ($calc)
 it('renvoie un détail vide sans trajet', function () use ($calc) {
     expect($calc->breakdown([], 2025))->toBe([]);
 });
+
+it('change de tranche exactement aux seuils du barème', function (string $type, float $km, int $tranche) use ($calc) {
+    $breakdown = $calc->breakdown([
+        ['distanceKm' => $km, 'vehiclePower' => 5, 'vehicleType' => $type, 'isElectric' => false],
+    ], 2025);
+
+    expect($breakdown[0]['tranche'])->toBe($tranche)
+        ->and($breakdown[0]['fixed'] > 0.0)->toBe(2 === $tranche);
+})->with([
+    'voiture 5 000 km' => ['car', 5000.0, 1],
+    'voiture 5 001 km' => ['car', 5001.0, 2],
+    'voiture 20 000 km' => ['car', 20000.0, 2],
+    'voiture 20 001 km' => ['car', 20001.0, 3],
+    'moto 3 000 km' => ['motorcycle', 3000.0, 1],
+    'moto 3 001 km' => ['motorcycle', 3001.0, 2],
+    'moto 6 000 km' => ['motorcycle', 6000.0, 2],
+    'moto 6 001 km' => ['motorcycle', 6001.0, 3],
+]);
+
+it('additionne les montants par véhicule déjà arrondis au centime', function () use ($calc) {
+    // Deux véhicules aux montants bruts non ronds : le total doit égaler la somme exacte des lignes.
+    $trips = [
+        ['distanceKm' => 123.45, 'vehiclePower' => 5, 'vehicleType' => 'car', 'isElectric' => true],
+        ['distanceKm' => 67.89, 'vehiclePower' => 3, 'vehicleType' => 'car', 'isElectric' => true],
+    ];
+
+    $lines = array_column($calc->breakdown($trips, 2025), 'deduction');
+
+    expect($calc->calculateAnnualDeduction($trips, 2025))->toBe(round($lines[0] + $lines[1], 2));
+});

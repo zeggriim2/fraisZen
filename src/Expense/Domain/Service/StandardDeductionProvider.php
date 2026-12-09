@@ -9,7 +9,8 @@ namespace App\Expense\Domain\Service;
  * net imposable, bornée par un minimum et un maximum par salarié, revalorisés chaque année.
  *
  * Sert à comparer les frais réels au forfait. Pour une année pas encore publiée, on reprend les
- * bornes de la dernière année connue et on le signale (referenceYear ≠ année demandée).
+ * bornes de la dernière année connue ; pour une année antérieure à 2021, celles de 2021. Dans les
+ * deux cas, referenceYear diffère de l'année demandée.
  */
 final class StandardDeductionProvider
 {
