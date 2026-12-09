@@ -1,10 +1,11 @@
 <template>
   <div class="app-shell" :class="{ 'is-public': isPublicRoute }">
     <ToastContainer />
+    <ConfirmHost />
     <div v-if="sidebarOpen && !isPublicRoute" class="fixed inset-0 z-40 bg-black/40 lg:hidden" @click="sidebarOpen = false" />
-    <aside v-if="!isPublicRoute" class="app-sidebar" :class="{ 'is-open': sidebarOpen }" @keydown.esc="sidebarOpen = false">
+    <aside v-if="!isPublicRoute" id="app-sidebar" class="app-sidebar" :class="{ 'is-open': sidebarOpen }">
       <RouterLink :to="isAdminRoute ? '/admin/dashboard' : '/calendar'" class="brand"><span class="brand-mark">f.</span><span>frais<span class="font-normal">Zen</span><small>{{ isAdminRoute ? 'ADMINISTRATION' : 'VOTRE ESPACE PERSONNEL' }}</small></span></RouterLink>
-      <button class="lg:hidden sidebar-close" aria-label="Fermer le menu" @click="sidebarOpen = false">×</button>
+      <button ref="sidebarCloseButton" type="button" class="lg:hidden sidebar-close" aria-label="Fermer le menu" @click="sidebarOpen = false"><span aria-hidden="true">×</span></button>
       <p class="nav-caption">{{ isAdminRoute ? 'PILOTAGE' : 'MON ESPACE' }}</p>
       <nav class="space-y-2" aria-label="Navigation principale">
         <RouterLink v-for="item in (isAdminRoute ? adminNav : nav)" :key="item.to" :to="item.to" class="nav-item" :class="{ selected: $route.path === item.to || $route.path.startsWith(item.to + '/') }"><AppIcon :name="item.icon" />{{ item.label }}</RouterLink>
@@ -24,7 +25,7 @@
     </aside>
     <main class="app-main" :class="{ 'is-public': isPublicRoute }">
       <header v-if="!isPublicRoute" class="app-header">
-        <button @click="sidebarOpen = !sidebarOpen" class="icon-button lg:hidden" aria-label="Ouvrir le menu" :aria-expanded="sidebarOpen"><AppIcon name="menu" /></button>
+        <button ref="menuButton" type="button" @click="sidebarOpen = !sidebarOpen" class="icon-button lg:hidden" aria-label="Ouvrir le menu" aria-controls="app-sidebar" :aria-expanded="sidebarOpen"><AppIcon name="menu" /></button>
         <span class="text-sm text-gray-500">{{ isAdminRoute ? 'Espace administration' : 'Mes frais professionnels' }}</span>
         <div class="ml-auto flex items-center gap-4"><ThemeToggle /><div v-if="authStore.user" class="header-user"><span class="avatar">{{ authStore.user.email.charAt(0).toUpperCase() }}</span><span class="hidden md:block text-xs text-gray-600 max-w-48 truncate">{{ authStore.user.email }}</span></div></div>
       </header>
@@ -34,13 +35,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { usePersonStore } from '@/stores/personStore'
 import { useAuthStore } from '@/stores/authStore'
 import ThemeToggle from '@/components/ui/ThemeToggle.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import ToastContainer from '@/components/ui/ToastContainer.vue'
+import ConfirmHost from '@/components/ui/ConfirmHost.vue'
 
 const personStore = usePersonStore()
 const authStore = useAuthStore()
@@ -51,8 +53,30 @@ const sidebarOpen = ref(false)
 const isPublicRoute = computed(() => !!route.meta.public)
 const isAdminRoute = computed(() => route.path.startsWith('/admin'))
 
+// Menu mobile : le focus entre dans le menu à l'ouverture, Échap le ferme où que soit
+// le focus, et le focus revient au bouton « Ouvrir le menu » (sauf après une navigation).
+const menuButton = ref<HTMLButtonElement | null>(null)
+const sidebarCloseButton = ref<HTMLButtonElement | null>(null)
+let closedByNavigation = false
+
+watch(sidebarOpen, async open => {
+  await nextTick()
+  if (open) sidebarCloseButton.value?.focus()
+  else if (!closedByNavigation) menuButton.value?.focus()
+  closedByNavigation = false
+})
+
+function onGlobalKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && sidebarOpen.value) sidebarOpen.value = false
+}
+onMounted(() => document.addEventListener('keydown', onGlobalKeydown))
+onUnmounted(() => document.removeEventListener('keydown', onGlobalKeydown))
+
 // Close sidebar on navigation
-watch(route, () => { sidebarOpen.value = false })
+watch(route, () => {
+  if (sidebarOpen.value) closedByNavigation = true
+  sidebarOpen.value = false
+})
 
 function logout() {
   authStore.logout()

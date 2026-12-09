@@ -1,6 +1,6 @@
 <template>
   <div class="workspace-page">
-    <div class="workspace-title"><div><span class="eyebrow">VOTRE FOYER FISCAL</span><h2>À chacun son espace.</h2><p>Profils, préférences et trajets habituels : tout commence ici.</p></div><button class="primary-action" @click="openCreate">＋ Ajouter une personne</button></div>
+    <div class="workspace-title"><div><span class="eyebrow">VOTRE FOYER FISCAL</span><h1>À chacun son espace.</h1><p>Profils, préférences et trajets habituels : tout commence ici.</p></div><button class="primary-action" @click="openCreate">＋ Ajouter une personne</button></div>
     <div class="directory-toolbar"><div class="directory-search"><AppIcon name="users" /><input v-model="search" aria-label="Rechercher une personne" placeholder="Rechercher un nom ou un email…" /></div><div class="segmented-control"><button @click="favoritesOnly = false" :class="{active:!favoritesOnly}" :aria-pressed="!favoritesOnly">Tous · {{ store.persons.length }}</button><button @click="favoritesOnly = true" :class="{active:favoritesOnly}" :aria-pressed="favoritesOnly">Favoris · {{ store.persons.filter(p => p.favorite).length }}</button></div></div>
     <p v-if="store.loading" role="status" class="empty-workspace">Chargement des profils…</p>
     <p v-else-if="store.error" role="alert" class="empty-workspace text-red-700">{{ store.error }} <button class="quiet-button" @click="store.fetchAll">Réessayer</button></p>

@@ -7,16 +7,13 @@
       </div>
 
       <form v-if="!sent" @submit.prevent="submit" class="space-y-4">
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-          <input v-model="email" type="email" required autocomplete="email"
+        <FormField label="Email" v-slot="{ id }">
+          <input :id="id" v-model="email" type="email" required autocomplete="email"
             class="w-full rounded-lg border-gray-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500"
             placeholder="vous@exemple.fr" />
-        </div>
+        </FormField>
 
-        <div v-if="error" class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
-          {{ error }}
-        </div>
+        <FormError :message="error" />
 
         <button type="submit" :disabled="loading"
           class="w-full py-2.5 px-4 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors">
@@ -24,9 +21,9 @@
         </button>
       </form>
 
-      <div v-else class="text-center space-y-3">
+      <div v-else ref="successBlock" tabindex="-1" role="status" class="text-center focus:outline-none space-y-3">
         <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto">
-          <svg class="w-6 h-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg aria-hidden="true" class="w-6 h-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
           </svg>
         </div>
@@ -43,12 +40,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import FormField from '@/components/ui/FormField.vue'
+import FormError from '@/components/ui/FormError.vue'
+import { nextTick, ref } from 'vue'
 import { authApi } from '@/api/authApi'
 
 const email = ref('')
 const loading = ref(false)
 const error = ref('')
+const successBlock = ref<HTMLElement | null>(null)
 const sent = ref(false)
 
 async function submit() {
@@ -57,6 +57,9 @@ async function submit() {
   try {
     await authApi.forgotPassword(email.value)
     sent.value = true
+    // Le formulaire disparaît : le focus passe au message de confirmation.
+    await nextTick()
+    successBlock.value?.focus()
   } catch {
     error.value = 'Une erreur est survenue. Veuillez réessayer.'
   } finally {

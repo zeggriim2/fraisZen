@@ -2,7 +2,7 @@
   <div class="workspace-page admin-workspace">
     <AdminSectionNav />
     <div class="workspace-title">
-      <div><span class="eyebrow">GESTION DES COMPTES</span><h2>Votre communauté, en un regard.</h2><p>Retrouvez les profils, les abonnements et les accès.</p></div>
+      <div><span class="eyebrow">GESTION DES COMPTES</span><h1>Votre communauté, en un regard.</h1><p>Retrouvez les profils, les abonnements et les accès.</p></div>
       <button @click="exportCsv" class="primary-action">
         Exporter CSV
       </button>

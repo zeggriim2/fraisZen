@@ -1,7 +1,7 @@
 <template>
   <div class="workspace-page admin-workspace">
     <AdminSectionNav />
-    <div class="workspace-title"><div><span class="eyebrow">PARAMÈTRES ANNUELS</span><h2>Les bons repères pour chaque année.</h2><p>Télétravail et repas : gérez les montants utilisés dans les calculs.</p></div></div>
+    <div class="workspace-title"><div><span class="eyebrow">PARAMÈTRES ANNUELS</span><h1>Les bons repères pour chaque année.</h1><p>Télétravail et repas : gérez les montants utilisés dans les calculs.</p></div></div>
 
     <div v-if="loading" class="text-gray-400 text-sm">Chargement…</div>
 

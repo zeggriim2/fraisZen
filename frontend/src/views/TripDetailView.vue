@@ -3,7 +3,7 @@
     <!-- Header -->
     <div class="workspace-title flex items-center gap-3 mb-6">
       <router-link to="/summary" class="text-gray-400 hover:text-gray-600 text-lg leading-none">←</router-link>
-      <h2 class="text-xl font-semibold text-gray-900">Détail des trajets</h2>
+      <h1 class="text-xl font-semibold text-gray-900">Détail des trajets</h1>
       <span v-if="personStore.activePerson" class="text-sm text-gray-400">— {{ personStore.activePerson.fullName }}</span>
     </div>
 
