@@ -15,7 +15,7 @@
     letter-spacing: 1.7px;
     color: rgb(var(--gray-500));
 }
-.workspace-title h2 {
+.workspace-title h1 {
     font-size: clamp(25px, 2.7vw, 36px);
     font-weight: 500;
     letter-spacing: -1.3px;
@@ -735,7 +735,7 @@
         align-items: flex-start;
         gap: 14px;
     }
-    .workspace-title h2 {
+    .workspace-title h1 {
         font-size: 27px;
     }
     .month-overview {
@@ -881,7 +881,7 @@
 .workspace-page {
     padding: 28px 26px 44px;
 }
-.workspace-title h2 {
+.workspace-title h1 {
     font-weight: 600;
     letter-spacing: -1.5px;
 }
@@ -1572,7 +1572,7 @@
     flex-wrap: wrap;
     justify-content: flex-start;
 }
-.account-heading h2 {
+.account-heading h1 {
     font-size: 26px;
 }
 .fiscal-columns,
@@ -1679,7 +1679,7 @@
         padding: 9px;
         font-size: 12px;
     }
-    .account-heading h2 {
+    .account-heading h1 {
         font-size: 20px;
     }
     .person-card {
@@ -1692,7 +1692,7 @@
 }
 
 /* Receipt workspace */
-.receipt-page-heading h2,
+.receipt-page-heading h1,
 .receipt-detail-header h3,
 .receipt-attach-modal h3 {
     text-wrap: balance;

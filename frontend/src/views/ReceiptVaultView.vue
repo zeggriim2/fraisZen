@@ -3,7 +3,7 @@
         <div class="workspace-title receipt-page-heading">
             <div>
                 <p class="eyebrow">JUSTIFICATIFS</p>
-                <h2>Vos factures, simplement classées</h2>
+                <h1>Vos factures, simplement classées</h1>
                 <p>
                     Importez une facture, vérifiez les passages détectés puis
                     associez-les à vos dépenses.

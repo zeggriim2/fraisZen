@@ -1,7 +1,7 @@
 <template>
   <div class="workspace-page">
     <div class="workspace-title">
-      <div><span class="eyebrow">MON QUOTIDIEN</span><h2>Un mois bien organisé.</h2><p>Vos déplacements et vos frais, au même endroit.</p></div>
+      <div><span class="eyebrow">MON QUOTIDIEN</span><h1>Un mois bien organisé.</h1><p>Vos déplacements et vos frais, au même endroit.</p></div>
       <button v-if="personStore.activePerson" class="primary-action" @click="openModal(focusedDate)"><span aria-hidden="true">＋</span> Déclarer un frais</button>
     </div>
     <div v-if="!personStore.loading && !personStore.persons.length" class="empty-workspace"><AppIcon name="users" /><h3>Votre espace commence ici</h3><p>Créez un profil pour ajouter vos premiers frais professionnels.</p><RouterLink to="/persons" class="primary-action">Créer mon profil ↗</RouterLink></div>

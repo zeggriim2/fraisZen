@@ -36,13 +36,13 @@
             <span class="text-sm text-gray-500 w-32 shrink-0">Justificatif</span>
             <template v-if="(expense as ParkingExpense).receiptFilename">
               <button @click="viewReceipt(expense.id)" class="text-sm text-indigo-600 hover:underline flex items-center gap-1">
-                <span>📎</span>{{ (expense as ParkingExpense).receiptFilename }}
+                <span aria-hidden="true">📎</span>{{ (expense as ParkingExpense).receiptFilename }}
               </button>
-              <button @click="removeReceipt(expense.id)" class="text-xs text-red-400 hover:text-red-600 ml-auto">Supprimer</button>
+              <button type="button" @click="removeReceipt(expense.id)" aria-label="Supprimer le justificatif" class="text-xs text-red-600 hover:text-red-700 ml-auto">Supprimer</button>
             </template>
             <template v-else>
-              <label class="cursor-pointer text-sm text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
-                <span>📎</span>Attacher un justificatif
+              <label class="has-focus-ring rounded cursor-pointer text-sm text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                <span aria-hidden="true">📎</span>Attacher un justificatif
                 <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" class="sr-only" @change="(e) => attachReceiptToExisting(expense!.id, e)" />
               </label>
             </template>
@@ -55,13 +55,13 @@
           <span class="text-sm text-gray-500 w-32 shrink-0">Justificatif</span>
           <template v-if="expense.receiptFilename">
             <button @click="viewReceipt(expense.id)" class="text-sm text-indigo-600 hover:underline flex items-center gap-1">
-              <span>📎</span>{{ expense.receiptFilename }}
+              <span aria-hidden="true">📎</span>{{ expense.receiptFilename }}
             </button>
-            <button @click="removeReceipt(expense.id)" class="text-xs text-red-400 hover:text-red-600 ml-auto">Supprimer</button>
+            <button type="button" @click="removeReceipt(expense.id)" aria-label="Supprimer le justificatif" class="text-xs text-red-600 hover:text-red-700 ml-auto">Supprimer</button>
           </template>
           <template v-else>
-            <label class="cursor-pointer text-sm text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
-              <span>📎</span>Attacher un justificatif
+            <label class="has-focus-ring rounded cursor-pointer text-sm text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+              <span aria-hidden="true">📎</span>Attacher un justificatif
               <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" class="sr-only" @change="(e) => attachReceiptToExisting(expense!.id, e)" />
             </label>
           </template>
@@ -86,19 +86,21 @@
           <button
             type="button"
             @click="togglePersonFavorite"
+            :aria-label="`${personStore.activePerson.fullName} en profil favori`"
+            :aria-pressed="personStore.activePerson.favorite"
             :title="personStore.activePerson.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'"
             :class="['text-xl leading-none transition-colors', personStore.activePerson.favorite ? 'text-yellow-400 hover:text-yellow-500' : 'text-gray-300 hover:text-yellow-300']"
-          >★</button>
+          ><span aria-hidden="true">★</span></button>
         </div>
 
         <div class="expense-form-layout">
         <aside v-if="!expense" class="expense-type-panel">
-          <label class="block text-sm font-medium text-gray-700 mb-2"><span class="step-index">01</span> Quel type de frais ?</label>
-          <div class="expense-type-list">
-            <button v-for="t in expenseTypes" :key="t.value" @click="form.type = t.value" :aria-pressed="form.type === t.value"
+          <p :id="`${uid}-type`" class="block text-sm font-medium text-gray-700 mb-2"><span class="step-index">01</span> Quel type de frais ?</p>
+          <div class="expense-type-list" role="group" :aria-labelledby="`${uid}-type`">
+            <button v-for="t in expenseTypes" :key="t.value" type="button" @click="form.type = t.value" :aria-pressed="form.type === t.value"
               :class="['expense-type-option',
                 form.type === t.value ? t.activeClass : 'border-gray-200 text-gray-600 hover:border-gray-300']">
-              <AppIcon :name="expenseIconName(t.value)" /><span>{{ t.label }}<small>{{ typeDescriptions[t.value] }}</small></span><span v-if="form.type === t.value" class="ml-auto">✓</span>
+              <AppIcon :name="expenseIconName(t.value)" /><span>{{ t.label }}<small>{{ typeDescriptions[t.value] }}</small></span><span v-if="form.type === t.value" class="ml-auto" aria-hidden="true">✓</span>
             </button>
           </div>
         </aside>
@@ -106,80 +108,84 @@
         <h3 class="form-section-title"><span class="step-index">{{ expense ? '01' : '02' }}</span> Les détails de votre frais</h3>
         <template v-if="form.type === 'travel'">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Type de véhicule</label>
-            <div class="grid grid-cols-3 gap-2">
-              <button v-for="v in vehicleTypes" :key="v.value" @click="form.vehicleType = v.value"
+            <p :id="`${uid}-vehicle`" class="block text-sm font-medium text-gray-700 mb-2">Type de véhicule</p>
+            <div class="grid grid-cols-3 gap-2" role="group" :aria-labelledby="`${uid}-vehicle`">
+              <button v-for="v in vehicleTypes" :key="v.value" type="button" :aria-pressed="form.vehicleType === v.value" @click="form.vehicleType = v.value"
                 :class="['flex flex-col items-center gap-1 p-2.5 rounded-xl border-2 text-xs font-medium transition-all',
                   form.vehicleType === v.value ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 text-gray-600 hover:border-gray-300']">
-                <span class="text-lg">{{ v.icon }}</span>{{ v.label }}
+                <span class="text-lg" aria-hidden="true">{{ v.icon }}</span>{{ v.label }}<span v-if="form.vehicleType === v.value" aria-hidden="true">✓</span>
               </button>
             </div>
           </div>
 
           <!-- Favorite routes -->
           <div v-if="!expense && favorites.length" class="space-y-1.5">
-            <label class="block text-xs font-medium text-gray-500 uppercase tracking-wide">Trajets favoris</label>
-            <div class="flex flex-wrap gap-2">
+            <p :id="`${uid}-favorites`" class="block text-xs font-medium text-gray-500 uppercase tracking-wide">Trajets favoris</p>
+            <div class="flex flex-wrap gap-2" role="group" :aria-labelledby="`${uid}-favorites`">
               <div v-for="fav in favorites" :key="fav.id" class="flex items-center">
                 <button
+                  type="button"
                   @click="applyFavorite(fav)"
                   class="flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-l-full border-2 border-indigo-200 bg-indigo-50 text-xs font-medium text-indigo-700 hover:bg-indigo-100 transition-colors"
                 >
-                  <span>⭐</span>
+                  <span aria-hidden="true">⭐</span>
                   <span>{{ fav.name }}</span>
                 </button>
                 <button
+                  type="button"
+                  :aria-label="`Supprimer le favori ${fav.name}`"
                   @click="removeFavorite(fav.id)"
                   class="px-1.5 py-1 rounded-r-full border-2 border-l-0 border-indigo-200 bg-indigo-50 text-gray-400 hover:text-red-500 hover:bg-red-50 hover:border-red-200 transition-colors text-xs leading-none"
                   title="Supprimer ce favori"
-                >×</button>
+                ><span aria-hidden="true">×</span></button>
               </div>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Départ</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <FormField label="Départ" label-class="block text-sm font-medium text-gray-700 mb-1.5" v-slot="{ id }">
               <AddressAutocompleteInput
+                :id="id"
+                list-label="Adresses de départ proposées"
                 v-model="form.departure"
                 placeholder="Adresse de départ"
                 @select="onDepartureSelect"
                 @update:modelValue="departureCoords = null"
               />
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Arrivée</label>
+            </FormField>
+            <FormField label="Arrivée" label-class="block text-sm font-medium text-gray-700 mb-1.5" v-slot="{ id }">
               <AddressAutocompleteInput
+                :id="id"
+                list-label="Adresses d'arrivée proposées"
                 v-model="form.arrival"
                 placeholder="Adresse d'arrivée"
                 @select="onArrivalSelect"
                 @update:modelValue="arrivalCoords = null"
               />
-            </div>
+            </FormField>
           </div>
 
           <div class="flex items-center gap-2">
             <button
+              type="button"
               @click="calcDistance"
               :disabled="calculating || !form.departure || !form.arrival"
               class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-300 bg-gray-50 text-xs font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
-              <span v-if="calculating" class="animate-spin inline-block">⟳</span>
-              <span v-else>📍</span>
+              <span v-if="calculating" class="animate-spin inline-block" aria-hidden="true">⟳</span>
+              <span v-else aria-hidden="true">📍</span>
               {{ calculating ? 'Calcul en cours…' : 'Calculer la distance' }}
             </button>
-            <p v-if="calcError" class="text-xs text-red-600">{{ calcError }}</p>
+            <p role="status" class="text-xs text-red-600">{{ calcError }}</p>
           </div>
 
           <div :class="['grid gap-4', form.vehicleType !== 'moped' ? 'grid-cols-2' : 'grid-cols-1']">
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Distance (km)</label>
-              <input v-model.number="form.distanceKm" type="number" min="0" step="0.1" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" placeholder="0" />
-            </div>
-            <div v-if="form.vehicleType !== 'moped'">
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Puissance fiscale (CV)</label>
-              <input v-model.number="form.vehiclePower" type="number" min="1" max="20" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" placeholder="ex : 5" />
-            </div>
+            <FormField label="Distance (km)" label-class="block text-sm font-medium text-gray-700 mb-1.5" v-slot="{ id }">
+              <input :id="id" v-model.number="form.distanceKm" type="number" min="0" step="0.1" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" placeholder="0" />
+            </FormField>
+            <FormField v-if="form.vehicleType !== 'moped'" label="Puissance fiscale (CV)" label-class="block text-sm font-medium text-gray-700 mb-1.5" v-slot="{ id }">
+              <input :id="id" v-model.number="form.vehiclePower" type="number" min="1" max="20" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" placeholder="ex : 5" />
+            </FormField>
           </div>
 
           <ToggleField
@@ -198,30 +204,32 @@
 
           <!-- Save as favorite -->
           <div v-if="form.departure && form.arrival && !showSaveFavorite">
-            <button @click="openSaveFavorite" class="text-xs text-indigo-500 hover:text-indigo-700 flex items-center gap-1">
-              <span>⭐</span> Sauvegarder ce trajet en favori
+            <button type="button" @click="openSaveFavorite" class="text-xs text-indigo-600 hover:text-indigo-700 flex items-center gap-1">
+              <span aria-hidden="true">⭐</span> Sauvegarder ce trajet en favori
             </button>
           </div>
           <div v-if="showSaveFavorite" class="flex gap-2 items-center">
             <input
+              ref="favoriteNameInput"
               v-model="favoriteName"
               type="text"
+              aria-label="Nom du favori"
               class="flex-1 rounded-lg border-gray-300 shadow-sm text-sm"
               placeholder="Nom du favori (ex : Domicile → Bureau)"
-              @keyup.enter="confirmSaveFavorite"
-              @keyup.escape="showSaveFavorite = false"
+              @keydown.enter.prevent="confirmSaveFavorite"
+              @keydown.escape.prevent="showSaveFavorite = false"
             />
-            <button @click="confirmSaveFavorite" class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-medium hover:bg-indigo-700">Sauvegarder</button>
-            <button @click="showSaveFavorite = false" class="px-2 py-1.5 border border-gray-200 rounded-lg text-xs text-gray-600 hover:bg-gray-50">✕</button>
+            <button type="button" @click="confirmSaveFavorite" class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-medium hover:bg-indigo-700">Sauvegarder</button>
+            <button type="button" aria-label="Annuler l'enregistrement du favori" @click="showSaveFavorite = false" class="px-2 py-1.5 border border-gray-200 rounded-lg text-xs text-gray-600 hover:bg-gray-50"><span aria-hidden="true">✕</span></button>
           </div>
         </template>
 
         <template v-else-if="form.type === 'toll'">
-          <div class="grid grid-cols-2 gap-4">
-            <div><label class="block text-sm font-medium text-gray-700 mb-1.5">Départ</label><input v-model="form.departure" type="text" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" placeholder="Optionnel" /></div>
-            <div><label class="block text-sm font-medium text-gray-700 mb-1.5">Arrivée</label><input v-model="form.arrival" type="text" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" placeholder="Optionnel" /></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <FormField label="Départ" optional label-class="block text-sm font-medium text-gray-700 mb-1.5" v-slot="{ id }"><input :id="id" v-model="form.departure" type="text" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" /></FormField>
+            <FormField label="Arrivée" optional label-class="block text-sm font-medium text-gray-700 mb-1.5" v-slot="{ id }"><input :id="id" v-model="form.arrival" type="text" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" /></FormField>
           </div>
-          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">Montant (€)</label><input v-model.number="form.amount" type="number" min="0" step="0.01" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" placeholder="0.00" /></div>
+          <FormField label="Montant (€)" label-class="block text-sm font-medium text-gray-700 mb-1.5" v-slot="{ id }"><input :id="id" v-model.number="form.amount" type="number" min="0" step="0.01" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" placeholder="0,00" /></FormField>
         </template>
 
         <template v-else-if="form.type === 'parking'">
@@ -229,26 +237,26 @@
             <p class="font-medium">Frais de parking</p>
             <p class="mt-1 text-rose-600">Déductibles en complément du barème kilométrique · Justificatif requis</p>
           </div>
-          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">Lieu (optionnel)</label><input v-model="form.departure" type="text" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" placeholder="ex : Parking Gare de Lyon" /></div>
-          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">Montant (€)</label><input v-model.number="form.amount" type="number" min="0" step="0.01" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" placeholder="0.00" /></div>
+          <FormField label="Lieu" optional label-class="block text-sm font-medium text-gray-700 mb-1.5" v-slot="{ id }"><input :id="id" v-model="form.departure" type="text" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" placeholder="ex : Parking Gare de Lyon" /></FormField>
+          <FormField label="Montant (€)" label-class="block text-sm font-medium text-gray-700 mb-1.5" v-slot="{ id }"><input :id="id" v-model.number="form.amount" type="number" min="0" step="0.01" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" placeholder="0,00" /></FormField>
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Justificatif PDF (optionnel)</label>
+            <p class="block text-sm font-medium text-gray-700 mb-1.5">Justificatif PDF <span class="font-normal text-gray-500">(facultatif)</span></p>
             <label class="flex items-center gap-2 cursor-pointer">
-              <span class="px-3 py-1.5 rounded-lg border border-dashed border-gray-300 bg-gray-50 text-sm text-gray-500 hover:bg-gray-100 flex items-center gap-2">
-                <span>📎</span>
+              <span class="has-focus-ring px-3 py-1.5 rounded-lg border border-dashed border-gray-300 bg-gray-50 text-sm text-gray-600 hover:bg-gray-100 flex items-center gap-2">
+                <span aria-hidden="true">📎</span>
                 {{ parkingReceiptFile ? parkingReceiptFile.name : (expense && (expense as ParkingExpense).receiptFilename ? (expense as ParkingExpense).receiptFilename! : 'Choisir un fichier…') }}
               </span>
-              <input type="file" accept=".pdf,application/pdf" class="sr-only" @change="onReceiptSelected" />
+              <input type="file" accept=".pdf,application/pdf" class="sr-only" aria-label="Justificatif PDF (facultatif)" @change="onReceiptSelected" />
             </label>
-            <button v-if="parkingReceiptFile" @click="parkingReceiptFile = null" class="mt-1 text-xs text-red-400 hover:text-red-600">Retirer</button>
+            <button v-if="parkingReceiptFile" type="button" aria-label="Retirer le justificatif choisi" @click="parkingReceiptFile = null" class="mt-1 text-xs text-red-600 hover:text-red-700">Retirer</button>
           </div>
         </template>
 
         <template v-else-if="form.type === 'meal'">
           <!-- Toggle sans justificatif -->
           <label class="flex items-center gap-3 cursor-pointer select-none">
-            <span class="relative inline-flex h-5 w-9 shrink-0">
-              <input type="checkbox" v-model="form.withoutReceipt" class="peer sr-only" />
+            <span class="has-focus-ring rounded-full relative inline-flex h-5 w-9 shrink-0">
+              <input type="checkbox" role="switch" v-model="form.withoutReceipt" class="peer sr-only" />
               <span class="w-9 h-5 rounded-full bg-gray-200 peer-checked:bg-orange-500 transition-colors"></span>
               <span class="absolute top-0.5 left-0.5 h-4 w-4 rounded-full switch-knob shadow transition-transform peer-checked:translate-x-4"></span>
             </span>
@@ -265,20 +273,19 @@
               <p class="font-medium">Repas professionnel</p>
               <p class="mt-1 text-orange-600"><strong>{{ fmtEur(mealRate) }}</strong> (valeur repas à domicile {{ mealRateYear }}) seront déduits automatiquement du montant saisi.</p>
             </div>
-            <div><label class="block text-sm font-medium text-gray-700 mb-1.5">Montant du repas (€)</label><input v-model.number="form.mealAmount" type="number" min="0" step="0.01" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" placeholder="ex : 12.50" /></div>
+            <FormField label="Montant du repas (€)" label-class="block text-sm font-medium text-gray-700 mb-1.5" v-slot="{ id }"><input :id="id" v-model.number="form.mealAmount" type="number" min="0" step="0.01" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" placeholder="ex : 12,50" /></FormField>
 
             <!-- Ticket-restaurant -->
             <label class="flex items-center gap-2 cursor-pointer select-none text-sm text-gray-600">
               <input type="checkbox" v-model="form.useTicketRestaurant" class="rounded border-gray-300 text-orange-500" />
               Ticket-restaurant (part employeur)
             </label>
-            <div v-if="form.useTicketRestaurant">
-              <label class="block text-sm font-medium text-gray-700 mb-1.5">Part employeur (€)</label>
-              <input v-model.number="form.employerTicketContribution" type="number" min="0" step="0.01" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" placeholder="ex : 5.00" />
-            </div>
+            <FormField v-if="form.useTicketRestaurant" label="Part employeur (€)" label-class="block text-sm font-medium text-gray-700 mb-1.5" v-slot="{ id }">
+              <input :id="id" v-model.number="form.employerTicketContribution" type="number" min="0" step="0.01" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" placeholder="ex : 5,00" />
+            </FormField>
 
-            <p v-if="mealDeductible > 0" class="text-xs text-emerald-600">Montant déductible : {{ fmtEur(mealDeductible) }}</p>
-            <p v-else-if="form.mealAmount > 0" class="text-xs text-amber-600">Montant non déductible (inférieur ou égal au seuil).</p>
+            <p v-if="mealDeductible > 0" class="text-xs text-emerald-700">Montant déductible : {{ fmtEur(mealDeductible) }}</p>
+            <p v-else-if="form.mealAmount > 0" class="text-xs text-amber-700">Montant non déductible (inférieur ou égal au seuil).</p>
           </template>
         </template>
 
@@ -289,18 +296,17 @@
           </div>
         </template>
 
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1.5">Description (optionnel)</label>
-          <input v-model="form.description" type="text" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" placeholder="Motif, client…" />
-        </div>
-        <p v-if="error" role="alert" class="text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg">{{ error }}</p>
+        <FormField label="Description" optional label-class="block text-sm font-medium text-gray-700 mb-1.5" v-slot="{ id }">
+          <input :id="id" v-model="form.description" type="text" class="w-full rounded-lg border-gray-300 shadow-sm text-sm" placeholder="Motif, client…" />
+        </FormField>
+        <FormError :message="error" />
         </div></div>
     </div>
 
     <template v-if="!expense || editing" #footer>
       <div class="flex gap-3">
-        <button @click="editing ? cancelEdit() : $emit('close')" class="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Annuler</button>
-        <button @click="save" :disabled="saving" class="flex-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 rounded-lg text-sm font-medium text-white">
+        <button type="button" @click="editing ? cancelEdit() : $emit('close')" class="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Annuler</button>
+        <button type="button" @click="save" :disabled="saving" class="flex-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 rounded-lg text-sm font-medium text-white">
           {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
         </button>
       </div>
@@ -310,7 +316,7 @@
 
 <script setup lang="ts">
 import { fmtEur } from '@/utils/formatting'
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, nextTick, useId } from 'vue'
 import { useExpenseStore } from '@/stores/expenseStore'
 import { usePersonStore } from '@/stores/personStore'
 import { useAuthStore } from '@/stores/authStore'
@@ -324,6 +330,9 @@ import ToggleField from '@/components/ui/ToggleField.vue'
 import { useRouteDistance } from '@/composables/useRouteDistance'
 import { useFavoriteRoutes } from '@/composables/useFavoriteRoutes'
 import AddressAutocompleteInput from '@/components/ui/AddressAutocompleteInput.vue'
+import FormField from '@/components/ui/FormField.vue'
+import FormError from '@/components/ui/FormError.vue'
+import { useConfirm } from '@/composables/useConfirm'
 import type { AddressSuggestion } from '@/composables/useAddressAutocomplete'
 
 const props = defineProps<{ date: string; expense?: Expense | null; prefill?: Expense | null }>()
@@ -333,6 +342,8 @@ const expenseStore = useExpenseStore()
 const personStore = usePersonStore()
 const authStore = useAuthStore()
 const typeDescriptions: Record<string, string> = { travel: 'Vos déplacements professionnels', remote_work: 'Une journée à domicile', toll: 'Autoroutes et péages', meal: 'Vos repas professionnels', parking: 'Stationnement et parking' }
+const uid = useId()
+const { confirm } = useConfirm()
 const editing = ref(false)
 const saving = ref(false)
 const error = ref('')
@@ -353,6 +364,7 @@ async function togglePersonFavorite() {
 }
 const showSaveFavorite = ref(false)
 const favoriteName = ref('')
+const favoriteNameInput = ref<HTMLInputElement | null>(null)
 
 const departureCoords = ref<{ lat: number; lng: number } | null>(null)
 const arrivalCoords = ref<{ lat: number; lng: number } | null>(null)
@@ -402,9 +414,11 @@ async function calcDistance() {
   if (km !== null) form.value.distanceKm = km
 }
 
-function openSaveFavorite() {
+async function openSaveFavorite() {
   favoriteName.value = [form.value.departure, form.value.arrival].filter(Boolean).join(' → ')
   showSaveFavorite.value = true
+  await nextTick()
+  favoriteNameInput.value?.focus()
 }
 
 async function confirmSaveFavorite() {
@@ -488,7 +502,7 @@ async function attachReceiptToExisting(id: string, e: Event) {
 }
 
 async function removeReceipt(id: string) {
-  if (!confirm('Supprimer le justificatif ?')) return
+  if (!await confirm({ title: 'Supprimer le justificatif ?', message: 'Le fichier sera retiré de ce frais.', confirmLabel: 'Supprimer' })) return
   try {
     await expenseApi.deleteReceipt(id)
     emit('saved')
@@ -581,8 +595,15 @@ async function save() {
 }
 
 async function confirmDelete() {
-  if (!props.expense || !confirm('Supprimer ce frais ?')) return
-  await expenseStore.remove(props.expense.id)
+  if (!props.expense) return
+  if (!await confirm({ title: 'Supprimer ce frais ?', message: `${props.expense.typeLabel} du ${formattedDate.value} sera supprimé.`, confirmLabel: 'Supprimer' })) return
+  error.value = ''
+  try {
+    await expenseStore.remove(props.expense.id)
+  } catch {
+    error.value = 'Ce frais n’a pas pu être supprimé. Réessayez dans un instant.'
+    return
+  }
   emit('saved')
 }
 </script>

@@ -1,9 +1,9 @@
 <template>
   <div class="workspace-page">
     <div class="workspace-title">
-      <div><span class="eyebrow">VOTRE BILAN ANNUEL</span><h2>Chaque frais compte.</h2><p>Votre récapitulatif fiscal, prêt à être exporté.</p></div>
+      <div><span class="eyebrow">VOTRE BILAN ANNUEL</span><h1>Chaque frais compte.</h1><p>Votre récapitulatif fiscal, prêt à être exporté.</p></div>
       <div class="flex items-center gap-3">
-        <select v-model="selectedYear" class="rounded-lg border-gray-300 shadow-sm text-sm">
+        <select v-model="selectedYear" aria-label="Année des revenus" class="rounded-lg border-gray-300 shadow-sm text-sm">
           <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
         </select>
         <template v-if="summary && personStore.activePerson">

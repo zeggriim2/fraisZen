@@ -2,7 +2,7 @@
   <Teleport to="body">
     <div class="fixed inset-0 z-50 flex items-center justify-center p-4" @click.self="onBackdropClick">
       <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" @click="onBackdropClick" />
-      <div ref="dialog" role="dialog" aria-modal="true" :aria-labelledby="titleId" tabindex="-1" @keydown="handleKeydown" :class="['modal-surface relative bg-white rounded-2xl shadow-xl w-full flex flex-col max-h-[90vh]', maxWidthClass]">
+      <div ref="dialog" :role="role" aria-modal="true" :aria-labelledby="titleId" :aria-describedby="describedBy" tabindex="-1" @keydown="handleKeydown" :class="['modal-surface relative bg-white rounded-2xl shadow-xl w-full flex flex-col max-h-[90dvh]', maxWidthClass]">
 
         <!-- Header -->
         <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
@@ -44,9 +44,14 @@ import { computed, ref, onMounted, onUnmounted, useId } from 'vue'
 const props = withDefaults(defineProps<{
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | 'wide'
   closeOnBackdrop?: boolean
+  role?: 'dialog' | 'alertdialog'
+  describedBy?: string
+  /** Élément à focaliser à l'ouverture ; sinon la fenêtre elle-même. */
+  initialFocus?: () => HTMLElement | null | undefined
 }>(), {
   maxWidth: 'lg',
   closeOnBackdrop: true,
+  role: 'dialog',
 })
 
 const dialog = ref<HTMLElement | null>(null)
@@ -54,11 +59,13 @@ const titleId = useId()
 let previousFocus: HTMLElement | null = null
 onMounted(() => {
   previousFocus = document.activeElement as HTMLElement | null
-  dialog.value?.focus()
+  ;(props.initialFocus?.() ?? dialog.value)?.focus()
 })
 onUnmounted(() => { previousFocus?.focus() })
 function handleKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') { event.stopPropagation(); emit('close'); return }
+  // Un champ qui gère Échap lui-même (liste de suggestions, saisie en cours) appelle
+  // preventDefault : la fenêtre reste alors ouverte et la saisie n'est pas perdue.
+  if (event.key === 'Escape') { event.stopPropagation(); if (!event.defaultPrevented) emit('close'); return }
   if (event.key !== 'Tab') return
   const elements = Array.from(dialog.value?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]') ?? []).filter(el => el.getClientRects().length > 0)
   const first = elements[0]

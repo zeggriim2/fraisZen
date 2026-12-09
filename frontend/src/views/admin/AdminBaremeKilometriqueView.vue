@@ -1,7 +1,7 @@
 <template>
   <div class="workspace-page admin-workspace">
     <AdminSectionNav />
-    <div class="workspace-title"><div><span class="eyebrow">DÉPLACEMENTS PROFESSIONNELS</span><h2>Un barème pour chaque trajet.</h2><p>Retrouvez les taux par année, véhicule et puissance fiscale.</p></div></div>
+    <div class="workspace-title"><div><span class="eyebrow">DÉPLACEMENTS PROFESSIONNELS</span><h1>Un barème pour chaque trajet.</h1><p>Retrouvez les taux par année, véhicule et puissance fiscale.</p></div></div>
 
     <div v-if="loading" class="text-gray-400 text-sm">Chargement…</div>
 

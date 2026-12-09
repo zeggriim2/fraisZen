@@ -4,7 +4,7 @@
     <div class="workspace-title account-heading">
       <RouterLink to="/admin/users" class="text-gray-400 hover:text-gray-200 text-sm">← Retour</RouterLink>
       <span class="text-gray-600">/</span>
-      <h2 class="break-all">{{ user?.email }}</h2>
+      <h1 class="break-all">{{ user?.email }}</h1>
     </div>
 
     <div v-if="loading" class="text-gray-400 text-sm">Chargement…</div>

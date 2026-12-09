@@ -108,6 +108,7 @@
         color: rgb(var(--gray-900));
         background-color: rgb(var(--surface));
     }
+    h1,
     h2 {
         letter-spacing: -0.035em;
     }
@@ -699,4 +700,11 @@
 /* Pastille des interrupteurs : toujours blanche, sur piste foncée ou grise dans les deux thèmes. */
 .switch-knob {
     background-color: #fff;
+}
+
+/* Champs masqués visuellement (fichier, interrupteur en `sr-only`) : le contour de focus
+   passe sur leur habillage visible (WCAG 2.4.7). */
+.has-focus-ring:has(:focus-visible) {
+    outline: 2px solid rgb(var(--accent-400));
+    outline-offset: 3px;
 }

@@ -1,7 +1,7 @@
 <template>
   <div class="workspace-page admin-workspace">
     <AdminSectionNav />
-    <div class="workspace-title"><div><span class="eyebrow">ACTIVITÉ DE LA PLATEFORME</span><h2>Tout commence par une vue claire.</h2><p>Une vue d’ensemble de votre activité FraisZen.</p></div><RouterLink to="/admin/users" class="bg-indigo-600 text-white rounded-full px-5 py-3 text-sm">Gérer les utilisateurs ↗</RouterLink></div>
+    <div class="workspace-title"><div><span class="eyebrow">ACTIVITÉ DE LA PLATEFORME</span><h1>Tout commence par une vue claire.</h1><p>Une vue d’ensemble de votre activité FraisZen.</p></div><RouterLink to="/admin/users" class="bg-indigo-600 text-white rounded-full px-5 py-3 text-sm">Gérer les utilisateurs ↗</RouterLink></div>
     <p v-if="loading" role="status" class="text-gray-500 py-12">Chargement de votre activité…</p>
     <div v-else-if="error" role="alert" class="metric-card"><p>{{ error }}</p><button @click="load" class="mt-4 text-indigo-600">Réessayer</button></div>
     <template v-else>
