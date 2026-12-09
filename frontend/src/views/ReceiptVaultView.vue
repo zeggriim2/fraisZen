@@ -53,7 +53,9 @@
         </div>
 
         <template v-else>
-            <p v-if="error" class="receipt-error" role="alert">{{ error }}</p>
+            <p v-if="error && !attachLine" class="receipt-error" role="alert">
+                {{ error }}
+            </p>
             <p class="sr-only" role="status">{{ announcement }}</p>
 
             <ol
@@ -482,7 +484,12 @@
                                         <button
                                             type="button"
                                             class="compact-action primary"
-                                            @click="openAttachModal(line)"
+                                            @click="
+                                                openAttachModal(
+                                                    line,
+                                                    $event.currentTarget as HTMLElement,
+                                                )
+                                            "
                                         >
                                             {{
                                                 activeMatch(line)
@@ -597,6 +604,10 @@
                         </button>
                     </header>
 
+                    <p v-if="error" class="receipt-error" role="alert">
+                        {{ error }}
+                    </p>
+
                     <div class="source-line-card">
                         <span
                             ><small>LIGNE DE FACTURE</small
@@ -702,7 +713,9 @@
                             type="button"
                             class="primary-action create-expense-button"
                             :disabled="
-                                creatingExpense || linkingExpenseId !== null
+                                creatingExpense ||
+                                candidateLoading ||
+                                linkingExpenseId !== null
                             "
                             @click="createExpenseFromLine"
                         >
@@ -835,7 +848,8 @@ async function load(reset = false) {
         ++selectSeq;
     }
     loading.value = true;
-    error.value = null;
+    // Un chargement de page suivante (défilement) n'efface pas une erreur pas encore lue.
+    if (reset) error.value = null;
     try {
         const result = await expenseApi.getReceiptDocuments(
             personStore.activePerson.id,
@@ -851,7 +865,10 @@ async function load(reset = false) {
         if (!selected.value && documents.value[0])
             await selectDocument(documents.value[0].id);
     } catch (caught) {
-        if (current === loadSeq) error.value = extractApiError(caught);
+        if (current !== loadSeq) return;
+        error.value = extractApiError(caught);
+        // La page en échec sera redemandée au prochain défilement.
+        if (!reset) page.value--;
     } finally {
         if (current === loadSeq) loading.value = false;
     }
@@ -885,8 +902,9 @@ async function upload(event: Event) {
     }
 }
 
-async function selectDocument(id: string) {
-    if (!personStore.activePerson) return;
+/** Vrai si la facture demandée est chargée et affichée. */
+async function selectDocument(id: string): Promise<boolean> {
+    if (!personStore.activePerson) return false;
     const current = ++selectSeq;
     // Le filtre des passages n'est réinitialisé qu'en changeant de facture,
     // pas au rechargement qui suit une action sur un passage.
@@ -896,13 +914,15 @@ async function selectDocument(id: string) {
             id,
             personStore.activePerson.id,
         );
-        if (current !== selectSeq) return;
+        if (current !== selectSeq) return false;
         selected.value = document;
         if (changed)
             lineFilter.value =
                 selectedProgress.value.remaining > 0 ? "unmatched" : "all";
+        return true;
     } catch (caught) {
         if (current === selectSeq) error.value = extractApiError(caught);
+        return false;
     }
 }
 
@@ -911,12 +931,22 @@ async function selectDocument(id: string) {
  * place le focus : sur le même passage s'il est encore affiché, sinon sur celui
  * qui a pris sa place, sinon sur le résumé de progression.
  */
-async function refreshAfterLineAction(lineId: string, message: string) {
-    if (!selected.value) return;
+async function refreshAfterLineAction(
+    documentId: string,
+    lineId: string,
+    message: string,
+) {
+    // L'utilisateur a ouvert une autre facture pendant l'action : rien à recharger
+    // ni à focaliser ici, l'action est enregistrée.
+    if (selected.value?.id !== documentId) return;
     const previousIndex = filteredLines.value.findIndex(
         (line) => line.id === lineId,
     );
-    await selectDocument(selected.value.id);
+    if (!(await selectDocument(documentId))) {
+        if (selected.value?.id === documentId)
+            error.value = `${message.replace(/\.$/, "")}, mais l’affichage n’a pas pu être actualisé. Rechargez la page.`;
+        return;
+    }
     announce(message);
     await nextTick();
     const cards = Array.from(
@@ -947,15 +977,20 @@ async function review(
     action: "confirm" | "reject" | "detach",
 ) {
     if (!selected.value || !personStore.activePerson) return;
+    const documentId = selected.value.id;
     error.value = null;
     try {
         await expenseApi.reviewReceiptMatch(
-            selected.value.id,
+            documentId,
             matchId,
             personStore.activePerson.id,
             action === "confirm" ? "confirm" : "reject",
         );
-        await refreshAfterLineAction(line.id, reviewMessages[action]);
+        await refreshAfterLineAction(
+            documentId,
+            line.id,
+            reviewMessages[action],
+        );
     } catch (caught) {
         error.value = extractApiError(caught);
     }
@@ -964,10 +999,13 @@ async function review(
 const activeMatch = (line: ReceiptLine): ReceiptMatch | undefined =>
     line.matches.find((match) => match.status !== "rejected");
 
-async function openAttachModal(line: ReceiptLine) {
+async function openAttachModal(line: ReceiptLine, trigger: HTMLElement) {
     if (!selected.value || !personStore.activePerson) return;
     const current = ++candidateSeq;
-    attachTrigger = window.document.activeElement as HTMLElement | null;
+    // Le bouton cliqué, pas document.activeElement : Safari et Firefox (macOS)
+    // ne donnent pas le focus à un bouton cliqué à la souris.
+    attachTrigger = trigger;
+    error.value = null;
     attachLine.value = line;
     candidates.value = [];
     candidateSearch.value = "";
@@ -983,15 +1021,18 @@ async function openAttachModal(line: ReceiptLine) {
     } catch (caught) {
         if (current !== candidateSeq) return;
         error.value = extractApiError(caught);
-        closeAttachModal();
+        closeAttachModal({ force: true });
     } finally {
         if (current === candidateSeq) candidateLoading.value = false;
     }
 }
 
-/** Ferme la fenêtre ; sans `restoreFocus`, l'appelant place lui-même le focus. */
-function closeAttachModal({ restoreFocus = true } = {}) {
-    if (linkingExpenseId.value || creatingExpense.value) return;
+/**
+ * Ferme la fenêtre, sauf pendant un rattachement ou une création (sauf `force`).
+ * Sans `restoreFocus`, l'appelant place lui-même le focus.
+ */
+function closeAttachModal({ restoreFocus = true, force = false } = {}) {
+    if (!force && (linkingExpenseId.value || creatingExpense.value)) return;
     ++candidateSeq;
     attachLine.value = null;
     candidates.value = [];
@@ -1025,17 +1066,23 @@ async function attach(expenseId: string) {
     if (!selected.value || !attachLine.value || !personStore.activePerson)
         return;
     const lineId = attachLine.value.id;
+    const documentId = selected.value.id;
+    error.value = null;
     linkingExpenseId.value = expenseId;
     try {
         await expenseApi.attachReceiptLine(
-            selected.value.id,
+            documentId,
             lineId,
             expenseId,
             personStore.activePerson.id,
         );
         linkingExpenseId.value = null;
         closeAttachModal({ restoreFocus: false });
-        await refreshAfterLineAction(lineId, "Passage associé à la dépense.");
+        await refreshAfterLineAction(
+            documentId,
+            lineId,
+            "Passage associé à la dépense.",
+        );
     } catch (caught) {
         error.value = extractApiError(caught);
     } finally {
@@ -1047,16 +1094,19 @@ async function createExpenseFromLine() {
     if (!selected.value || !attachLine.value || !personStore.activePerson)
         return;
     const lineId = attachLine.value.id;
+    const documentId = selected.value.id;
+    error.value = null;
     creatingExpense.value = true;
     try {
         await expenseApi.createTollExpenseFromReceiptLine(
-            selected.value.id,
+            documentId,
             lineId,
             personStore.activePerson.id,
         );
         creatingExpense.value = false;
         closeAttachModal({ restoreFocus: false });
         await refreshAfterLineAction(
+            documentId,
             lineId,
             "Frais de péage créé et associé au passage.",
         );
@@ -1085,7 +1135,9 @@ async function removeDocument(document: ReceiptDocument) {
     const lines = document.lines?.length ?? 0;
     const confirmed = await confirm({
         title: "Supprimer cette facture ?",
-        message: `${document.supplier || document.filename}${lines ? ` et ses ${lines} passage${lines > 1 ? "s" : ""}` : ""} seront supprimés, avec leurs rapprochements. Les dépenses elles-mêmes sont conservées.`,
+        message: lines
+            ? `La facture ${document.supplier || document.filename} et ses ${lines} passage${lines > 1 ? "s" : ""} seront supprimés, avec leurs rapprochements. Les dépenses elles-mêmes sont conservées.`
+            : `La facture ${document.supplier || document.filename} sera supprimée.`,
         confirmLabel: "Supprimer la facture",
     });
     if (!confirmed) return;
