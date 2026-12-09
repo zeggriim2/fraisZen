@@ -111,12 +111,36 @@ export type Expense = TravelExpense | RemoteWorkExpense | TollExpense | MealExpe
 export interface ExpenseSummary {
   personId: string
   year: number
-  travel: { trips: TripData[]; totalKm: number; deduction: number }
+  travel: { trips: TripData[]; totalKm: number; deduction: number; breakdown: TravelBreakdown[] }
   remoteWork: { days: number; dailyAllowance: number; deduction: number }
   toll: { entries: number; deduction: number }
   meal: { entries: number; homeMealValue: number; deduction: number }
   parking: { entries: number; deduction: number }
   total: number
+  standardDeduction: StandardDeduction
+}
+
+/** Calcul du barème kilométrique pour un véhicule, tel qu'appliqué par le serveur. */
+export interface TravelBreakdown {
+  vehicleType: VehicleType
+  vehiclePower: number
+  /** CV du barème voiture (3 à 7) ou groupe moto (1, 3, 6) ; null pour un cyclomoteur. */
+  baremePower: number | null
+  isElectric: boolean
+  totalKm: number
+  tranche: 1 | 2 | 3
+  rate: number
+  fixed: number
+  electricMultiplier: number
+  deduction: number
+}
+
+/** Déduction forfaitaire de 10 % : bornes de l'année (ou de la dernière année publiée). */
+export interface StandardDeduction {
+  rate: number
+  minimum: number
+  maximum: number
+  referenceYear: number
 }
 
 export interface TripData {
@@ -129,6 +153,8 @@ export interface TripData {
   arrival: string | null
   description: string | null
   roundTrip: boolean
+  /** Part de la déduction du véhicule revenant à ce trajet (prorata des km), calculée par le serveur. */
+  deduction: number
 }
 
 export type CreateExpenseDto =

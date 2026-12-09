@@ -1,6 +1,6 @@
 <template>
   <div class="workspace-page settings-workspace max-w-3xl mx-auto space-y-6">
-    <div class="workspace-title"><div><span class="eyebrow">VOTRE ESPACE</span><h2>Paramètres</h2><p>Compte, sécurité, abonnement et préférences.</p></div></div>
+    <div class="workspace-title"><div><span class="eyebrow">VOTRE ESPACE</span><h1>Paramètres</h1><p>Compte, sécurité, abonnement et préférences.</p></div></div>
 
     <!-- Compte -->
     <section class="bg-white rounded-2xl border border-gray-200 divide-y divide-gray-100">
@@ -8,19 +8,18 @@
         <h2 class="text-sm font-semibold text-gray-700">Mon compte</h2>
       </div>
 
-      <form @submit.prevent="saveProfile" class="px-6 py-5 space-y-4">
-        <div>
-          <label class="block text-xs font-medium text-gray-500 mb-1">Adresse e-mail</label>
-          <input v-model="form.email" type="email" required
+      <form @submit.prevent="saveProfile('account')" class="px-6 py-5 space-y-4">
+        <FormField label="Adresse e-mail" label-class="block text-xs font-medium text-gray-600 mb-1" v-slot="{ id }">
+          <input :id="id" autocomplete="email" v-model="form.email" type="email" required
             class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" />
-        </div>
+        </FormField>
         <div class="flex items-center gap-3">
           <button type="submit" :disabled="profileSaving"
             class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors">
             {{ profileSaving ? 'Enregistrement…' : 'Enregistrer' }}
           </button>
-          <span v-if="profileSuccess" class="text-sm text-emerald-600">Modifications enregistrées.</span>
-          <span v-if="profileError" class="text-sm text-red-600">{{ profileError }}</span>
+          <span role="status" class="text-sm text-emerald-700">{{ profileSuccess && profileSection === 'account' ? 'Modifications enregistrées.' : '' }}</span>
+          <span role="alert" class="text-sm text-red-600">{{ profileSection === 'account' ? profileError : '' }}</span>
         </div>
       </form>
     </section>
@@ -32,23 +31,21 @@
       </div>
 
       <form @submit.prevent="savePassword" class="px-6 py-5 space-y-4">
-        <div>
-          <label class="block text-xs font-medium text-gray-500 mb-1">Mot de passe actuel</label>
-          <input v-model="passwordForm.current" type="password" required
+        <FormField label="Mot de passe actuel" label-class="block text-xs font-medium text-gray-600 mb-1" v-slot="{ id }">
+          <input :id="id" autocomplete="current-password" v-model="passwordForm.current" type="password" required
             class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-gray-500 mb-1">Nouveau mot de passe</label>
-          <input v-model="passwordForm.next" type="password" required minlength="8"
+        </FormField>
+        <FormField label="Nouveau mot de passe" hint="8 caractères minimum." label-class="block text-xs font-medium text-gray-600 mb-1" v-slot="{ id, describedBy }">
+          <input :id="id" autocomplete="new-password" :aria-describedby="describedBy" v-model="passwordForm.next" type="password" required minlength="8"
             class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" />
-        </div>
+        </FormField>
         <div class="flex items-center gap-3">
           <button type="submit" :disabled="passwordSaving"
             class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors">
             {{ passwordSaving ? 'Modification…' : 'Modifier le mot de passe' }}
           </button>
-          <span v-if="passwordSuccess" class="text-sm text-emerald-600">Mot de passe modifié.</span>
-          <span v-if="passwordError" class="text-sm text-red-600">{{ passwordError }}</span>
+          <span role="status" class="text-sm text-emerald-700">{{ passwordSuccess ? 'Mot de passe modifié.' : '' }}</span>
+          <span role="alert" class="text-sm text-red-600">{{ passwordError }}</span>
         </div>
       </form>
     </section>
@@ -77,7 +74,7 @@
           class="shrink-0 px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors">
           Voir les offres
         </RouterLink>
-        <button v-else @click="openPortal" :disabled="portalLoading"
+        <button v-else type="button" @click="openPortal" :disabled="portalLoading"
           class="shrink-0 px-4 py-2 border border-gray-200 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 disabled:opacity-50 transition-colors">
           {{ portalLoading ? 'Redirection…' : 'Gérer mon abonnement' }}
         </button>
@@ -90,32 +87,30 @@
         <h2 class="text-sm font-semibold text-gray-700">Préférences</h2>
       </div>
 
-      <form @submit.prevent="saveProfile" class="px-6 py-5 space-y-4">
-        <div class="grid grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-medium text-gray-500 mb-1">Année fiscale par défaut</label>
-            <select v-model="form.defaultYear"
+      <form @submit.prevent="saveProfile('prefs')" class="px-6 py-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <FormField label="Année fiscale par défaut" :hint="defaultYearHint" label-class="block text-xs font-medium text-gray-600 mb-1" v-slot="{ id, describedBy }">
+            <select :id="id" :aria-describedby="describedBy" v-model="form.defaultYear"
               class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
               <option :value="null">Aucune (automatique)</option>
               <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
             </select>
-            <p class="text-xs text-gray-400 mt-1">{{ defaultYearHint }}</p>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-gray-500 mb-1">Puissance fiscale par défaut</label>
-            <select v-model="form.defaultFiscalPower"
+          </FormField>
+          <FormField label="Puissance fiscale par défaut" label-class="block text-xs font-medium text-gray-600 mb-1" v-slot="{ id }">
+            <select :id="id" v-model="form.defaultFiscalPower"
               class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
               <option :value="null">Aucune</option>
               <option v-for="p in fiscalPowers" :key="p" :value="p">{{ p }} CV</option>
             </select>
-          </div>
+          </FormField>
         </div>
         <div class="flex items-center gap-3">
           <button type="submit" :disabled="profileSaving"
             class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors">
             {{ profileSaving ? 'Enregistrement…' : 'Enregistrer' }}
           </button>
-          <span v-if="profileSuccess" class="text-sm text-emerald-600">Modifications enregistrées.</span>
+          <span role="status" class="text-sm text-emerald-700">{{ profileSuccess && profileSection === 'prefs' ? 'Modifications enregistrées.' : '' }}</span>
+          <span role="alert" class="text-sm text-red-600">{{ profileSection === 'prefs' ? profileError : '' }}</span>
         </div>
       </form>
     </section>
@@ -131,7 +126,7 @@
           <p class="text-sm text-gray-700 font-medium">Supprimer mon compte</p>
           <p class="text-xs text-gray-400 mt-0.5">Action irréversible. Toutes vos données seront supprimées.</p>
         </div>
-        <button @click="confirmDelete"
+        <button type="button" @click="confirmDelete"
           class="shrink-0 px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 transition-colors">
           Supprimer
         </button>
@@ -145,9 +140,14 @@ import { reactive, ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { billingApi } from '@/api/billingApi'
+import FormField from '@/components/ui/FormField.vue'
+import { useConfirm } from '@/composables/useConfirm'
+import { useToast } from '@/composables/useToast'
 
 const authStore = useAuthStore()
 const router = useRouter()
+const { confirm } = useConfirm()
+const toast = useToast()
 
 const _nowDate = new Date()
 const currentYear = _nowDate.getFullYear()
@@ -177,8 +177,12 @@ onMounted(() => {
 const profileSaving = ref(false)
 const profileSuccess = ref(false)
 const profileError = ref('')
+// Les deux formulaires (compte, préférences) enregistrent le profil : le message
+// s'affiche et s'annonce sous celui qui a été envoyé.
+const profileSection = ref<'account' | 'prefs'>('account')
 
-async function saveProfile() {
+async function saveProfile(section: 'account' | 'prefs') {
+  profileSection.value = section
   profileSaving.value = true
   profileSuccess.value = false
   profileError.value = ''
@@ -228,6 +232,8 @@ async function openPortal() {
   try {
     const { url } = await billingApi.openPortal()
     window.location.href = url
+  } catch {
+    toast.show('Impossible d’ouvrir le portail d’abonnement. Réessayez dans un instant.', 'error', 6000)
   } finally {
     portalLoading.value = false
   }
@@ -253,8 +259,18 @@ const statusClass = computed(() => {
 
 // Suppression
 async function confirmDelete() {
-  if (!confirm('Êtes-vous sûr ? Cette action est irréversible et supprimera toutes vos données.')) return
-  await authStore.deleteAccount()
+  const confirmed = await confirm({
+    title: 'Supprimer votre compte ?',
+    message: 'Cette action est irréversible : votre compte, vos profils et tous vos frais seront supprimés.',
+    confirmLabel: 'Supprimer mon compte',
+  })
+  if (!confirmed) return
+  try {
+    await authStore.deleteAccount()
+  } catch {
+    toast.show('Votre compte n’a pas pu être supprimé. Réessayez dans un instant.', 'error', 6000)
+    return
+  }
   router.push('/login')
 }
 </script>

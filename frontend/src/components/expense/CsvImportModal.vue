@@ -7,18 +7,18 @@
 
         <!-- Step 1: file upload -->
         <div v-if="!detectedRows.length">
-          <div
-            class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-indigo-400 transition-colors cursor-pointer"
-            @click="fileInput?.click()"
+          <!-- Un label autour du champ fichier : la zone s'ouvre au clic comme au clavier (Tab puis Espace). -->
+          <label
+            class="has-focus-ring block border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-indigo-400 transition-colors cursor-pointer"
             @dragover.prevent
             @drop.prevent="handleDrop"
           >
-            <div class="text-4xl mb-3">📄</div>
+            <div class="text-4xl mb-3" aria-hidden="true">📄</div>
             <p class="text-sm font-medium text-gray-700">Déposez votre fichier CSV ou cliquez pour sélectionner</p>
             <p class="text-xs text-gray-500 mt-1">BNP, Société Générale, LCL, Boursorama, N26, Revolut…</p>
-            <input ref="fileInput" type="file" accept=".csv,.txt" class="hidden" @change="handleFileInput" />
-          </div>
-          <div v-if="parseError" class="mt-3 text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg">{{ parseError }}</div>
+            <input ref="fileInput" type="file" accept=".csv,.txt" class="sr-only" @change="handleFileInput" />
+          </label>
+          <FormError class="mt-3" :message="parseError" />
           <div class="mt-4 bg-gray-50 border border-gray-200 rounded-xl p-4 text-xs text-gray-600 space-y-1">
             <p class="font-medium text-gray-700">Formats supportés</p>
             <p>• Séparateur <code class="bg-gray-200 px-1 rounded">;</code> (banques françaises) ou <code class="bg-gray-200 px-1 rounded">,</code> (fintechs)</p>
@@ -30,15 +30,15 @@
         <!-- Step 2: review detected rows -->
         <div v-else>
           <div class="flex items-center justify-between mb-3">
-            <p class="text-sm font-medium text-gray-700">
+            <p class="text-sm font-medium text-gray-700" role="status">
               {{ selectedCount }} / {{ detectedRows.length }} frais sélectionnés
             </p>
             <div class="flex gap-2">
-              <button @click="selectAll(true)" class="text-xs text-indigo-600 hover:underline">Tout sélectionner</button>
-              <span class="text-gray-300">|</span>
-              <button @click="selectAll(false)" class="text-xs text-gray-500 hover:underline">Tout désélectionner</button>
-              <span class="text-gray-300">|</span>
-              <button @click="reset" class="text-xs text-gray-500 hover:underline">Nouveau fichier</button>
+              <button type="button" @click="selectAll(true)" class="text-xs text-indigo-600 hover:underline">Tout sélectionner</button>
+              <span class="text-gray-300" aria-hidden="true">|</span>
+              <button type="button" @click="selectAll(false)" class="text-xs text-gray-600 hover:underline">Tout désélectionner</button>
+              <span class="text-gray-300" aria-hidden="true">|</span>
+              <button type="button" @click="reset" class="text-xs text-gray-600 hover:underline">Nouveau fichier</button>
             </div>
           </div>
 
@@ -52,7 +52,7 @@
               :class="['flex items-center gap-3 p-3 rounded-xl border transition-colors',
                 selected[i] ? 'border-indigo-200 bg-indigo-50/40' : 'border-gray-200 bg-gray-50 opacity-60']"
             >
-              <input type="checkbox" v-model="selected[i]" class="rounded text-indigo-600 cursor-pointer" />
+              <input type="checkbox" v-model="selected[i]" :aria-label="`Importer ${row.description}, ${row.displayDate}, ${fmtEur(row.amount)}`" class="rounded text-indigo-600 cursor-pointer" />
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="text-xs font-mono text-gray-500">{{ row.displayDate }}</span>
@@ -60,27 +60,28 @@
                 </div>
               </div>
               <div class="flex items-center gap-2 shrink-0">
-                <span class="text-sm font-semibold text-gray-800">{{ row.amount.toFixed(2) }} €</span>
+                <span class="text-sm font-semibold text-gray-800">{{ fmtEur(row.amount) }}</span>
                 <select
                   v-model="row.type"
+                  :aria-label="`Type de frais pour ${row.description}`"
                   :class="['text-xs rounded-lg border px-2 py-1 font-medium', typeSelectClass(row.type)]"
                 >
-                  <option value="toll">🛣️ Péage</option>
-                  <option value="meal">🍽️ Repas</option>
+                  <option value="toll">Péage</option>
+                  <option value="meal">Repas</option>
                 </select>
               </div>
             </div>
           </div>
 
-          <div v-if="importError" class="mt-3 text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg">{{ importError }}</div>
+          <FormError class="mt-3" :message="importError" />
         </div>
 
     </div>
 
     <template v-if="detectedRows.length" #footer>
       <div class="flex gap-3">
-        <button @click="$emit('close')" class="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Annuler</button>
-        <button @click="importSelected" :disabled="importing || selectedCount === 0" class="flex-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 rounded-lg text-sm font-medium text-white">
+        <button type="button" @click="$emit('close')" class="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Annuler</button>
+        <button type="button" @click="importSelected" :disabled="importing || selectedCount === 0" class="flex-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 rounded-lg text-sm font-medium text-white">
           {{ importing ? 'Import en cours…' : `Importer ${selectedCount} frais` }}
         </button>
       </div>
@@ -89,10 +90,12 @@
 </template>
 
 <script setup lang="ts">
+import { fmtEur } from '@/utils/formatting'
 import { ref, computed } from 'vue'
 import { useExpenseStore } from '@/stores/expenseStore'
 import { usePersonStore } from '@/stores/personStore'
 import BaseModal from '@/components/ui/BaseModal.vue'
+import FormError from '@/components/ui/FormError.vue'
 
 const emit = defineEmits<{ close: []; imported: [count: number] }>()
 
