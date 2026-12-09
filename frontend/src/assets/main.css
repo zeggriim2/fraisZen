@@ -235,7 +235,11 @@
         border-radius: 18px;
         padding: 20px;
         margin-bottom: 16px;
-        background: linear-gradient(145deg, rgb(var(--brand-ink)), rgb(var(--brand-wine)));
+        background: linear-gradient(
+            145deg,
+            rgb(var(--brand-ink)),
+            rgb(var(--brand-wine))
+        );
         color: white;
     }
     .app-main {
@@ -306,7 +310,11 @@
         color: rgb(var(--gray-500));
     }
     .metric-card.featured {
-        background: linear-gradient(145deg, rgb(var(--brand-ink)), rgb(var(--brand-wine)));
+        background: linear-gradient(
+            145deg,
+            rgb(var(--brand-ink)),
+            rgb(var(--brand-wine))
+        );
         color: #fff;
         border-color: transparent;
     }
@@ -652,14 +660,25 @@
 
 /* Champs de formulaire (hors couches Tailwind : passe après @tailwindcss/forms et les utilitaires).
    Contour en trait discret ≥ 3:1 (WCAG 1.4.11), sauf champs volontairement sans bordure ou en erreur. */
-:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="color"]), select, textarea):not(
-        .border-0,
-        .border-none,
-        .border-transparent,
-        [class*="border-red"],
-        [class*="border-rose"],
-        [aria-invalid="true"]
-    ) {
+:is(
+    input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="file"],
+        [type="hidden"],
+        [type="color"]
+    ),
+    select,
+    textarea
+):not(
+    .border-0,
+    .border-none,
+    .border-transparent,
+    [class*="border-red"],
+    [class*="border-rose"],
+    [aria-invalid="true"]
+) {
     border-color: rgb(var(--gray-400));
 }
 /* Un seul indicateur de focus : le contour framboise global, à la place de l'anneau bleu du plugin

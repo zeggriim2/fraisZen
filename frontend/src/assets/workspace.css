@@ -632,7 +632,11 @@
 .report-total {
     padding: 30px;
     border-radius: 18px;
-    background: linear-gradient(145deg, rgb(var(--brand-ink)), rgb(var(--brand-wine)));
+    background: linear-gradient(
+        145deg,
+        rgb(var(--brand-ink)),
+        rgb(var(--brand-wine))
+    );
     color: #fff;
     position: relative;
     overflow: hidden;
@@ -1795,7 +1799,11 @@
 }
 .receipt-kpis > div.attention {
     border-color: rgb(245 158 11 / 24%);
-    background: color-mix(in srgb, rgb(var(--surface)) 94%, rgb(var(--orange-50, 255 247 237)));
+    background: color-mix(
+        in srgb,
+        rgb(var(--surface)) 94%,
+        rgb(var(--orange-50, 255 247 237))
+    );
 }
 .receipt-kpis p {
     display: grid;
