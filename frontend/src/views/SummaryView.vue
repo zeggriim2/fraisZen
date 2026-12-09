@@ -33,6 +33,10 @@
       <div class="w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
     </div>
 
+    <div v-else-if="loadError" role="alert" class="bg-white rounded-2xl border border-gray-200 p-12 text-center text-sm text-red-700">
+      Impossible de charger le récapitulatif. <button type="button" class="underline font-medium" @click="load">Réessayer</button>
+    </div>
+
     <template v-else-if="summary">
       <div class="report-overview">
         <section class="report-total"><span>FRAIS DÉDUCTIBLES · {{ summary.year }}</span><strong>{{ fmt(summary.total) }}</strong><p>{{ personStore.activePerson?.fullName }}</p><footer><span>{{ fmtNumber(summary.travel.totalKm) }} km parcourus</span><span>{{ summary.remoteWork.days }} jours de télétravail</span></footer></section>
@@ -57,9 +61,11 @@
         <p id="net-salary-help" class="mt-2 text-xs text-gray-500">
           Montant de la case « salaires » de votre déclaration (net imposable, avant déduction). Le forfait vaut 10 % de
           ce montant, entre {{ fmt(summary.standardDeduction.minimum) }} et {{ fmt(summary.standardDeduction.maximum) }}
-          {{ summary.standardDeduction.referenceYear !== summary.year
-            ? `(bornes ${summary.standardDeduction.referenceYear} : celles de ${summary.year} ne sont pas encore publiées).`
-            : `pour les revenus ${summary.year}.` }}
+          {{ summary.standardDeduction.referenceYear === summary.year
+            ? `pour les revenus ${summary.year}.`
+            : summary.standardDeduction.referenceYear < summary.year
+              ? `(bornes ${summary.standardDeduction.referenceYear} : celles de ${summary.year} ne sont pas encore publiées).`
+              : `(bornes ${summary.standardDeduction.referenceYear}, les plus anciennes connues).` }}
         </p>
       </div>
 
@@ -162,7 +168,7 @@
               </template>
               <template v-else>
                 <td class="px-5 py-2.5 text-gray-400">{{ multiYears[i] }}</td>
-                <td colspan="6" class="px-3 py-2.5 text-gray-500 text-center text-xs">Aucune donnée</td>
+                <td colspan="6" class="px-3 py-2.5 text-gray-500 text-center text-xs">Indisponible</td>
               </template>
             </tr>
           </tbody>
@@ -182,7 +188,6 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import SummaryCard from '@/components/ui/SummaryCard.vue'
 import DeclarationAssistant from '@/components/expense/DeclarationAssistant.vue'
 import { usePersonStore } from '@/stores/personStore'
-import { useExpenseStore } from '@/stores/expenseStore'
 import { useAuthStore } from '@/stores/authStore'
 import { expenseApi, type BaremeYear } from '@/api/expenseApi'
 import type { ExpenseSummary } from '@/types'
@@ -191,7 +196,6 @@ import { breakdownFormula, breakdownVehicleLabel } from '@/utils/bareme'
 import { useToast } from '@/composables/useToast'
 
 const personStore = usePersonStore()
-const expenseStore = useExpenseStore()
 const authStore = useAuthStore()
 const toast = useToast()
 const _now = new Date()
@@ -259,34 +263,45 @@ const forfaitComparison = computed(() => {
 const baremeYear = ref<BaremeYear | null>(null)
 const baremeError = ref<string | null>(null)
 
+// Une réponse ne s'affiche que si elle correspond encore à la personne et à l'année demandées.
+let requestId = 0
+const loadError = ref(false)
+
 async function load() {
   if (!personStore.activePerson) return
-  taxCase.value = localStorage.getItem(`taxCase:${personStore.activePerson.id}`) ?? '1AK'
-  netSalary.value = parseInt(localStorage.getItem(`netSalary:${personStore.activePerson.id}`) ?? '0') || 0
-  loading.value = true; summary.value = null; baremeError.value = null; baremeYear.value = null
+  const current = ++requestId
+  const personId = personStore.activePerson.id
+  const year = selectedYear.value
+  taxCase.value = localStorage.getItem(`taxCase:${personId}`) ?? '1AK'
+  netSalary.value = parseInt(localStorage.getItem(`netSalary:${personId}`) ?? '0') || 0
+  loading.value = true; loadError.value = false; summary.value = null; multiYearData.value = []
+  baremeError.value = null; baremeYear.value = null
   try {
-    const [, bareme] = await Promise.all([
-      expenseStore.fetchSummary(personStore.activePerson.id, selectedYear.value),
-      expenseApi.getBareme(selectedYear.value).catch((err: unknown) => {
+    const [result, bareme] = await Promise.all([
+      expenseApi.getSummary(personId, year),
+      expenseApi.getBareme(year).catch((err: unknown) => {
         const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error
-        baremeError.value = msg ?? `Le barème kilométrique de ${selectedYear.value} n'a pas été configuré.`
+        if (current === requestId) baremeError.value = msg ?? `Le barème kilométrique de ${year} n'a pas été configuré.`
         return null
       }),
     ])
-    summary.value = expenseStore.summary
+    if (current !== requestId) return
+    summary.value = result
     baremeYear.value = bareme
-    loadMultiYear()
-  } finally { loading.value = false }
+    loadMultiYear(current, personId)
+  } catch {
+    if (current === requestId) loadError.value = true
+  } finally {
+    if (current === requestId) loading.value = false
+  }
 }
 
-// H — Multi-années en parallèle
-async function loadMultiYear() {
-  if (!personStore.activePerson) return
-  const pid = personStore.activePerson.id
+// H — Multi-années en parallèle (une année en échec s'affiche « Indisponible »)
+async function loadMultiYear(current: number, personId: string) {
   const results = await Promise.all(
-    multiYears.map(y => expenseApi.getSummary(pid, y).catch(() => null))
+    multiYears.map(y => expenseApi.getSummary(personId, y).catch(() => null))
   )
-  multiYearData.value = results
+  if (current === requestId) multiYearData.value = results
 }
 
 // A — CSV
