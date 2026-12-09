@@ -70,6 +70,19 @@ it('refuses a favorite route when the URL person differs from the route owner', 
         {
         }
 
+        public function saveAll(array $expenses): void
+        {
+        }
+
+        public function deleteAll(array $expenses): void
+        {
+        }
+
+        public function findTypesByPersonAndPeriod(string $personId, DateTimeImmutable $from, DateTimeImmutable $to): array
+        {
+            return [];
+        }
+
         public function findById(App\Expense\Domain\ValueObject\ExpenseId $id): ?App\Expense\Domain\Entity\Expense
         {
             return null;
@@ -103,6 +116,11 @@ it('refuses a favorite route when the URL person differs from the route owner', 
         public function countByPersonId(string $personId): int
         {
             return 0;
+        }
+
+        public function findBySeries(string $personId, string $seriesId): array
+        {
+            return [];
         }
     };
     $guard = new OwnershipGuard($persons, $expenses, $routes);

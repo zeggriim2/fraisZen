@@ -42,4 +42,13 @@ interface ReceiptDocumentRepositoryInterface
      * @return ReceiptMatch[]
      */
     public function findMatchesForLines(array $lineIds): array;
+
+    /**
+     * Ids des frais ayant au moins un rapprochement (tous statuts confondus).
+     *
+     * @param list<string> $expenseIds
+     *
+     * @return list<string>
+     */
+    public function expenseIdsWithMatches(array $expenseIds): array;
 }

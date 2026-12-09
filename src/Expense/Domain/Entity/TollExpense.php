@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Expense\Domain\Entity;
 
 use App\Expense\Domain\Enum\ExpenseType;
+use App\Expense\Domain\ValueObject\ExpenseCopyRates;
 use App\Expense\Domain\ValueObject\ExpenseId;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -80,6 +81,14 @@ class TollExpense extends Expense
     public function arrival(): ?string
     {
         return $this->arrival;
+    }
+
+    public function copyTo(ExpenseId $id, \DateTimeImmutable $date, string $seriesId, ExpenseCopyRates $rates): self
+    {
+        $copy = new self($id, $this->personId, $date, $this->description, $this->amount(), $this->departure, $this->arrival);
+        $copy->seriesId = $seriesId;
+
+        return $copy;
     }
 
     /** @return array<string, mixed> */

@@ -67,6 +67,21 @@
           </template>
         </div>
         <InfoRow v-if="expense.description" label="Description" :value="expense.description" />
+        <div v-if="expense.seriesId" class="series-note">
+          <span>Fait partie d'une copie de journée</span>
+          <button type="button" :disabled="deletingSeries" @click="showSeriesConfirm = true">Supprimer toute la série</button>
+        </div>
+        <ConfirmModal
+          v-if="showSeriesConfirm"
+          title="Supprimer toute la série ?"
+          message="Les frais qui ont un justificatif seront conservés."
+          confirm-label="Supprimer"
+          cancel-label="Annuler"
+          variant="danger"
+          icon
+          @confirm="deleteSeries"
+          @cancel="showSeriesConfirm = false"
+        />
         <div class="flex gap-3 pt-4">
           <button @click="startEdit" class="flex-1 px-4 py-2 bg-indigo-50 border border-indigo-100 rounded-lg text-sm font-medium text-indigo-600 hover:bg-indigo-100">Modifier</button>
           <button @click="$emit('duplicate', expense)" class="flex-1 px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">Dupliquer</button>
@@ -324,6 +339,8 @@ import { expenseApi } from '@/api/expenseApi'
 import { EXPENSE_TYPES, VEHICLE_TYPES, expenseBadgeClass, expenseIcon, expenseIconName, vehicleLabel } from '@/utils/expense'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
+import ConfirmModal from '@/components/ui/ConfirmModal.vue'
+import { useToast } from '@/composables/useToast'
 import type { Expense, TravelExpense, TollExpense, MealExpense, ParkingExpense, VehicleType } from '@/types'
 import InfoRow from '@/components/ui/InfoRow.vue'
 import ToggleField from '@/components/ui/ToggleField.vue'
@@ -592,6 +609,30 @@ async function save() {
     emit('saved')
   } catch { error.value = 'Une erreur est survenue.' }
   finally { saving.value = false }
+}
+
+const { show: showToast } = useToast()
+const showSeriesConfirm = ref(false)
+const deletingSeries = ref(false)
+
+async function deleteSeries() {
+  const current = props.expense
+  showSeriesConfirm.value = false
+  if (!current?.seriesId || deletingSeries.value) return
+  deletingSeries.value = true
+  try {
+    const { deleted, kept } = await expenseApi.deleteSeries(current.seriesId, current.personId)
+    if (kept > 0) {
+      const deletedText = `${deleted} ${deleted > 1 ? 'frais supprimés' : 'frais supprimé'}`
+      const keptText = kept > 1 ? `${kept} conservés car ils ont un justificatif` : `${kept} conservé car il a un justificatif`
+      showToast(`${deletedText} · ${keptText}`, 'info', 6000)
+    }
+    emit('saved')
+  } catch {
+    showToast('Erreur lors de la suppression de la série.', 'error')
+  } finally {
+    deletingSeries.value = false
+  }
 }
 
 async function confirmDelete() {

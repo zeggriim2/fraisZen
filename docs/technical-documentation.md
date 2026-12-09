@@ -137,7 +137,7 @@ Responsabilités :
 
 - statistiques d’administration ;
 - liste, détail et export CSV des utilisateurs ;
-- mise à jour du statut d’abonnement utilisateur ;
+- mise à jour du statut d’abonnement utilisateur (`active`, `canceled` ou `inactive` ; `past_due` n’est posé que par le webhook Stripe) ;
 - configuration fiscale annuelle ;
 - gestion des barèmes kilométriques.
 
@@ -200,6 +200,12 @@ Les dépenses utilisent une hiérarchie d’entités Doctrine. Les sous-types aj
 - additionne péages, repas et parkings ;
 - applique la configuration fiscale annuelle si elle existe ;
 - calcule le total annuel.
+
+La réponse de `GET /api/expenses/summary` contient aussi, depuis la v1.5.0 :
+
+- `travel.breakdown` : le détail par véhicule (type, puissance déclarée et puissance du barème, tranche, taux, partie fixe, majoration électrique, kilomètres, déduction). Le total des trajets est la somme de ces lignes arrondies au centime ;
+- `travel.trips[].deduction` : la part de chaque trajet dans la déduction de son véhicule, au prorata des kilomètres. La page Trajets et le récapitulatif l’affichent telle quelle, sans recalcul côté front ;
+- `standardDeduction` : le taux, le minimum, le maximum et l’année de référence de l’abattement de 10 %, fournis par `StandardDeductionProvider` (bornes 2021 à 2025, dernière année connue réutilisée au-delà). Le front compare le total à ce forfait à partir du salaire saisi par l’utilisateur.
 
 ### Barème kilométrique
 
@@ -291,6 +297,8 @@ Cette séparation garde le domaine indépendant de Doctrine.
 
 Les routes admin sont préfixées par `/api/admin/` et protégées par `ROLE_ADMIN`. Elles couvrent les utilisateurs, les statistiques, la configuration fiscale et les barèmes kilométriques.
 
+`GET /api/admin/users` accepte `search` (email), `page` (20 comptes par page) et `status`. `status=none` renvoie les comptes sans abonnement (statut `null`), distincts de `status=inactive`.
+
 ### Jours fériés
 
 `/api/public-holidays/{year}` expose les jours fériés d’une année via le `SharedKernel`.
@@ -321,6 +329,30 @@ frontend/src/
 - `http.ts` pour l’instance Axios commune.
 
 `http.ts` ajoute le token JWT et redirige vers `/pricing` en cas de réponse HTTP 402.
+
+### Système visuel et composants communs
+
+`DESIGN.md` (à la racine) décrit le système visuel : couleurs, texte, boutons, champs, cartes et règles de contraste. Les classes communes (`.primary-action`, `.quiet-button`, `.icon-button`, `.has-focus-ring`…) sont définies dans `assets/main.css` et `assets/workspace.css`.
+
+Composants à réutiliser plutôt que de réécrire leur logique :
+
+| Composant | Rôle |
+|---|---|
+| `components/ui/FormField.vue` | Libellé, aide et erreur reliés au champ (`useId`, `for`, `aria-describedby`). Le slot reçoit `id`, `describedBy` et `invalid` |
+| `components/ui/FormError.vue` | Erreur de formulaire dans une région `role="alert"` toujours présente, donc annoncée |
+| `composables/useConfirm.ts` + `ConfirmHost.vue` | Remplace `window.confirm()` : `await confirm({ title, message })` ouvre une fenêtre `alertdialog` accessible et renvoie un booléen |
+| `components/ui/BaseModal.vue` | Fenêtre modale : focus initial, Tab contenu, Échap (ignoré quand un champ l’a déjà traité avec `preventDefault`) |
+| `composables/useToast.ts` + `ToastContainer.vue` | Messages temporaires, annoncés (`role="alert"` pour les erreurs, `role="status"` sinon) |
+| `components/ui/AddressAutocompleteInput.vue` | Combobox d’adresse utilisable au clavier (modèle APG) |
+
+Helpers :
+
+- `utils/formatting.ts` : `fmtEur` et `fmtNumber`, au format `fr-FR` (ne pas utiliser `toFixed` pour l’affichage) ;
+- `utils/bareme.ts` : libellés et formules du détail du barème (`travel.breakdown`) ;
+- `utils/subscriptionStatus.ts` : libellés, couleurs et statuts modifiables des abonnements, partagés par les vues admin ;
+- `utils/apiError.ts` : message d’erreur lisible à partir d’une réponse Axios.
+
+Chaque route déclare un `meta.title` : le routeur l’utilise pour le titre de l’onglet (« Page · FraisZen »). Chaque page a un seul `h1`.
 
 ### Stores Pinia
 

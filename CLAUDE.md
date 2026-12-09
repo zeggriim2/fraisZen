@@ -87,6 +87,13 @@ Infrastructure/
 
 **Naming strategy:** Doctrine converts entity class names to snake_case table names automatically.
 
+**Frontend UI conventions** (details: `docs/technical-documentation.md`, section « Système visuel et composants communs »):
+- `DESIGN.md` is the visual reference (colours, type, buttons, fields, contrast). No text below 12 px, no coloured text in the 400–600 shades (`text-gray-500` is the lightest allowed grey), no `focus:outline-none` without a replacement ring.
+- Forms: wrap fields in `FormField` (label/hint/error linked), show errors with `FormError`.
+- Confirmations: `useConfirm()` (accessible `alertdialog`), never `window.confirm()`. Modals build on `BaseModal`.
+- Messages: `useToast()`; format numbers with `fmtEur` / `fmtNumber` (`fr-FR`), never `toFixed` for display.
+- Fiscal amounts shown in the UI come from the API (`GET /api/expenses/summary`), never recomputed in the frontend.
+
 ## Environment
 
 - `.env` — base defaults (committed; no secrets)
@@ -148,10 +155,12 @@ npm run typecheck # run tsc --noEmit
 | PUT/DELETE | `/api/persons/{id}` | Update / delete a person |
 | GET/POST | `/api/expenses` | List by period / create expense |
 | PATCH/DELETE | `/api/expenses/{id}` | Update / delete expense |
-| GET | `/api/expenses/summary` | JSON summary by person + year |
+| GET | `/api/expenses/summary` | JSON summary by person + year (incl. `travel.breakdown`, per-trip `deduction`, `standardDeduction`) |
 | GET | `/api/expenses/summary/pdf` | PDF export |
 | GET | `/api/expenses/summary/csv` | CSV export (Excel-compatible) |
-| GET | `/api/admin/users` | Admin — paginated user list |
+| POST | `/api/expenses/copy-day` | Copy all expenses of a day onto target dates (`{ personId, sourceDate, targetDates[] }` → `{ seriesId, created, skipped }`) |
+| DELETE | `/api/expenses/series/{seriesId}?personId=` | Delete the copies of a day-copy series (`{ deleted, kept }`; copies with a receipt or match are kept) |
+| GET | `/api/admin/users` | Admin — paginated user list (`search`, `page`, `status`; `status=none` = no subscription) |
 | GET | `/api/admin/users/export` | Admin — CSV export all users |
 
 ## Dev Fixtures

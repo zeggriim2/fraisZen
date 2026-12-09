@@ -7,17 +7,21 @@ namespace App\Expense\Infrastructure\Http;
 use App\Admin\Domain\Repository\FiscalConfigRepositoryInterface;
 use App\Auth\Domain\Entity\User;
 use App\Expense\Application\Command\BulkCreateTravelExpense\BulkCreateTravelExpenseCommand;
+use App\Expense\Application\Command\CopyExpenseDay\CopyExpenseDayCommand;
+use App\Expense\Application\Command\CopyExpenseDay\CopyExpenseDayResult;
 use App\Expense\Application\Command\CreateMealExpense\CreateMealExpenseCommand;
 use App\Expense\Application\Command\CreateParkingExpense\CreateParkingExpenseCommand;
 use App\Expense\Application\Command\CreateRemoteWorkExpense\CreateRemoteWorkExpenseCommand;
 use App\Expense\Application\Command\CreateTollExpense\CreateTollExpenseCommand;
 use App\Expense\Application\Command\CreateTravelExpense\CreateTravelExpenseCommand;
 use App\Expense\Application\Command\DeleteExpense\DeleteExpenseCommand;
+use App\Expense\Application\Command\DeleteExpenseSeries\DeleteExpenseSeriesCommand;
 use App\Expense\Application\Command\UpdateExpense\UpdateExpenseCommand;
 use App\Expense\Application\Export\SummaryExporterRegistry;
 use App\Expense\Application\Query\GetExpensesByPeriod\GetExpensesByPeriodQuery;
 use App\Expense\Application\Query\GetExpensesSummary\GetExpensesSummaryQuery;
 use App\Expense\Domain\Enum\DeclarationTaxCase;
+use App\Expense\Domain\Exception\InvalidCopyRequestException;
 use App\Person\Domain\Repository\PersonRepositoryInterface;
 use App\Person\Domain\ValueObject\PersonId;
 use App\SharedKernel\Application\Bus\CommandBusInterface;
@@ -235,6 +239,47 @@ final class ExpenseController extends AbstractController
         ));
 
         return $this->json(['created' => $count], Response::HTTP_CREATED);
+    }
+
+    #[Route('/copy-day', name: 'copy_day', methods: [Request::METHOD_POST])]
+    public function copyDay(Request $request): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true) ?? [];
+
+        if (empty($data['personId']) || !\is_string($data['personId'])) {
+            return $this->json(['error' => 'personId is required'], Response::HTTP_BAD_REQUEST);
+        }
+        $this->ownershipGuard->assertPersonBelongsToUser($data['personId'], $this->currentUserId());
+
+        $targetDates = $data['targetDates'] ?? [];
+        if (!\is_string($data['sourceDate'] ?? null) || !\is_array($targetDates)) {
+            return $this->json(['error' => 'sourceDate and targetDates are required'], Response::HTTP_BAD_REQUEST);
+        }
+
+        try {
+            /** @var CopyExpenseDayResult $result */
+            $result = $this->commandBus->dispatch(new CopyExpenseDayCommand(
+                personId: $data['personId'],
+                sourceDate: $data['sourceDate'],
+                targetDates: array_values(array_filter($targetDates, static fn ($d) => \is_string($d))),
+            ));
+        } catch (InvalidCopyRequestException $e) {
+            return $this->json(['error' => $e->getMessage()], Response::HTTP_BAD_REQUEST);
+        }
+
+        return $this->json($result->toArray(), Response::HTTP_CREATED);
+    }
+
+    #[Route('/series/{seriesId}', name: 'delete_series', requirements: ['seriesId' => Requirement::UUID_V4], methods: [Request::METHOD_DELETE])]
+    public function deleteSeries(string $seriesId, Request $request): JsonResponse
+    {
+        $personId = (string) $request->query->get('personId', '');
+        if ('' === $personId) {
+            return $this->json(['error' => 'personId is required'], Response::HTTP_BAD_REQUEST);
+        }
+        $this->ownershipGuard->assertPersonBelongsToUser($personId, $this->currentUserId());
+
+        return $this->json($this->commandBus->dispatch(new DeleteExpenseSeriesCommand($personId, $seriesId)));
     }
 
     #[Route('/{id}', name: 'update', requirements: ['id' => Requirement::UUID_V4], methods: [Request::METHOD_PATCH])]

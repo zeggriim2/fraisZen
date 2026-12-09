@@ -117,6 +117,9 @@ jobs:
       - name: TypeScript typecheck
         run: npm run typecheck
         working-directory: frontend
+      - name: Frontend tests
+        run: npm test
+        working-directory: frontend
 
   lint:
     name: Lint

@@ -18,6 +18,7 @@ export interface BaseExpense {
   typeLabel: string
   date: string
   description: string | null
+  seriesId: string | null
   amount: number
   receiptFilename: string | null
   receiptMimeType: string | null
