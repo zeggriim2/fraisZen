@@ -44,10 +44,12 @@
         <div><dt>Déduction estimée</dt><dd>{{ fmt(totalDeduction) }}</dd></div>
       </dl>
 
+      <!-- Région toujours présente : un lecteur d'écran n'annonce pas une région créée déjà remplie. -->
+      <p class="sr-only" role="status">{{ loading ? 'Chargement des trajets…' : '' }}</p>
+
       <!-- Loading -->
-      <div v-if="loading" class="flex justify-center py-20" role="status">
+      <div v-if="loading" class="flex justify-center py-20">
         <div class="w-8 h-8 border-4 border-gray-200 border-t-gray-700 rounded-full animate-spin" aria-hidden="true"></div>
-        <span class="sr-only">Chargement des trajets…</span>
       </div>
 
       <!-- Liste : cartes en mobile, tableau à partir de sm -->
@@ -126,8 +128,10 @@
       </div>
 
       <div v-else class="bg-white rounded-2xl border border-gray-200 p-12 text-center text-sm text-gray-600">
-        {{ trips.length ? 'Aucun trajet ne correspond à ces filtres.' : `Aucun trajet enregistré en ${selectedYear}.` }}
-        <button v-if="trips.length && isFiltered" type="button" class="quiet-button mt-4 mx-auto" @click="resetFilters">Afficher tous les trajets de l’année</button>
+        <p>{{ trips.length ? 'Aucun trajet ne correspond à ces filtres.' : `Aucun trajet enregistré en ${selectedYear}.` }}</p>
+        <div v-if="trips.length && isFiltered" class="mt-4">
+          <button type="button" class="quiet-button" @click="resetFilters">Afficher tous les trajets de l’année</button>
+        </div>
       </div>
 
       <p v-if="!loading && filteredTrips.length" class="mt-3 text-xs text-gray-500">
@@ -170,7 +174,9 @@ const trips         = ref<TripData[]>([])
 const travelDeduction = ref(0)
 
 function vehicleKey(t: TripData) {
-  return `${t.vehicleType}|${t.vehiclePower ?? ''}|${t.isElectric ? 1 : 0}`
+  // La puissance n'est pas affichée pour un cyclomoteur : elle ne doit pas non plus créer deux options identiques.
+  const power = t.vehicleType === 'moped' ? '' : (t.vehiclePower ?? '')
+  return `${t.vehicleType}|${power}|${t.isElectric ? 1 : 0}`
 }
 
 // Cyclomoteur : pas de puissance fiscale dans le barème.
@@ -231,7 +237,8 @@ async function load() {
       if (selectedVehicle.value && !trips.value.some(t => vehicleKey(t) === selectedVehicle.value)) selectedVehicle.value = ''
     }
   } catch {
-    if (current === requestId) { trips.value = []; loadError.value = true }
+    // Sans trajets, le filtre véhicule n'aurait plus d'option correspondante.
+    if (current === requestId) { trips.value = []; selectedVehicle.value = ''; loadError.value = true }
   } finally {
     if (current === requestId) loading.value = false
   }
