@@ -3,173 +3,172 @@
     <AdminSectionNav />
     <div class="workspace-title"><div><span class="eyebrow">DÉPLACEMENTS PROFESSIONNELS</span><h1>Un barème pour chaque trajet.</h1><p>Retrouvez les taux par année, véhicule et puissance fiscale.</p></div></div>
 
-    <div v-if="loading" class="text-gray-400 text-sm">Chargement…</div>
+    <p v-if="loading" role="status" class="text-gray-600 text-sm">Chargement des barèmes…</p>
+
+    <div v-else-if="loadError" role="alert" class="bg-white rounded-2xl border border-gray-200 p-6 text-sm text-red-700">
+      {{ loadError }} <button type="button" class="quiet-button ml-2" @click="init">Réessayer</button>
+    </div>
 
     <div v-else class="space-y-3">
-      <div
-        v-for="row in rows" :key="row.year"
-        class="rate-year-card"
-      >
-        <!-- Header ligne -->
-        <div class="px-5 py-4 flex items-center justify-between">
-          <span class="text-gray-900 font-semibold text-lg">{{ row.year }}</span>
+      <section v-for="row in rows" :key="row.year" class="rate-year-card" :aria-labelledby="`bareme-${row.year}`">
+        <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 :id="`bareme-${row.year}`" class="text-gray-900 font-semibold text-lg">Barème {{ row.year }}</h2>
           <div class="flex items-center gap-3">
-            <span v-if="row.savedAt" class="text-xs text-emerald-400">✓ Enregistré</span>
+            <span role="status" :class="['text-xs', row.error ? 'text-red-700' : 'text-emerald-800']">{{ row.message }}</span>
             <button
-              @click="row.open = !row.open" :aria-expanded="row.open"
-              class="px-4 py-1.5 text-sm font-medium bg-gray-100 text-gray-800 rounded-lg hover:bg-gray-200 transition-colors"
+              type="button" class="quiet-button"
+              @click="row.open = !row.open"
+              :aria-expanded="row.open" :aria-controls="`editeur-${row.year}`"
             >
-              {{ row.open ? 'Fermer' : 'Modifier' }}
+              {{ row.open ? 'Fermer' : 'Modifier' }}<span class="sr-only"> le barème {{ row.year }}</span>
             </button>
           </div>
         </div>
 
-        <!-- Éditeur dépliable -->
-        <div v-if="row.open" class="rate-editor border-t border-gray-200 px-5 py-5 space-y-6">
-
-          <!-- Voitures -->
-          <div>
-            <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
-              Voitures (thermiques, hybrides, hydrogène)
-            </h3>
-            <div class="grid grid-cols-[4rem_1fr_1fr_1fr_1fr] gap-2 text-xs text-gray-500 uppercase tracking-wider mb-2 px-1">
-              <span>CV</span>
-              <span>≤5 000 km (€/km)</span>
-              <span>5–20k taux (€/km)</span>
-              <span>5–20k forfait (€)</span>
-              <span>&gt;20 000 km (€/km)</span>
-            </div>
-            <div
-              v-for="cv in [3, 4, 5, 6, 7]" :key="cv"
-              class="grid grid-cols-[4rem_1fr_1fr_1fr_1fr] gap-2 items-center mb-1.5"
-            >
-              <span class="text-gray-700 text-sm font-medium">{{ cv }} CV</span>
-              <input v-model.number="row.draft.car[cv].rate1" type="number" step="0.001" :class="inputCls" />
-              <input v-model.number="row.draft.car[cv].rate2" type="number" step="0.001" :class="inputCls" />
-              <input v-model.number="row.draft.car[cv].fixed2" type="number" step="1" :class="inputCls" />
-              <input v-model.number="row.draft.car[cv].rate3" type="number" step="0.001" :class="inputCls" />
-            </div>
+        <form v-if="row.open" :id="`editeur-${row.year}`" class="border-t border-gray-200 px-5 py-5 space-y-6" @submit.prevent="save(row)" @input="row.message = ''">
+          <!-- Chaque tableau défile seul (DESIGN.md) ; le bouton Enregistrer reste hors de la zone qui défile. -->
+          <div v-for="group in groups" :key="group.key" class="rate-table-scroll" tabindex="0" role="region" :aria-labelledby="`${group.key}-${row.year}`">
+            <table class="rate-table">
+              <caption :id="`${group.key}-${row.year}`">{{ group.title }}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ group.rowHeader }}</th>
+                  <th v-for="col in group.columns" :key="col.field" scope="col" :id="`${group.key}-${row.year}-${col.field}`">{{ col.label }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="line in group.lines" :key="line.key">
+                  <th scope="row" :id="`${group.key}-${row.year}-${line.key}`">{{ line.label }}</th>
+                  <td v-for="col in group.columns" :key="col.field">
+                    <!-- Nom du champ = ligne + colonne, ex. « Voitures 5 CV, jusqu’à 5 000 km (€/km) ». -->
+                    <input
+                      v-model.number="tranche(row, group.key, line.key)[col.field]"
+                      type="number" :step="col.step" min="0" inputmode="decimal"
+                      :aria-label="`${group.title} ${line.label}, ${col.label}`"
+                      class="admin-input w-full"
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
-          <!-- Motocyclettes -->
-          <div>
-            <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Motocyclettes</h3>
-            <div class="grid grid-cols-[6rem_1fr_1fr_1fr_1fr] gap-2 text-xs text-gray-500 uppercase tracking-wider mb-2 px-1">
-              <span>Cylindrée</span>
-              <span>≤3 000 km</span>
-              <span>3–6k taux</span>
-              <span>3–6k forfait</span>
-              <span>&gt;6 000 km</span>
-            </div>
-            <div
-              v-for="[key, label] in motoGroups" :key="key"
-              class="grid grid-cols-[6rem_1fr_1fr_1fr_1fr] gap-2 items-center mb-1.5"
-            >
-              <span class="text-gray-700 text-sm">{{ label }}</span>
-              <input v-model.number="row.draft.motorcycle[key].rate1" type="number" step="0.001" :class="inputCls" />
-              <input v-model.number="row.draft.motorcycle[key].rate2" type="number" step="0.001" :class="inputCls" />
-              <input v-model.number="row.draft.motorcycle[key].fixed2" type="number" step="1" :class="inputCls" />
-              <input v-model.number="row.draft.motorcycle[key].rate3" type="number" step="0.001" :class="inputCls" />
-            </div>
-          </div>
+          <FormField
+            label="Majoration des véhicules électriques"
+            hint="Coefficient appliqué au barème : 1,20 = +20 %."
+            label-class="block text-sm text-gray-700 font-medium mb-1"
+            v-slot="{ id, describedBy }"
+          >
+            <input :id="id" :aria-describedby="describedBy" v-model.number="row.draft.electricMultiplier" type="number" step="0.01" min="1" inputmode="decimal" class="admin-input w-28" />
+          </FormField>
 
-          <!-- Cyclomoteurs -->
-          <div>
-            <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Cyclomoteurs</h3>
-            <div class="grid grid-cols-[6rem_1fr_1fr_1fr_1fr] gap-2 text-xs text-gray-500 uppercase tracking-wider mb-2 px-1">
-              <span></span>
-              <span>≤3 000 km</span>
-              <span>3–6k taux</span>
-              <span>3–6k forfait</span>
-              <span>&gt;6 000 km</span>
-            </div>
-            <div class="grid grid-cols-[6rem_1fr_1fr_1fr_1fr] gap-2 items-center">
-              <span class="text-gray-700 text-sm">Cyclo</span>
-              <input v-model.number="row.draft.moped.rate1" type="number" step="0.001" :class="inputCls" />
-              <input v-model.number="row.draft.moped.rate2" type="number" step="0.001" :class="inputCls" />
-              <input v-model.number="row.draft.moped.fixed2" type="number" step="1" :class="inputCls" />
-              <input v-model.number="row.draft.moped.rate3" type="number" step="0.001" :class="inputCls" />
-            </div>
-          </div>
-
-          <!-- Multiplicateur électrique -->
-          <div class="flex items-center gap-4">
-            <label class="text-sm text-gray-700 font-medium">Majoration véhicule électrique</label>
-            <input
-              v-model.number="row.draft.electricMultiplier"
-              type="number" step="0.01" min="1"
-              class="w-24 bg-gray-100 border border-gray-300 rounded-lg px-2 py-1.5 text-sm text-gray-900 focus:outline-none focus:border-indigo-500"
-            />
-            <span class="text-gray-500 text-xs">× (ex : 1.20 = +20 %)</span>
-          </div>
-
-          <!-- Bouton enregistrer -->
-          <div class="flex justify-end pt-2 border-t border-gray-200">
-            <button
-              @click="save(row)"
-              :disabled="row.saving"
-              class="px-5 py-2 text-sm font-medium bg-indigo-600 text-white rounded-lg hover:bg-indigo-500 transition-colors disabled:opacity-40"
-            >
-              {{ row.saving ? 'Enregistrement…' : 'Enregistrer' }}
+          <div class="flex justify-end pt-4 border-t border-gray-200">
+            <button type="submit" :disabled="row.saving" class="primary-action">
+              {{ row.saving ? 'Enregistrement…' : `Enregistrer le barème ${row.year}` }}
             </button>
           </div>
-        </div>
-      </div>
+        </form>
+      </section>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import AdminSectionNav from '@/components/ui/AdminSectionNav.vue'
+import FormField from '@/components/ui/FormField.vue'
 import { ref, onMounted } from 'vue'
-import { adminApi, type BaremeKilometrique, type BaremeRates } from '@/api/adminApi'
+import { adminApi, type BaremeKilometrique, type BaremeRates, type TrancheTaux } from '@/api/adminApi'
+import { extractApiError } from '@/utils/apiError'
 
-const motoGroups: [number, string][] = [[1, '1-2 CV'], [3, '3-5 CV'], [6, '+5 CV']]
+type GroupKey = 'car' | 'motorcycle' | 'moped'
 
-const inputCls = 'w-full bg-gray-100 border border-gray-300 rounded-lg px-2 py-1.5 text-sm text-gray-900 focus:outline-none focus:border-indigo-500'
+interface Column { field: keyof TrancheTaux; label: string; step: string }
+interface Group { key: GroupKey; title: string; rowHeader: string; columns: Column[]; lines: { key: number; label: string }[] }
+
+const carColumns: Column[] = [
+  { field: 'rate1', label: 'Jusqu’à 5 000 km (€/km)', step: '0.001' },
+  { field: 'rate2', label: '5 001 à 20 000 km (€/km)', step: '0.001' },
+  { field: 'fixed2', label: '5 001 à 20 000 km, forfait (€)', step: '1' },
+  { field: 'rate3', label: 'Au-delà de 20 000 km (€/km)', step: '0.001' },
+]
+const twoWheelColumns: Column[] = [
+  { field: 'rate1', label: 'Jusqu’à 3 000 km (€/km)', step: '0.001' },
+  { field: 'rate2', label: '3 001 à 6 000 km (€/km)', step: '0.001' },
+  { field: 'fixed2', label: '3 001 à 6 000 km, forfait (€)', step: '1' },
+  { field: 'rate3', label: 'Au-delà de 6 000 km (€/km)', step: '0.001' },
+]
+
+const groups: Group[] = [
+  {
+    key: 'car', title: 'Voitures (thermiques, hybrides, hydrogène)', rowHeader: 'Puissance', columns: carColumns,
+    lines: [3, 4, 5, 6, 7].map(cv => ({ key: cv, label: cv === 7 ? '7 CV et plus' : cv === 3 ? '3 CV et moins' : `${cv} CV` })),
+  },
+  {
+    key: 'motorcycle', title: 'Motocyclettes', rowHeader: 'Puissance', columns: twoWheelColumns,
+    lines: [{ key: 1, label: '1 ou 2 CV' }, { key: 3, label: '3 à 5 CV' }, { key: 6, label: 'Plus de 5 CV' }],
+  },
+  {
+    key: 'moped', title: 'Cyclomoteurs', rowHeader: 'Véhicule', columns: twoWheelColumns,
+    lines: [{ key: 0, label: 'Cyclomoteur' }],
+  },
+]
 
 interface Row {
   year: number
   draft: BaremeRates
   open: boolean
   saving: boolean
-  savedAt: boolean
+  message: string
+  error: boolean
+}
+
+const loading = ref(true)
+const loadError = ref('')
+const rows = ref<Row[]>([])
+
+function tranche(row: Row, group: GroupKey, key: number): TrancheTaux {
+  return group === 'moped' ? row.draft.moped : row.draft[group][key]
 }
 
 function cloneRates(rates: BaremeRates): BaremeRates {
   return JSON.parse(JSON.stringify(rates))
 }
 
-const loading = ref(true)
-const rows = ref<Row[]>([])
-
-async function load() {
-  const baremes = await adminApi.listBaremes()
-  rows.value = baremes.map((b: BaremeKilometrique) => ({
-    year: b.year,
-    draft: cloneRates(b.rates),
-    open: false,
-    saving: false,
-    savedAt: false,
-  }))
+async function init() {
+  loading.value = true
+  loadError.value = ''
+  try {
+    const baremes = await adminApi.listBaremes()
+    rows.value = baremes.map((b: BaremeKilometrique) => ({
+      year: b.year,
+      draft: cloneRates(b.rates),
+      open: false,
+      saving: false,
+      message: '',
+      error: false,
+    }))
+  } catch (e) {
+    loadError.value = extractApiError(e, 'Impossible de charger les barèmes kilométriques.')
+  } finally {
+    loading.value = false
+  }
 }
 
 async function save(row: Row) {
   row.saving = true
+  row.message = ''
+  row.error = false
   try {
     await adminApi.upsertBareme(row.year, row.draft)
-    row.savedAt = true
-    setTimeout(() => { row.savedAt = false }, 2000)
+    // Message conservé jusqu'à la prochaine saisie (avant : « ✓ Enregistré » effacé au bout de 2 s).
+    row.message = `Barème ${row.year} enregistré.`
+  } catch (e) {
+    row.error = true
+    row.message = extractApiError(e, `Le barème ${row.year} n’a pas pu être enregistré.`)
   } finally {
     row.saving = false
   }
 }
 
-onMounted(async () => {
-  try {
-    await load()
-  } finally {
-    loading.value = false
-  }
-})
+onMounted(init)
 </script>

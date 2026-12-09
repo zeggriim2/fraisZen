@@ -1578,7 +1578,7 @@
 .fiscal-columns,
 .fiscal-year-row {
     display: grid;
-    grid-template-columns: 80px 1fr 1fr auto 32px;
+    grid-template-columns: 80px 1fr 1fr auto 9rem;
     gap: 18px;
     align-items: center;
     padding: 18px 24px;
@@ -1608,11 +1608,124 @@
 .rate-year-card > div:first-child {
     padding: 24px;
 }
-.rate-editor {
+/* Barème kilométrique : un tableau par type de véhicule, qui défile seul dans son conteneur. */
+.rate-table-scroll {
     overflow-x: auto;
+    border: 1px solid rgb(var(--gray-200));
+    border-radius: 14px;
 }
-.rate-editor > div {
-    min-width: 600px;
+.rate-table {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.rate-table caption {
+    padding: 12px 14px 4px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgb(var(--gray-700));
+}
+.rate-table th,
+.rate-table td {
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: middle;
+}
+.rate-table thead th {
+    font-size: 12px;
+    font-weight: 500;
+    color: rgb(var(--gray-600));
+    border-bottom: 1px solid rgb(var(--gray-200));
+}
+.rate-table tbody th {
+    width: 8.5rem;
+    font-weight: 500;
+    color: rgb(var(--gray-800));
+    white-space: nowrap;
+}
+.rate-table tbody tr + tr > * {
+    border-top: 1px solid rgb(var(--gray-100));
+}
+/* Champs admin : filet gray-400 (≥ 3:1), anneau de focus commun (pas de focus:outline-none). */
+.admin-input {
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid rgb(var(--gray-400));
+    border-radius: 10px;
+    background: rgb(var(--surface));
+    color: rgb(var(--gray-900));
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+.admin-text-link {
+    font-size: 13px;
+    font-weight: 500;
+    color: rgb(var(--gray-900));
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: rgb(var(--gray-400));
+}
+.admin-text-link:hover {
+    text-decoration-color: currentColor;
+}
+.admin-back-link {
+    display: inline-flex;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgb(var(--gray-600));
+}
+.admin-back-link:hover {
+    color: rgb(var(--gray-900));
+    text-decoration: underline;
+}
+.admin-danger-button {
+    color: rgb(var(--red-700, 185 28 28));
+}
+.admin-danger-button:hover:not(:disabled) {
+    background: rgb(var(--red-50, 254 242 242));
+}
+.admin-filters {
+    align-items: flex-end;
+}
+.admin-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+}
+.admin-pagination ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+.admin-pagination li button {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgb(var(--gray-700));
+    font-variant-numeric: tabular-nums;
+}
+.admin-pagination li button:hover:not(:disabled) {
+    background: rgb(var(--gray-100));
+}
+.admin-pagination li button.active {
+    background: rgb(var(--gray-900));
+    color: rgb(var(--surface));
+}
+.admin-pagination button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
 }
 @media (max-width: 1200px) {
     .person-directory {
@@ -1666,7 +1779,8 @@
         padding: 18px;
         gap: 14px;
     }
-    .fiscal-year-row > span:first-child {
+    .fiscal-year-row > span:first-child,
+    .fiscal-row-status {
         grid-column: 1 / -1;
     }
     .fiscal-year-row input {

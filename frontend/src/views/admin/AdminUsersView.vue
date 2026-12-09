@@ -3,93 +3,115 @@
     <AdminSectionNav />
     <div class="workspace-title">
       <div><span class="eyebrow">GESTION DES COMPTES</span><h1>Votre communauté, en un regard.</h1><p>Retrouvez les profils, les abonnements et les accès.</p></div>
-      <button @click="exportCsv" class="primary-action">
-        Exporter CSV
+      <button type="button" @click="exportCsv" :disabled="exporting" class="primary-action">
+        {{ exporting ? 'Export en cours…' : 'Exporter CSV' }}
       </button>
     </div>
 
-    <!-- Filters -->
-    <div class="directory-toolbar">
-      <input
-        aria-label="Rechercher un utilisateur" v-model="search"
-        @input="debouncedLoad"
-        type="text"
-        placeholder="Rechercher par email…"
-        class="flex-1 px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm text-gray-800 placeholder-gray-500 focus:outline-none focus:border-indigo-500"
-      />
-      <select
-        aria-label="Filtrer par statut" v-model="statusFilter"
-        @change="page = 1; load()"
-        class="px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm text-gray-800 focus:outline-none focus:border-indigo-500"
-      >
-        <option value="">Tous les statuts</option>
-        <option value="active">Actif</option>
-        <option value="canceled">Annulé</option>
-        <option value="inactive">Inactif</option>
-        <option value="past_due">En retard</option>
-      </select>
+    <!-- Filtres : libellés visibles reliés aux champs (WCAG 1.3.1, 3.3.2). -->
+    <div class="directory-toolbar admin-filters" role="search">
+      <FormField label="Rechercher" :label-class="filterLabelClass" class="flex-1" v-slot="{ id }">
+        <input
+          :id="id" v-model="search" @input="debouncedLoad"
+          type="search" placeholder="Ex. : alice@example.com" autocomplete="off"
+          class="admin-input w-full"
+        />
+      </FormField>
+      <FormField label="Statut d’abonnement" :label-class="filterLabelClass" v-slot="{ id }">
+        <select :id="id" v-model="statusFilter" @change="page = 1; load()" class="admin-input">
+          <option value="">Tous les statuts</option>
+          <option value="active">Actif</option>
+          <option value="past_due">En retard</option>
+          <option value="canceled">Annulé</option>
+          <option value="inactive">Inactif</option>
+          <option :value="NO_SUBSCRIPTION_FILTER">Aucun abonnement</option>
+        </select>
+      </FormField>
     </div>
 
-    <div class="directory-result-count"><span>{{ total }} compte{{ total > 1 ? 's' : '' }} correspondant{{ total > 1 ? 's' : '' }}</span><span>Page {{ page }} / {{ Math.max(1,pages) }}</span></div>
-    <p v-if="error" role="alert" class="text-sm text-red-700 mb-4">{{ error }} <button class="quiet-button" @click="load">Réessayer</button></p>
-    <!-- Table -->
-    <div class="bg-white rounded-2xl border border-gray-200 overflow-x-auto">
-      <div v-if="loading" class="p-8 text-center text-gray-400 text-sm">Chargement…</div>
+    <!-- Nombre de résultats annoncé à chaque recherche ou filtre. -->
+    <div class="directory-result-count" role="status">
+      <span v-if="!loading">{{ fmtNumber(total) }} compte{{ total > 1 ? 's' : '' }} correspondant{{ total > 1 ? 's' : '' }}</span>
+      <span v-else>Recherche en cours…</span>
+      <span v-if="pages > 1">Page {{ page }} sur {{ pages }}</span>
+    </div>
+    <p v-if="error" role="alert" class="text-sm text-red-700 mb-4">{{ error }} <button type="button" class="quiet-button ml-2" @click="load">Réessayer</button></p>
+
+    <div class="bg-white rounded-2xl border border-gray-200 overflow-x-auto" :aria-busy="loading">
+      <p v-if="loading && !users.length" class="p-8 text-center text-gray-600 text-sm">Chargement des comptes…</p>
       <table v-else class="admin-table w-full text-sm">
+        <caption class="sr-only">Comptes utilisateurs, page {{ page }} sur {{ Math.max(1, pages) }}</caption>
         <thead>
           <tr class="border-b border-gray-200">
-            <th class="text-left px-4 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">Email</th>
-            <th class="text-left px-4 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">Statut</th>
-            <th class="text-left px-4 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">Inscription</th>
-            <th class="text-left px-4 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">Personnes</th>
-            <th class="px-4 py-3"></th>
+            <th scope="col" class="text-left text-xs font-semibold text-gray-600">Email</th>
+            <th scope="col" class="text-left text-xs font-semibold text-gray-600">Abonnement</th>
+            <th scope="col" class="text-left text-xs font-semibold text-gray-600">Inscription</th>
+            <th scope="col" class="text-right text-xs font-semibold text-gray-600">Personnes</th>
+            <th scope="col"><span class="sr-only">Fiche</span></th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="user in users" :key="user.id" class="border-b border-gray-200/50 hover:bg-gray-100/30 transition-colors">
-            <td class="px-4 py-3 text-gray-800"><div class="account-cell"><span class="avatar">{{ user.email.charAt(0).toUpperCase() }}</span><div><strong>{{ user.email }}</strong><small>{{ user.roles.includes('ROLE_ADMIN') ? 'Administrateur' : 'Utilisateur' }}</small></div></div></td>
-            <td class="px-4 py-3">
-              <span :class="['px-2 py-0.5 rounded-full text-xs font-medium', statusClass(user.subscriptionStatus)]">
+          <tr v-for="user in users" :key="user.id" class="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+            <td class="text-gray-800"><div class="account-cell"><span class="avatar" aria-hidden="true">{{ user.email.charAt(0).toUpperCase() }}</span><div><strong>{{ user.email }}</strong><small>{{ user.roles.includes('ROLE_ADMIN') ? 'Administrateur' : 'Utilisateur' }}</small></div></div></td>
+            <td>
+              <span :class="['px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap', statusTone(user.subscriptionStatus)]">
                 {{ statusLabel(user.subscriptionStatus) }}
               </span>
             </td>
-            <td class="px-4 py-3 text-gray-400">{{ formatDate(user.createdAt) }}</td>
-            <td class="px-4 py-3 text-gray-400">{{ user.personCount }}</td>
-            <td class="px-4 py-3 text-right">
-              <RouterLink :to="`/admin/users/${user.id}`" class="text-indigo-400 hover:text-indigo-300 text-xs font-medium">
-                Voir →
+            <td class="text-gray-600 whitespace-nowrap">{{ formatDate(user.createdAt) }}</td>
+            <td class="text-gray-600 text-right tabular-nums">{{ fmtNumber(user.personCount) }}</td>
+            <td class="text-right">
+              <RouterLink :to="`/admin/users/${user.id}`" class="admin-text-link whitespace-nowrap">
+                Voir<span class="sr-only"> le compte de {{ user.email }}</span> <span aria-hidden="true">→</span>
               </RouterLink>
             </td>
           </tr>
           <tr v-if="users.length === 0">
-            <td colspan="5" class="px-4 py-8 text-center text-gray-500 text-sm">Aucun utilisateur trouvé</td>
+            <td colspan="5" class="py-8 text-center text-gray-600 text-sm">Aucun compte ne correspond à cette recherche.</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <!-- Pagination -->
-    <div v-if="pages > 1" class="flex flex-wrap justify-center gap-2 mt-4">
-      <button
-        v-for="p in pages" :key="p"
-        @click="page = p; load()"
-        :class="['w-8 h-8 rounded-lg text-sm font-medium transition-colors',
-          p === page ? 'bg-indigo-600 text-white' : 'bg-white text-gray-400 hover:bg-gray-100']"
-      >{{ p }}</button>
-    </div>
-
-    <p class="text-xs text-gray-500 text-right mt-2">{{ total }} utilisateur{{ total > 1 ? 's' : '' }} au total</p>
+    <!-- Pagination : précédent / suivant et page courante annoncée (aria-current). -->
+    <nav v-if="pages > 1" class="admin-pagination" aria-label="Pagination des comptes">
+      <button type="button" class="quiet-button" :disabled="page === 1 || loading" @click="goTo(page - 1)">
+        <span aria-hidden="true">←</span> Précédente
+      </button>
+      <ul>
+        <li v-for="p in pageList" :key="p">
+          <span v-if="p === 0" aria-hidden="true" class="px-1 text-gray-500">…</span>
+          <button
+            v-else type="button" @click="goTo(p)" :disabled="loading"
+            :aria-current="p === page ? 'page' : undefined"
+            :aria-label="`Page ${p}`"
+            :class="{ active: p === page }"
+          >{{ p }}</button>
+        </li>
+      </ul>
+      <button type="button" class="quiet-button" :disabled="page === pages || loading" @click="goTo(page + 1)">
+        Suivante <span aria-hidden="true">→</span>
+      </button>
+    </nav>
   </div>
 </template>
 
 <script setup lang="ts">
 import AdminSectionNav from '@/components/ui/AdminSectionNav.vue'
-import { ref, onMounted, onUnmounted } from 'vue'
+import FormField from '@/components/ui/FormField.vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { adminApi, type AdminUser } from '@/api/adminApi'
+import { useToast } from '@/composables/useToast'
+import { fmtNumber } from '@/utils/formatting'
+import { NO_SUBSCRIPTION_FILTER, statusLabel, statusTone } from '@/utils/subscriptionStatus'
+
+const toast = useToast()
+const filterLabelClass = 'block text-xs font-medium text-gray-600 mb-1'
 
 const users = ref<AdminUser[]>([])
 const loading = ref(true)
 const error = ref('')
+const exporting = ref(false)
 let loadVersion = 0
 const search = ref('')
 const statusFilter = ref('')
@@ -97,11 +119,26 @@ const page = ref(1)
 const total = ref(0)
 const pages = ref(1)
 
+// Pages affichées : la première, la dernière et deux voisines de la page courante ; 0 = ellipse.
+const pageList = computed(() => {
+  const list: number[] = []
+  for (let p = 1; p <= pages.value; p++) {
+    if (p === 1 || p === pages.value || Math.abs(p - page.value) <= 2) list.push(p)
+    else if (list[list.length - 1] !== 0) list.push(0)
+  }
+  return list
+})
+
 let debounceTimer: ReturnType<typeof setTimeout>
 
 function debouncedLoad() {
   clearTimeout(debounceTimer)
   debounceTimer = setTimeout(() => { page.value = 1; load() }, 300)
+}
+
+function goTo(p: number) {
+  page.value = p
+  load()
 }
 
 async function load() {
@@ -126,30 +163,20 @@ async function load() {
 }
 
 async function exportCsv() {
-  const blob = await adminApi.exportCsv()
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `users-${new Date().toISOString().slice(0, 10)}.csv`
-  a.click()
-  URL.revokeObjectURL(url)
-}
-
-function statusClass(status: string | null) {
-  return ({
-    active: 'bg-emerald-50 text-emerald-700',
-    canceled: 'bg-red-50 text-red-700',
-    past_due: 'bg-amber-50 text-amber-700',
-  } as Record<string, string>)[status ?? ''] ?? 'bg-gray-100 text-gray-400'
-}
-
-function statusLabel(status: string | null) {
-  return ({
-    active: 'Actif',
-    canceled: 'Annulé',
-    past_due: 'En retard',
-    inactive: 'Inactif',
-  } as Record<string, string>)[status ?? ''] ?? 'Aucun'
+  exporting.value = true
+  try {
+    const blob = await adminApi.exportCsv()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `users-${new Date().toISOString().slice(0, 10)}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+  } catch {
+    toast.show('L’export CSV a échoué. Réessayez.', 'error')
+  } finally {
+    exporting.value = false
+  }
 }
 
 function formatDate(d: string) {
