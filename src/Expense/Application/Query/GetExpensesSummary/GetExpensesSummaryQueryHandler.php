@@ -12,6 +12,7 @@ use App\Expense\Domain\Entity\TollExpense;
 use App\Expense\Domain\Entity\TravelExpense;
 use App\Expense\Domain\Repository\ExpenseRepositoryInterface;
 use App\Expense\Domain\Service\KilometricAllowanceCalculator;
+use App\Expense\Domain\Service\StandardDeductionProvider;
 use App\SharedKernel\Application\Bus\QueryHandlerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
@@ -69,11 +70,12 @@ final readonly class GetExpensesSummaryQueryHandler implements QueryHandlerInter
 
         usort($trips, static fn (array $a, array $b) => $a['date'] <=> $b['date']);
 
+        $breakdown = $this->calculator->breakdown($trips, $query->year);
         $travelDeduction = $this->calculator->calculateAnnualDeduction($trips, $query->year);
         $remoteWorkDeduction = round((float) $remoteWorkDays * $dailyAllowance, 2);
         $mealDeduction = round(array_sum($mealEntries), 2);
 
-        $trips = $this->addPerTripDeduction($trips, $query->year);
+        $trips = $this->addPerTripDeduction($trips, $breakdown);
 
         return [
             'personId' => $query->personId,
@@ -82,6 +84,7 @@ final readonly class GetExpensesSummaryQueryHandler implements QueryHandlerInter
                 'trips' => $trips,
                 'totalKm' => array_sum(array_column($trips, 'distanceKm')),
                 'deduction' => $travelDeduction,
+                'breakdown' => $breakdown,
             ],
             'remoteWork' => [
                 'days' => $remoteWorkDays,
@@ -102,41 +105,39 @@ final readonly class GetExpensesSummaryQueryHandler implements QueryHandlerInter
                 'deduction' => round($parkingTotal, 2),
             ],
             'total' => round($travelDeduction + $remoteWorkDeduction + $tollTotal + $mealDeduction + $parkingTotal, 2),
+            'standardDeduction' => StandardDeductionProvider::forYear($query->year),
         ];
     }
 
     /**
-     * @param array<array-key, array{distanceKm: float, vehiclePower: int|null, vehicleType?: string, isElectric?: bool, ...}> $trips
+     * Répartit la déduction de chaque véhicule entre ses trajets, au prorata des kilomètres.
      *
-     * @return array<array-key, array{distanceKm: float, vehiclePower: int|null, vehicleType?: string, isElectric?: bool, deduction: float, ...}>
+     * @param array<array-key, array{distanceKm: float, vehiclePower: int|null, vehicleType?: string, isElectric?: bool, ...}> $trips
+     * @param list<array{vehicleType: string, vehiclePower: int, isElectric: bool, totalKm: float, deduction: float, ...}>     $breakdown
+     *
+     * @return list<array{distanceKm: float, vehiclePower: int|null, vehicleType?: string, isElectric?: bool, deduction: float, ...}>
      */
-    private function addPerTripDeduction(array $trips, int $year): array
+    private function addPerTripDeduction(array $trips, array $breakdown): array
     {
-        /** @var array<string, float> $bucketKm */
-        $bucketKm = [];
-        foreach ($trips as $trip) {
-            $key = ($trip['vehicleType'] ?? 'car').'|'.($trip['vehiclePower'] ?? 0).'|'.(($trip['isElectric'] ?? false) ? '1' : '0');
-            $bucketKm[$key] = ($bucketKm[$key] ?? 0.0) + (float) $trip['distanceKm'];
-        }
-
-        /** @var array<string, float> $bucketDeduction */
-        $bucketDeduction = [];
-        foreach ($bucketKm as $key => $km) {
-            [$type, $power, $electric] = explode('|', $key);
-            $bucketDeduction[$key] = $this->calculator->calculateAnnualDeduction(
-                [['vehicleType' => $type, 'vehiclePower' => (int) $power, 'isElectric' => '1' === $electric, 'distanceKm' => $km]],
-                $year,
-            );
+        $byVehicle = [];
+        foreach ($breakdown as $bucket) {
+            $byVehicle[self::vehicleKey($bucket['vehicleType'], $bucket['vehiclePower'], $bucket['isElectric'])] = $bucket;
         }
 
         $result = [];
         foreach ($trips as $trip) {
-            $key = ($trip['vehicleType'] ?? 'car').'|'.($trip['vehiclePower'] ?? 0).'|'.(($trip['isElectric'] ?? false) ? '1' : '0');
-            $km = $bucketKm[$key];
-            $trip['deduction'] = $km > 0 ? round((float) $trip['distanceKm'] / $km * $bucketDeduction[$key], 2) : 0.0;
+            $bucket = $byVehicle[self::vehicleKey($trip['vehicleType'] ?? 'car', (int) ($trip['vehiclePower'] ?? 0), (bool) ($trip['isElectric'] ?? false))] ?? null;
+            $trip['deduction'] = null !== $bucket && $bucket['totalKm'] > 0
+                ? round((float) $trip['distanceKm'] / $bucket['totalKm'] * $bucket['deduction'], 2)
+                : 0.0;
             $result[] = $trip;
         }
 
         return $result;
+    }
+
+    private static function vehicleKey(string $type, int $power, bool $electric): string
+    {
+        return $type.'|'.$power.'|'.($electric ? '1' : '0');
     }
 }

@@ -60,7 +60,7 @@
                 </div>
               </div>
               <div class="flex items-center gap-2 shrink-0">
-                <span class="text-sm font-semibold text-gray-800">{{ row.amount.toFixed(2) }} €</span>
+                <span class="text-sm font-semibold text-gray-800">{{ fmtEur(row.amount) }}</span>
                 <select
                   v-model="row.type"
                   :class="['text-xs rounded-lg border px-2 py-1 font-medium', typeSelectClass(row.type)]"
@@ -89,6 +89,7 @@
 </template>
 
 <script setup lang="ts">
+import { fmtEur } from '@/utils/formatting'
 import { ref, computed } from 'vue'
 import { useExpenseStore } from '@/stores/expenseStore'
 import { usePersonStore } from '@/stores/personStore'

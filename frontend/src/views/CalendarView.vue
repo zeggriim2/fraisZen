@@ -7,9 +7,9 @@
     <div v-if="!personStore.loading && !personStore.persons.length" class="empty-workspace"><AppIcon name="users" /><h3>Votre espace commence ici</h3><p>Créez un profil pour ajouter vos premiers frais professionnels.</p><RouterLink to="/persons" class="primary-action">Créer mon profil ↗</RouterLink></div>
     <template v-else>
       <div class="month-overview">
-        <div><span class="overview-icon blue"><AppIcon name="car" /></span><div><span>Déplacements</span><strong>{{ stats.travelKm.toFixed(0) }} <small>km</small></strong></div><span class="overview-note">{{ stats.travelCount }} trajets</span></div>
-        <div><span class="overview-icon mint"><AppIcon name="home" /></span><div><span>Télétravail</span><strong>{{ stats.remoteCount }} <small>jours</small></strong></div><span class="overview-note">{{ stats.remoteTotalAmount.toFixed(2) }} €</span></div>
-        <div><span class="overview-icon peach"><AppIcon name="road" /></span><div><span>Péages</span><strong>{{ stats.tollAmount.toFixed(2) }} <small>€</small></strong></div><span class="overview-note">{{ stats.tollCount }} frais</span></div>
+        <div><span class="overview-icon blue"><AppIcon name="car" /></span><div><span>Déplacements</span><strong>{{ fmtNumber(stats.travelKm) }} <small>km</small></strong></div><span class="overview-note">{{ stats.travelCount }} trajets</span></div>
+        <div><span class="overview-icon mint"><AppIcon name="home" /></span><div><span>Télétravail</span><strong>{{ stats.remoteCount }} <small>jours</small></strong></div><span class="overview-note">{{ fmtEur(stats.remoteTotalAmount) }}</span></div>
+        <div><span class="overview-icon peach"><AppIcon name="road" /></span><div><span>Péages</span><strong>{{ fmtNumber(stats.tollAmount, 2, 2) }} <small>€</small></strong></div><span class="overview-note">{{ stats.tollCount }} frais</span></div>
       </div>
       <div class="calendar-layout">
         <section class="calendar-panel">
@@ -83,6 +83,7 @@
 </template>
 
 <script setup lang="ts">
+import { fmtEur, fmtNumber } from '@/utils/formatting'
 import { ref, computed, watch, nextTick, onMounted } from 'vue'
 import { usePersonStore } from '@/stores/personStore'
 import { useExpenseStore } from '@/stores/expenseStore'
@@ -269,10 +270,10 @@ function badgeClass(type: string) { return expenseBadgeClass(type) }
 
 function label(e: Expense): string {
   if (e.type === 'travel') { const t = e as TravelExpense; return t.arrival ? `→ ${t.arrival}` : `${t.distanceKm} km` }
-  if (e.type === 'remote_work') return `${e.amount.toFixed(2)} €`
-  if (e.type === 'toll') return `${(e as TollExpense).tollAmount.toFixed(2)} €`
-  if (e.type === 'meal') return `${(e as MealExpense).mealAmount.toFixed(2)} €`
-  if (e.type === 'parking') return `${(e as ParkingExpense).parkingAmount.toFixed(2)} €`
+  if (e.type === 'remote_work') return `${fmtEur(e.amount)}`
+  if (e.type === 'toll') return `${fmtEur((e as TollExpense).tollAmount)}`
+  if (e.type === 'meal') return `${fmtEur((e as MealExpense).mealAmount)}`
+  if (e.type === 'parking') return `${fmtEur((e as ParkingExpense).parkingAmount)}`
   return ''
 }
 

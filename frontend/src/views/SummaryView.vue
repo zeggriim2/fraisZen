@@ -33,9 +33,13 @@
       <div class="w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
     </div>
 
+    <div v-else-if="loadError" role="alert" class="bg-white rounded-2xl border border-gray-200 p-12 text-center text-sm text-red-700">
+      Impossible de charger le récapitulatif. <button type="button" class="underline font-medium" @click="load">Réessayer</button>
+    </div>
+
     <template v-else-if="summary">
       <div class="report-overview">
-        <section class="report-total"><span>FRAIS DÉDUCTIBLES · {{ summary.year }}</span><strong>{{ fmt(summary.total) }}</strong><p>{{ personStore.activePerson?.fullName }}</p><footer><span>{{ summary.travel.totalKm.toFixed(0) }} km parcourus</span><span>{{ summary.remoteWork.days }} jours de télétravail</span></footer></section>
+        <section class="report-total"><span>FRAIS DÉDUCTIBLES · {{ summary.year }}</span><strong>{{ fmt(summary.total) }}</strong><p>{{ personStore.activePerson?.fullName }}</p><footer><span>{{ fmtNumber(summary.travel.totalKm) }} km parcourus</span><span>{{ summary.remoteWork.days }} jours de télétravail</span></footer></section>
         <section class="report-breakdown"><h3>La répartition de vos frais</h3><div class="distribution-bar" role="img" aria-label="Répartition des déductions par catégorie"><span v-for="item in distribution" :key="item.label" :class="item.color" :style="{width: `${item.percent}%`}" /></div><p v-if="!summary.total" class="text-sm text-gray-500 mb-4">Vos premiers frais apparaîtront ici.</p><div class="distribution-legend"><div v-for="item in distribution" :key="item.label"><span :class="['category-dot',item.color]" /><span>{{ item.label }}</span><strong>{{ fmt(item.amount) }}</strong></div></div></section>
       </div>
 
@@ -43,14 +47,26 @@
       <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 mb-6">
         <p class="text-sm font-semibold text-gray-700 mb-3">Comparaison avec le forfait 10 %</p>
         <div class="flex flex-wrap items-center gap-3">
-          <label class="text-sm text-gray-500 whitespace-nowrap">Salaire brut annuel :</label>
-          <input v-model.number="grossSalary" type="number" min="0" step="100" placeholder="ex : 35 000"
-            class="w-40 px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" />
-          <span v-if="grossSalary > 0" :class="['text-sm font-medium px-3 py-1.5 rounded-lg', forfaitComparison.favorable ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200']">
-            {{ forfaitComparison.label }}
+          <label for="net-salary" class="text-sm text-gray-600 whitespace-nowrap">Salaire net imposable annuel :</label>
+          <input id="net-salary" v-model.number="netSalary" type="number" min="0" step="100" placeholder="ex : 32 000"
+            aria-describedby="net-salary-help forfait-result"
+            class="w-40 px-3 py-1.5 border border-gray-200 rounded-lg text-sm" />
+          <span id="forfait-result" role="status" aria-live="polite">
+            <span v-if="forfaitComparison" :class="['inline-block text-sm font-medium px-3 py-1.5 rounded-lg', forfaitComparison.tone]">
+              {{ forfaitComparison.label }}
+            </span>
+            <span v-else class="text-xs text-gray-500">Renseignez votre salaire pour comparer</span>
           </span>
-          <span v-else class="text-xs text-gray-400">Renseignez votre salaire pour comparer</span>
         </div>
+        <p id="net-salary-help" class="mt-2 text-xs text-gray-500">
+          Montant de la case « salaires » de votre déclaration (net imposable, avant déduction). Le forfait vaut 10 % de
+          ce montant, entre {{ fmt(summary.standardDeduction.minimum) }} et {{ fmt(summary.standardDeduction.maximum) }}
+          {{ summary.standardDeduction.referenceYear === summary.year
+            ? `pour les revenus ${summary.year}.`
+            : summary.standardDeduction.referenceYear < summary.year
+              ? `(bornes ${summary.standardDeduction.referenceYear} : celles de ${summary.year} ne sont pas encore publiées).`
+              : `(bornes ${summary.standardDeduction.referenceYear}, les plus anciennes connues).` }}
+        </p>
       </div>
 
       <!-- Cards -->
@@ -58,10 +74,10 @@
         <SummaryCard icon="🚗" title="Trajets" subtitle="Barème kilométrique" :amount="summary.travel.deduction" color="blue">
           <template #details>
             <div class="flex justify-between text-sm"><span class="text-gray-500">Trajets</span><span class="font-medium">{{ summary.travel.trips.length }}</span></div>
-            <div class="flex justify-between text-sm"><span class="text-gray-500">Distance</span><span class="font-medium">{{ summary.travel.totalKm.toFixed(0) }} km</span></div>
+            <div class="flex justify-between text-sm"><span class="text-gray-500">Distance</span><span class="font-medium">{{ fmtNumber(summary.travel.totalKm) }} km</span></div>
           </template>
         </SummaryCard>
-        <SummaryCard icon="🏠" title="Télétravail" :subtitle="`${summary.remoteWork.dailyAllowance.toFixed(2)} € / jour`" :amount="summary.remoteWork.deduction" color="emerald">
+        <SummaryCard icon="🏠" title="Télétravail" :subtitle="`${fmt(summary.remoteWork.dailyAllowance)} / jour`" :amount="summary.remoteWork.deduction" color="emerald">
           <template #details>
             <div class="flex justify-between text-sm"><span class="text-gray-500">Jours</span><span class="font-medium">{{ summary.remoteWork.days }}</span></div>
           </template>
@@ -71,7 +87,7 @@
             <div class="flex justify-between text-sm"><span class="text-gray-500">Entrées</span><span class="font-medium">{{ summary.toll.entries }}</span></div>
           </template>
         </SummaryCard>
-        <SummaryCard icon="🍽️" title="Repas" :subtitle="`Montant réel − ${summary.meal.homeMealValue.toFixed(2)} €`" :amount="summary.meal.deduction" color="orange">
+        <SummaryCard icon="🍽️" title="Repas" :subtitle="`Montant réel − ${fmt(summary.meal.homeMealValue)}`" :amount="summary.meal.deduction" color="orange">
           <template #details>
             <div class="flex justify-between text-sm"><span class="text-gray-500">Repas</span><span class="font-medium">{{ summary.meal.entries }}</span></div>
           </template>
@@ -103,27 +119,21 @@
       </div>
 
       <!-- Détail barème kilométrique -->
-      <div v-if="summary.travel.trips.length && baremeYear" class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden mb-4">
+      <div v-if="summary.travel.breakdown.length" class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden mb-4">
         <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
           <span class="font-semibold text-gray-900">Détail des trajets</span>
           <router-link :to="`/trips?year=${selectedYear}&personId=${personStore.activePerson?.id}`"
             class="text-xs font-medium text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
-            Voir tous les trajets <span>→</span>
+            Voir tous les trajets <span aria-hidden="true">→</span>
           </router-link>
         </div>
         <div class="px-5 py-4 bg-gray-50">
           <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Barème appliqué</p>
-          <div v-for="(b, key) in baremeBreakdown" :key="key" class="mb-3">
-            <p class="text-xs font-medium text-gray-700 mb-1">{{ b.label }} — {{ b.totalKm.toFixed(0) }} km cumulés</p>
-            <div class="space-y-0.5">
-              <div v-for="tr in b.tranches" :key="tr.label" class="flex justify-between text-xs text-gray-600">
-                <span>{{ tr.label }}</span>
-                <span class="font-medium text-gray-800">{{ fmt(tr.amount) }}</span>
-              </div>
-            </div>
-            <div class="flex justify-between text-xs font-semibold text-indigo-600 mt-1 pt-1 border-t border-gray-200">
-              <span>Sous-total {{ b.label }}</span>
-              <span>{{ fmt(b.subtotal) }}</span>
+          <div v-for="b in summary.travel.breakdown" :key="`${b.vehicleType}|${b.vehiclePower}|${b.isElectric}`" class="mb-3">
+            <p class="text-xs font-medium text-gray-700 mb-1">{{ breakdownVehicleLabel(b) }} — {{ fmtNumber(b.totalKm) }} km cumulés</p>
+            <div class="flex justify-between gap-4 text-xs text-gray-600">
+              <span>{{ breakdownFormula(b) }}</span>
+              <span class="font-semibold text-indigo-600 whitespace-nowrap">{{ fmt(b.deduction) }}</span>
             </div>
           </div>
         </div>
@@ -158,7 +168,7 @@
               </template>
               <template v-else>
                 <td class="px-5 py-2.5 text-gray-400">{{ multiYears[i] }}</td>
-                <td colspan="5" class="px-3 py-2.5 text-gray-400 text-center text-xs">Aucune donnée</td>
+                <td colspan="6" class="px-3 py-2.5 text-gray-500 text-center text-xs">Indisponible</td>
               </template>
             </tr>
           </tbody>
@@ -178,15 +188,16 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import SummaryCard from '@/components/ui/SummaryCard.vue'
 import DeclarationAssistant from '@/components/expense/DeclarationAssistant.vue'
 import { usePersonStore } from '@/stores/personStore'
-import { useExpenseStore } from '@/stores/expenseStore'
 import { useAuthStore } from '@/stores/authStore'
-import { expenseApi, type BaremeYear, type TrancheTaux } from '@/api/expenseApi'
+import { expenseApi, type BaremeYear } from '@/api/expenseApi'
 import type { ExpenseSummary } from '@/types'
-import { fmtEur } from '@/utils/formatting'
+import { fmtEur, fmtNumber } from '@/utils/formatting'
+import { breakdownFormula, breakdownVehicleLabel } from '@/utils/bareme'
+import { useToast } from '@/composables/useToast'
 
 const personStore = usePersonStore()
-const expenseStore = useExpenseStore()
 const authStore = useAuthStore()
+const toast = useToast()
 const _now = new Date()
 const now = _now.getFullYear()
 // En période de déclaration (jan–juin), on affiche par défaut l'année N-1 (revenus à déclarer).
@@ -200,10 +211,13 @@ const pdfLoading = ref(false)
 const csvLoading = ref(false)
 const summary = ref<ExpenseSummary | null>(null)
 const multiYearData = ref<(ExpenseSummary | null)[]>([])
-const grossSalary = ref<number>(parseInt(localStorage.getItem('grossSalary') ?? '0') || 0)
+/** Salaire net imposable, mémorisé par profil (chaque personne du foyer a le sien). */
+const netSalary = ref<number>(0)
 const taxCase = ref('1AK')
 
-watch(grossSalary, v => localStorage.setItem('grossSalary', String(v)))
+watch(netSalary, v => {
+  if (personStore.activePerson) localStorage.setItem(`netSalary:${personStore.activePerson.id}`, String(v || 0))
+})
 watch(taxCase, value => {
   if (personStore.activePerson) localStorage.setItem(`taxCase:${personStore.activePerson.id}`, value)
 })
@@ -233,89 +247,61 @@ const distribution = computed(() => {
 })
 const fmt = fmtEur
 
-// B — Comparaison forfait 10%
-const FORFAIT_CAP_2024 = 14171
+// Comparaison forfait 10 % : 10 % du net imposable, borné par le minimum et le maximum de l'année (API).
 const forfaitComparison = computed(() => {
-  if (!summary.value || grossSalary.value <= 0) return { favorable: true, label: '' }
-  const forfait = Math.min(grossSalary.value * 0.10, FORFAIT_CAP_2024)
-  const diff = summary.value.total - forfait
-  if (diff > 0) return { favorable: true, label: `Frais réels avantageux : +${fmt(diff)} vs forfait 10 %` }
-  return { favorable: false, label: `Forfait 10 % plus avantageux de ${fmt(Math.abs(diff))}` }
+  const sd = summary.value?.standardDeduction
+  if (!summary.value || !sd || !(netSalary.value > 0)) return null
+  // Le minimum ne peut pas dépasser le salaire lui-même.
+  const forfait = Math.min(Math.max(netSalary.value * sd.rate, Math.min(sd.minimum, netSalary.value)), sd.maximum)
+  const diff = Math.round((summary.value.total - forfait) * 100) / 100
+  if (diff > 0) return { tone: 'bg-emerald-50 text-emerald-700 border border-emerald-200', label: `Frais réels plus avantageux de ${fmt(diff)} (forfait : ${fmt(forfait)})` }
+  if (diff < 0) return { tone: 'bg-amber-50 text-amber-700 border border-amber-200', label: `Forfait 10 % plus avantageux de ${fmt(-diff)} (forfait : ${fmt(forfait)})` }
+  return { tone: 'bg-gray-100 text-gray-700 border border-gray-200', label: `Égalité : frais réels et forfait valent ${fmt(forfait)}` }
 })
 
-// E — Détail barème (taux chargés depuis l'API pour refléter la configuration BDD)
+// Barème configuré pour l'année : requis pour générer le dossier (le détail du calcul vient du récapitulatif).
 const baremeYear = ref<BaremeYear | null>(null)
 const baremeError = ref<string | null>(null)
 
-function applyTranches(b: TrancheTaux, km: number, t1 = 5000, t2 = 20000) {
-  if (km <= t1) return [{ label: `${km.toFixed(0)} km × ${b.rate1} €/km (tranche 1)`, amount: km * b.rate1 }]
-  if (km <= t2) return [{ label: `${km.toFixed(0)} km × ${b.rate2} + ${b.fixed2} € (tranche 2)`, amount: km * b.rate2 + b.fixed2 }]
-  return [{ label: `${km.toFixed(0)} km × ${b.rate3} €/km (tranche 3)`, amount: km * b.rate3 }]
-}
-
-const baremeBreakdown = computed(() => {
-  if (!summary.value || !baremeYear.value) return {}
-  const rates = baremeYear.value.rates
-  const buckets: Record<string, { label: string; totalKm: number; tranches: { label: string; amount: number }[]; subtotal: number }> = {}
-
-  for (const t of summary.value.travel.trips) {
-    const cv = Math.min(Math.max(t.vehiclePower ?? 5, 3), 7)
-    const key = `${t.vehicleType}|${cv}|${t.isElectric ? 1 : 0}`
-    if (!buckets[key]) {
-      const vehicleLabel = t.vehicleType === 'car' ? `Voiture ${cv} CV${t.isElectric ? ' (électrique)' : ''}` : `${t.vehicleType} ${cv} CV`
-      buckets[key] = { label: vehicleLabel, totalKm: 0, tranches: [], subtotal: 0 }
-    }
-    buckets[key].totalKm += t.distanceKm
-  }
-
-  for (const [key, b] of Object.entries(buckets)) {
-    const [vehicleType, cvStr] = key.split('|')
-    const cv = parseInt(cvStr)
-    if (vehicleType === 'car') {
-      const r = rates.car[cv] ?? rates.car[5]
-      b.tranches = applyTranches(r, b.totalKm, 5000, 20000)
-      b.subtotal = b.tranches.reduce((s, t) => s + t.amount, 0)
-      if (b.label.includes('électrique')) b.subtotal = Math.round(b.subtotal * rates.electricMultiplier * 100) / 100
-    } else if (vehicleType === 'motorcycle') {
-      const group = cv <= 2 ? 1 : cv <= 5 ? 3 : 6
-      const r = rates.motorcycle[group]
-      b.tranches = applyTranches(r, b.totalKm, 3000, 6000)
-      b.subtotal = b.tranches.reduce((s, t) => s + t.amount, 0)
-    } else {
-      b.tranches = applyTranches(rates.moped, b.totalKm, 3000, 6000)
-      b.subtotal = b.tranches.reduce((s, t) => s + t.amount, 0)
-    }
-  }
-  return buckets
-})
+// Une réponse ne s'affiche que si elle correspond encore à la personne et à l'année demandées.
+let requestId = 0
+const loadError = ref(false)
 
 async function load() {
   if (!personStore.activePerson) return
-  taxCase.value = localStorage.getItem(`taxCase:${personStore.activePerson.id}`) ?? '1AK'
-  loading.value = true; summary.value = null; baremeError.value = null; baremeYear.value = null
+  const current = ++requestId
+  const personId = personStore.activePerson.id
+  const year = selectedYear.value
+  taxCase.value = localStorage.getItem(`taxCase:${personId}`) ?? '1AK'
+  netSalary.value = parseInt(localStorage.getItem(`netSalary:${personId}`) ?? '0') || 0
+  loading.value = true; loadError.value = false; summary.value = null; multiYearData.value = []
+  baremeError.value = null; baremeYear.value = null
   try {
-    const [, bareme] = await Promise.all([
-      expenseStore.fetchSummary(personStore.activePerson.id, selectedYear.value),
-      expenseApi.getBareme(selectedYear.value).catch((err: unknown) => {
+    const [result, bareme] = await Promise.all([
+      expenseApi.getSummary(personId, year),
+      expenseApi.getBareme(year).catch((err: unknown) => {
         const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error
-        baremeError.value = msg ?? `Le barème kilométrique de ${selectedYear.value} n'a pas été configuré.`
+        if (current === requestId) baremeError.value = msg ?? `Le barème kilométrique de ${year} n'a pas été configuré.`
         return null
       }),
     ])
-    summary.value = expenseStore.summary
+    if (current !== requestId) return
+    summary.value = result
     baremeYear.value = bareme
-    loadMultiYear()
-  } finally { loading.value = false }
+    loadMultiYear(current, personId)
+  } catch {
+    if (current === requestId) loadError.value = true
+  } finally {
+    if (current === requestId) loading.value = false
+  }
 }
 
-// H — Multi-années en parallèle
-async function loadMultiYear() {
-  if (!personStore.activePerson) return
-  const pid = personStore.activePerson.id
+// H — Multi-années en parallèle (une année en échec s'affiche « Indisponible »)
+async function loadMultiYear(current: number, personId: string) {
   const results = await Promise.all(
-    multiYears.map(y => expenseApi.getSummary(pid, y).catch(() => null))
+    multiYears.map(y => expenseApi.getSummary(personId, y).catch(() => null))
   )
-  multiYearData.value = results
+  if (current === requestId) multiYearData.value = results
 }
 
 // A — CSV
@@ -328,6 +314,8 @@ async function downloadCsv() {
     const a = document.createElement('a')
     a.href = url; a.download = `frais-reels-${selectedYear.value}.csv`; a.click()
     URL.revokeObjectURL(url)
+  } catch {
+    toast.show('Le fichier CSV n’a pas pu être généré. Réessayez dans un instant.', 'error', 6000)
   } finally { csvLoading.value = false }
 }
 
@@ -341,6 +329,8 @@ async function downloadPdf() {
     const a = document.createElement('a')
     a.href = url; a.download = `frais-reels-${selectedYear.value}.pdf`; a.click()
     URL.revokeObjectURL(url)
+  } catch {
+    toast.show('Le fichier PDF n’a pas pu être généré. Réessayez dans un instant.', 'error', 6000)
   } finally { pdfLoading.value = false }
 }
 
