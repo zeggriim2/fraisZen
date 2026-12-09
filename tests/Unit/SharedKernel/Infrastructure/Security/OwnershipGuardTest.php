@@ -60,6 +60,12 @@ function makeExpenseRepositoryForGuard(array $expensesById): ExpenseRepositoryIn
 
         public function delete(Expense $expense): void {}
 
+        public function saveAll(array $expenses): void {}
+
+        public function deleteAll(array $expenses): void {}
+
+        public function findTypesByPersonAndPeriod(string $personId, DateTimeImmutable $from, DateTimeImmutable $to): array { return []; }
+
         public function findById(ExpenseId $id): ?Expense
         {
             return $this->expensesById[$id->value()] ?? null;
@@ -74,6 +80,7 @@ function makeExpenseRepositoryForGuard(array $expensesById): ExpenseRepositoryIn
         public function findByPeriod(DateTimeImmutable $from, DateTimeImmutable $to): array { return []; }
 
         public function countByPersonId(string $personId): int { return 0; }
+        public function findBySeries(string $personId, string $seriesId): array { return []; }
     };
 }
 

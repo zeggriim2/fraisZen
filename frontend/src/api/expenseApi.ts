@@ -1,5 +1,5 @@
 import http from './http'
-import type { CreateExpenseDto, UpdateExpenseDto, Expense, ExpenseSummary, ReceiptVault, ReceiptDocument, ReceiptDocumentPage, ReceiptMatch, ReceiptExpenseCandidate } from '@/types'
+import type { ExpenseType, CreateExpenseDto, UpdateExpenseDto, Expense, ExpenseSummary, ReceiptVault, ReceiptDocument, ReceiptDocumentPage, ReceiptMatch, ReceiptExpenseCandidate } from '@/types'
 
 export interface TrancheTaux {
   rate1: number
@@ -16,6 +16,12 @@ export interface BaremeYear {
     moped: TrancheTaux
     electricMultiplier: number
   }
+}
+
+export interface CopyDayResult {
+  seriesId: string
+  created: number
+  skipped: { date: string; type: ExpenseType; reason: 'same_type' | 'remote_work_conflict' }[]
 }
 
 export const expenseApi = {
@@ -92,6 +98,11 @@ export const expenseApi = {
     vehicleType?: string
     isElectric?: boolean
   }) => http.post<{ created: number }>('/expenses/bulk-travel', payload).then(r => r.data),
+
+  copyDay: (payload: { personId: string; sourceDate: string; targetDates: string[] }) =>
+    http.post<CopyDayResult>('/expenses/copy-day', payload).then(r => r.data),
+  deleteSeries: (seriesId: string, personId: string) =>
+    http.delete<{ deleted: number; kept: number }>(`/expenses/series/${seriesId}`, { params: { personId } }).then(r => r.data),
 }
 
 export function getPublicHolidays(year: number): Promise<Record<string, string>> {

@@ -6,6 +6,7 @@ namespace App\Expense\Domain\Entity;
 
 use App\Expense\Domain\Enum\ExpenseType;
 use App\Expense\Domain\Enum\VehicleType;
+use App\Expense\Domain\ValueObject\ExpenseCopyRates;
 use App\Expense\Domain\ValueObject\ExpenseId;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -156,6 +157,26 @@ class TravelExpense extends Expense
     public function effectiveDistanceKm(): float
     {
         return $this->roundTrip ? $this->distanceKm() * 2.0 : $this->distanceKm();
+    }
+
+    public function copyTo(ExpenseId $id, \DateTimeImmutable $date, string $seriesId, ExpenseCopyRates $rates): self
+    {
+        $copy = new self(
+            $id,
+            $this->personId,
+            $date,
+            $this->description,
+            $this->departure,
+            $this->arrival,
+            $this->distanceKm(),
+            $this->vehiclePower,
+            $this->roundTrip,
+            $this->vehicleType,
+            $this->isElectric,
+        );
+        $copy->seriesId = $seriesId;
+
+        return $copy;
     }
 
     /** @return array<string, mixed> */

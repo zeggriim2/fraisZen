@@ -158,6 +158,8 @@ npm run typecheck # run tsc --noEmit
 | GET | `/api/expenses/summary` | JSON summary by person + year (incl. `travel.breakdown`, per-trip `deduction`, `standardDeduction`) |
 | GET | `/api/expenses/summary/pdf` | PDF export |
 | GET | `/api/expenses/summary/csv` | CSV export (Excel-compatible) |
+| POST | `/api/expenses/copy-day` | Copy all expenses of a day onto target dates (`{ personId, sourceDate, targetDates[] }` → `{ seriesId, created, skipped }`) |
+| DELETE | `/api/expenses/series/{seriesId}?personId=` | Delete the copies of a day-copy series (`{ deleted, kept }`; copies with a receipt or match are kept) |
 | GET | `/api/admin/users` | Admin — paginated user list (`search`, `page`, `status`; `status=none` = no subscription) |
 | GET | `/api/admin/users/export` | Admin — CSV export all users |
 

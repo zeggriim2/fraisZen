@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Expense\Domain\Entity;
 
 use App\Expense\Domain\Enum\ExpenseType;
+use App\Expense\Domain\ValueObject\ExpenseCopyRates;
 use App\Expense\Domain\ValueObject\ExpenseId;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -108,6 +109,23 @@ class MealExpense extends Expense
     {
         $this->withoutReceipt = $v;
         $this->touch();
+    }
+
+    public function copyTo(ExpenseId $id, \DateTimeImmutable $date, string $seriesId, ExpenseCopyRates $rates): self
+    {
+        $copy = new self(
+            $id,
+            $this->personId,
+            $date,
+            $this->description,
+            $this->mealAmount(),
+            $rates->homeMealValue,
+            $this->employerTicketContribution(),
+            $this->withoutReceipt,
+        );
+        $copy->seriesId = $seriesId;
+
+        return $copy;
     }
 
     /** @return array<string, mixed> */
