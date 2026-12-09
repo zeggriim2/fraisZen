@@ -2,150 +2,148 @@
   <div class="workspace-page admin-workspace">
     <AdminSectionNav />
     <div class="workspace-title account-heading">
-      <RouterLink to="/admin/users" class="text-gray-400 hover:text-gray-200 text-sm">← Retour</RouterLink>
-      <span class="text-gray-600">/</span>
-      <h2 class="break-all">{{ user?.email }}</h2>
+      <div>
+        <RouterLink to="/admin/users" class="admin-back-link"><span aria-hidden="true">←</span> Retour aux utilisateurs</RouterLink>
+        <h1 class="break-all">{{ user?.email ?? 'Compte utilisateur' }}</h1>
+      </div>
     </div>
 
-    <div v-if="loading" class="text-gray-400 text-sm">Chargement…</div>
+    <p v-if="loading" role="status" class="text-gray-600 text-sm">Chargement du compte…</p>
+
+    <div v-else-if="loadError" role="alert" class="bg-white rounded-2xl border border-gray-200 p-6 text-sm text-red-700">
+      {{ loadError }} <button type="button" class="quiet-button ml-2" @click="load">Réessayer</button>
+    </div>
 
     <div v-else-if="user" class="account-detail-grid">
-      <!-- Compte -->
-      <div class="bg-white rounded-2xl border border-gray-200 p-6 overflow-x-auto">
-        <h3 class="text-sm font-semibold text-gray-700 mb-4">Informations du compte</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm break-words">
-          <div>
-            <p class="text-xs text-gray-500 mb-1">Email</p>
-            <p class="text-gray-800">{{ user.email }}</p>
-          </div>
-          <div>
-            <p class="text-xs text-gray-500 mb-1">Inscription</p>
-            <p class="text-gray-800">{{ formatDate(user.createdAt) }}</p>
-          </div>
-          <div>
-            <p class="text-xs text-gray-500 mb-1">Rôles</p>
-            <p class="text-gray-800">{{ user.roles.join(', ') }}</p>
-          </div>
-          <div>
-            <p class="text-xs text-gray-500 mb-1">Année fiscale par défaut</p>
-            <p class="text-gray-800">{{ user.defaultYear ?? '—' }}</p>
-          </div>
-        </div>
-      </div>
+      <section class="bg-white rounded-2xl border border-gray-200 p-6" aria-labelledby="compte-titre">
+        <h2 id="compte-titre" class="text-sm font-semibold text-gray-700 mb-4">Informations du compte</h2>
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm break-words">
+          <div><dt class="text-xs text-gray-600 mb-1">Email</dt><dd class="text-gray-800">{{ user.email }}</dd></div>
+          <div><dt class="text-xs text-gray-600 mb-1">Inscription</dt><dd class="text-gray-800">{{ formatDate(user.createdAt) }}</dd></div>
+          <div><dt class="text-xs text-gray-600 mb-1">Rôle</dt><dd class="text-gray-800">{{ user.roles.includes('ROLE_ADMIN') ? 'Administrateur' : 'Utilisateur' }}</dd></div>
+          <div><dt class="text-xs text-gray-600 mb-1">Année fiscale par défaut</dt><dd class="text-gray-800">{{ user.defaultYear ?? 'Non renseignée' }}</dd></div>
+        </dl>
+      </section>
 
-      <!-- Abonnement -->
-      <div class="bg-white rounded-2xl border border-gray-200 p-6 overflow-x-auto">
-        <h3 class="text-sm font-semibold text-gray-700 mb-4">Abonnement</h3>
-        <div class="flex flex-wrap items-end gap-4">
+      <section class="bg-white rounded-2xl border border-gray-200 p-6" aria-labelledby="abonnement-titre">
+        <h2 id="abonnement-titre" class="text-sm font-semibold text-gray-700 mb-4">Abonnement</h2>
+        <form class="flex flex-wrap items-end gap-4" @submit.prevent="saveStatus">
           <div>
-            <p class="text-xs text-gray-500 mb-1">Statut actuel</p>
-            <span :class="['px-2 py-0.5 rounded-full text-xs font-medium', statusClass(user.subscriptionStatus)]">
+            <p class="text-xs text-gray-600 mb-1">Statut actuel</p>
+            <span :class="['px-2 py-0.5 rounded-full text-xs font-medium', statusTone(user.subscriptionStatus)]">
               {{ statusLabel(user.subscriptionStatus) }}
             </span>
           </div>
-          <div class="flex-1">
-            <label class="text-xs text-gray-500 block mb-1">Modifier le statut</label>
-            <select v-model="newStatus" class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm text-gray-800 focus:outline-none focus:border-indigo-500">
-              <option value="active">Actif</option>
-              <option value="canceled">Annulé</option>
-              <option value="inactive">Inactif</option>
+          <FormField label="Nouveau statut" label-class="block text-xs text-gray-600 mb-1" class="flex-1 min-w-[10rem]" v-slot="{ id }">
+            <select :id="id" v-model="newStatus" class="admin-input w-full" @change="statusMessage = ''">
+              <!-- Sans abonnement (ou en retard, géré par Stripe) : rien n'est présélectionné, l'enregistrement
+                   ne transforme plus « Aucun abonnement » en « Inactif » par mégarde. -->
+              <option v-if="!isEditableStatus(user.subscriptionStatus)" value="" disabled>Choisir un statut</option>
+              <option v-for="s in EDITABLE_STATUSES" :key="s" :value="s">{{ statusLabel(s) }}</option>
             </select>
-          </div>
-          <button
-            @click="saveStatus"
-            :disabled="savingStatus"
-            class="px-4 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-500 disabled:opacity-50 transition-colors"
-          >
+          </FormField>
+          <button type="submit" :disabled="savingStatus || !newStatus || newStatus === user.subscriptionStatus" class="primary-action">
             {{ savingStatus ? 'Enregistrement…' : 'Enregistrer' }}
           </button>
-        </div>
-        <p v-if="statusSaved" class="text-xs text-emerald-400 mt-2">Statut mis à jour.</p>
-      </div>
+        </form>
+        <p role="status" class="text-xs text-emerald-800 mt-2 min-h-[1rem]">{{ statusMessage }}</p>
+        <p role="alert" class="text-xs text-red-700 empty:hidden">{{ statusError }}</p>
+      </section>
 
-      <!-- Personnes -->
-      <div class="account-people bg-white rounded-2xl border border-gray-200 p-6 overflow-x-auto">
-        <h3 class="text-sm font-semibold text-gray-700 mb-4">Personnes ({{ user.persons.length }})</h3>
-        <div v-if="user.persons.length === 0" class="text-gray-500 text-sm">Aucune personne</div>
+      <section class="account-people bg-white rounded-2xl border border-gray-200 p-6 overflow-x-auto" aria-labelledby="personnes-titre">
+        <h2 id="personnes-titre" class="text-sm font-semibold text-gray-700 mb-4">Personnes ({{ user.persons.length }})</h2>
+        <p v-if="user.persons.length === 0" class="text-gray-600 text-sm">Aucune personne.</p>
         <table v-else class="admin-table w-full text-sm">
+          <caption class="sr-only">Personnes rattachées au compte</caption>
           <thead>
             <tr class="border-b border-gray-200">
-              <th class="text-left pb-2 text-xs text-gray-500">Nom</th>
-              <th class="text-left pb-2 text-xs text-gray-500">Email</th>
-              <th class="text-left pb-2 text-xs text-gray-500">Dépenses</th>
-              <th class="text-left pb-2 text-xs text-gray-500">Créé le</th>
+              <th scope="col" class="text-left text-xs font-semibold text-gray-600">Nom</th>
+              <th scope="col" class="text-left text-xs font-semibold text-gray-600">Email</th>
+              <th scope="col" class="text-right text-xs font-semibold text-gray-600">Dépenses</th>
+              <th scope="col" class="text-left text-xs font-semibold text-gray-600">Créée le</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="p in user.persons" :key="p.id" class="border-b border-gray-200/50">
-              <td class="py-2 text-gray-800">{{ p.fullName }}</td>
-              <td class="py-2 text-gray-400">{{ p.email ?? '—' }}</td>
-              <td class="py-2 text-gray-400">{{ p.expenseCount }}</td>
-              <td class="py-2 text-gray-400">{{ formatDate(p.createdAt) }}</td>
+            <tr v-for="p in user.persons" :key="p.id" class="border-b border-gray-100">
+              <th scope="row" class="text-left font-normal text-gray-800">{{ p.fullName }}</th>
+              <td class="text-gray-600">{{ p.email ?? 'Non renseigné' }}</td>
+              <td class="text-gray-600 text-right tabular-nums">{{ fmtNumber(p.expenseCount) }}</td>
+              <td class="text-gray-600 whitespace-nowrap">{{ formatDate(p.createdAt) }}</td>
             </tr>
           </tbody>
         </table>
-      </div>
+      </section>
 
-      <!-- Actions -->
-      <div class="account-actions bg-white rounded-2xl border border-gray-200 p-6 overflow-x-auto">
-        <h3 class="text-sm font-semibold text-gray-700 mb-4">Actions</h3>
+      <section class="account-actions bg-white rounded-2xl border border-gray-200 p-6" aria-labelledby="actions-titre">
+        <h2 id="actions-titre" class="text-sm font-semibold text-gray-700 mb-4">Actions</h2>
         <div class="flex flex-wrap gap-3">
-          <button
-            @click="impersonate"
-            :disabled="impersonating"
-            class="px-4 py-2 bg-gray-100 text-gray-800 text-sm rounded-lg hover:bg-gray-200 disabled:opacity-50 transition-colors"
-          >
-            {{ impersonating ? 'Génération…' : '🔑 Se connecter en tant que cet utilisateur' }}
+          <button type="button" @click="impersonate" :disabled="impersonating" class="quiet-button">
+            {{ impersonating ? 'Génération du lien…' : 'Se connecter en tant que cet utilisateur' }}
           </button>
-          <button
-            @click="confirmDelete"
-            class="px-4 py-2 bg-red-50 text-red-700 text-sm rounded-lg hover:bg-red-900 transition-colors"
-          >
-            Supprimer le compte
+          <button type="button" @click="confirmDelete" :disabled="deleting" class="quiet-button admin-danger-button">
+            {{ deleting ? 'Suppression…' : 'Supprimer le compte' }}
           </button>
         </div>
-        <p v-if="impersonateError" class="text-xs text-red-400 mt-2">{{ impersonateError }}</p>
-      </div>
+        <p role="alert" class="text-xs text-red-700 mt-2 empty:hidden">{{ actionError }}</p>
+      </section>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import AdminSectionNav from '@/components/ui/AdminSectionNav.vue'
+import FormField from '@/components/ui/FormField.vue'
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { adminApi, type AdminUserDetail } from '@/api/adminApi'
+import { useConfirm } from '@/composables/useConfirm'
+import { useToast } from '@/composables/useToast'
+import { extractApiError } from '@/utils/apiError'
+import { fmtNumber } from '@/utils/formatting'
+import { EDITABLE_STATUSES, isEditableStatus, statusLabel, statusTone } from '@/utils/subscriptionStatus'
 
 const route = useRoute()
 const router = useRouter()
+const { confirm } = useConfirm()
+const toast = useToast()
 const id = route.params.id as string
 
 const user = ref<AdminUserDetail | null>(null)
 const loading = ref(true)
+const loadError = ref('')
 const newStatus = ref('')
 const savingStatus = ref(false)
-const statusSaved = ref(false)
+const statusMessage = ref('')
+const statusError = ref('')
 const impersonating = ref(false)
-const impersonateError = ref('')
+const deleting = ref(false)
+const actionError = ref('')
 
 async function load() {
   loading.value = true
+  loadError.value = ''
   try {
     user.value = await adminApi.getUser(id)
-    newStatus.value = user.value.subscriptionStatus ?? 'inactive'
+    newStatus.value = isEditableStatus(user.value.subscriptionStatus) ? user.value.subscriptionStatus : ''
+  } catch (e) {
+    loadError.value = extractApiError(e, 'Impossible de charger ce compte.')
   } finally {
     loading.value = false
   }
 }
 
 async function saveStatus() {
+  if (!newStatus.value) return
   savingStatus.value = true
-  statusSaved.value = false
+  statusMessage.value = ''
+  statusError.value = ''
   try {
     await adminApi.updateSubscription(id, newStatus.value)
     if (user.value) user.value.subscriptionStatus = newStatus.value
-    statusSaved.value = true
-    setTimeout(() => { statusSaved.value = false }, 2000)
+    // Message conservé jusqu'au prochain changement (avant : effacé au bout de 2 s).
+    statusMessage.value = `Statut enregistré : ${statusLabel(newStatus.value)}.`
+  } catch (e) {
+    statusError.value = extractApiError(e, 'Le statut n’a pas pu être enregistré.')
   } finally {
     savingStatus.value = false
   }
@@ -153,7 +151,7 @@ async function saveStatus() {
 
 async function impersonate() {
   impersonating.value = true
-  impersonateError.value = ''
+  actionError.value = ''
   try {
     const { token } = await adminApi.impersonate(id)
     const url = new URL(window.location.origin)
@@ -161,33 +159,30 @@ async function impersonate() {
     url.searchParams.set('impersonate_token', token)
     window.open(url.toString(), '_blank')
   } catch {
-    impersonateError.value = 'Impossible de générer le token.'
+    actionError.value = 'Impossible de générer le lien de connexion.'
   } finally {
     impersonating.value = false
   }
 }
 
 async function confirmDelete() {
-  if (!confirm(`Supprimer définitivement le compte de ${user.value?.email} ? Cette action est irréversible.`)) return
-  await adminApi.deleteUser(id)
-  router.push('/admin/users')
-}
-
-function statusClass(status: string | null) {
-  return ({
-    active: 'bg-emerald-50 text-emerald-700',
-    canceled: 'bg-red-50 text-red-700',
-    past_due: 'bg-amber-50 text-amber-700',
-  } as Record<string, string>)[status ?? ''] ?? 'bg-gray-100 text-gray-400'
-}
-
-function statusLabel(status: string | null) {
-  return ({
-    active: 'Actif',
-    canceled: 'Annulé',
-    past_due: 'En retard',
-    inactive: 'Inactif',
-  } as Record<string, string>)[status ?? ''] ?? 'Aucun'
+  const confirmed = await confirm({
+    title: 'Supprimer ce compte ?',
+    message: `Le compte ${user.value?.email ?? ''} sera supprimé définitivement. Cette action est irréversible.`,
+    confirmLabel: 'Supprimer le compte',
+  })
+  if (!confirmed) return
+  deleting.value = true
+  actionError.value = ''
+  try {
+    await adminApi.deleteUser(id)
+    toast.show('Compte supprimé.')
+    router.push('/admin/users')
+  } catch (e) {
+    actionError.value = extractApiError(e, 'La suppression a échoué.')
+  } finally {
+    deleting.value = false
+  }
 }
 
 function formatDate(d: string) {

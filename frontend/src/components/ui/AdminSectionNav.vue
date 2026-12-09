@@ -1,6 +1,8 @@
 <template>
   <nav class="admin-section-nav" aria-label="Sections de l’administration">
-    <RouterLink v-for="item in items" :key="item.to" :to="item.to" :class="{ active: route.path === item.to || route.path.startsWith(item.to + '/') }"><AppIcon :name="item.icon" />{{ item.label }}</RouterLink>
+    <RouterLink v-for="item in items" :key="item.to" :to="item.to" :class="{ active: isActive(item.to) }" :aria-current="isActive(item.to) ? 'page' : undefined">
+      <AppIcon :name="item.icon" aria-hidden="true" />{{ item.label }}
+    </RouterLink>
   </nav>
 </template>
 <script setup lang="ts">
@@ -13,4 +15,6 @@ const items = [
   { to: '/admin/fiscal-config', label: 'Fiscalité', icon: 'settings' },
   { to: '/admin/bareme-kilometrique', label: 'Barèmes km', icon: 'car' },
 ]
+// La fiche d'un utilisateur (/admin/users/:id) garde « Utilisateurs » comme section courante.
+const isActive = (to: string) => route.path === to || route.path.startsWith(to + '/')
 </script>

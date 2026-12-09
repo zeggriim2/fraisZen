@@ -14,6 +14,7 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 final readonly class GetUserListQueryHandler implements QueryHandlerInterface
 {
     private const PAGE_SIZE = 20;
+    private const NO_SUBSCRIPTION = 'none';
 
     public function __construct(
         private UserRepositoryInterface $userRepository,
@@ -29,7 +30,9 @@ final readonly class GetUserListQueryHandler implements QueryHandlerInterface
             : $this->userRepository->findAll();
 
         if ('' !== $query->status) {
-            $users = array_values(array_filter($users, fn (User $u) => $u->subscriptionStatus() === $query->status));
+            // « none » : comptes qui n'ont jamais eu d'abonnement (statut null), distincts des « inactive ».
+            $expected = self::NO_SUBSCRIPTION === $query->status ? null : $query->status;
+            $users = array_values(array_filter($users, fn (User $u) => $u->subscriptionStatus() === $expected));
         }
 
         $total = count($users);

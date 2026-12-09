@@ -10,12 +10,12 @@
     margin-bottom: 26px;
 }
 .eyebrow {
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 600;
     letter-spacing: 1.7px;
     color: rgb(var(--gray-500));
 }
-.workspace-title h2 {
+.workspace-title h1 {
     font-size: clamp(25px, 2.7vw, 36px);
     font-weight: 500;
     letter-spacing: -1.3px;
@@ -25,19 +25,24 @@
     font-size: 13px;
     color: rgb(var(--gray-500));
 }
+/* Action principale unique de l'app (DESIGN.md) : encre, survol framboise profond. */
 .primary-action {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
-    border-radius: 14px;
-    padding: 12px 18px;
+    border-radius: 12px;
+    padding: 11px 17px;
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
     background: rgb(var(--gray-900));
     color: rgb(var(--surface));
-    box-shadow: 0 3px 0 rgb(var(--gray-900) / 0.1);
+    box-shadow: 0 4px 12px rgb(16 12 13 / 0.12);
     white-space: nowrap;
+}
+.primary-action:hover:not(:disabled) {
+    background: rgb(var(--action-hover));
+    color: #fff;
 }
 .primary-action:disabled {
     opacity: 0.4;
@@ -50,7 +55,7 @@
     background: rgb(var(--surface));
     padding: 9px 12px;
     border-radius: 10px;
-    font-size: 11px;
+    font-size: 12px;
 }
 .quiet-button:hover {
     background: rgb(var(--gray-100));
@@ -65,10 +70,11 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 18px;
+    padding: 17px;
     background: rgb(var(--surface));
-    border: 1px solid rgb(var(--gray-100));
-    border-radius: 18px;
+    border: 1px solid rgb(var(--gray-200));
+    border-radius: 16px;
+    box-shadow: 0 8px 20px rgb(23 16 18 / 0.025);
 }
 .overview-icon,
 .expense-mini-icon {
@@ -80,16 +86,16 @@
     flex-shrink: 0;
 }
 .blue {
-    background: rgb(103 158 248 / 0.13);
-    color: #598ce2;
+    background: rgb(var(--tone-blue) / 0.13);
+    color: rgb(var(--tone-blue));
 }
 .mint {
-    background: rgb(67 183 146 / 0.13);
-    color: #399c7c;
+    background: rgb(var(--tone-mint) / 0.13);
+    color: rgb(var(--tone-mint));
 }
 .peach {
-    background: rgb(237 173 91 / 0.14);
-    color: #b68038;
+    background: rgb(var(--tone-peach) / 0.14);
+    color: rgb(var(--tone-peach));
 }
 .month-overview strong {
     display: block;
@@ -102,7 +108,7 @@
     color: rgb(var(--gray-500));
 }
 .month-overview span:not(.overview-icon) {
-    font-size: 11px;
+    font-size: 12px;
     color: rgb(var(--gray-500));
 }
 .overview-note {
@@ -116,10 +122,10 @@
 }
 .calendar-panel {
     background: rgb(var(--surface));
-    border: 1px solid rgb(var(--gray-200) / 0.7);
-    border-radius: 22px;
+    border: 1px solid rgb(var(--gray-200));
+    border-radius: 18px;
     overflow: hidden;
-    box-shadow: 0 4px 16px #00000003;
+    box-shadow: 0 12px 32px rgb(23 16 18 / 0.035);
 }
 .calendar-toolbar {
     padding: 18px;
@@ -155,7 +161,7 @@
 }
 .segmented-control button {
     padding: 6px 12px;
-    font-size: 11px;
+    font-size: 12px;
     border-radius: 8px;
     color: rgb(var(--gray-500));
 }
@@ -174,7 +180,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 10px;
+    font-size: 12px;
     padding: 7px 9px;
     color: rgb(var(--gray-500));
     border: 1px solid transparent;
@@ -201,7 +207,7 @@
 }
 .calendar-weekdays > span {
     text-align: center;
-    font-size: 10px;
+    font-size: 12px;
     color: rgb(var(--gray-500));
 }
 .calendar-grid {
@@ -228,7 +234,7 @@
     background: rgb(var(--gray-100) / 0.72);
 }
 .calendar-day:focus-visible {
-    outline: 2px solid #6496eb;
+    outline: 2px solid rgb(var(--accent-500));
     outline-offset: 1px;
 }
 .calendar-day.weekend {
@@ -240,20 +246,25 @@
         rgb(var(--gray-200) / 0.2) 5px
     );
 }
+/* Hors du mois : case en retrait (fond nu, bord pointillé, numéro atténué) sans baisser le contraste de ses frais. */
 .calendar-day.outside {
-    opacity: 0.35;
+    background: transparent;
+    border-style: dashed;
+}
+.calendar-day.outside .day-selector > span:first-child {
+    color: rgb(var(--gray-500));
 }
 .calendar-day.selected {
-    border-color: #83a5e7;
-    background: rgb(92 143 242 / 0.055);
-    box-shadow: 0 0 0 1px rgb(92 143 242 / 0.2);
+    border-color: rgb(var(--accent-300));
+    background: rgb(var(--accent-50));
+    box-shadow: 0 0 0 1px rgb(var(--accent-300) / 0.3);
 }
 .day-selector {
     display: flex;
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    font-size: 11px;
+    font-size: 12px;
     padding: 3px 4px 7px;
 }
 .day-selector > span:first-child {
@@ -264,9 +275,9 @@
     border-radius: 8px;
 }
 .today .day-selector > span:first-child {
-    background: #6496eb;
+    background: rgb(var(--accent-500));
     color: #fff;
-    box-shadow: 0 3px 8px #6496eb50;
+    box-shadow: 0 3px 8px rgb(var(--accent-500) / 0.3);
 }
 .day-plus {
     display: grid;
@@ -275,15 +286,9 @@
     height: 24px;
     border-radius: 7px;
     color: rgb(var(--gray-500));
-    opacity: 0;
     transition:
-        opacity 0.15s,
         background-color 0.15s,
         color 0.15s;
-}
-.calendar-day:hover .day-plus,
-.calendar-day:focus-within .day-plus {
-    opacity: 1;
 }
 .day-plus:hover,
 .day-plus:focus-visible {
@@ -299,7 +304,7 @@
     border-radius: 6px;
     margin-bottom: 3px;
     text-align: left;
-    font-size: 9px;
+    font-size: 12px;
     box-shadow:
         inset 0 1px 0 #ffffff40,
         0 2px 3px #00000004;
@@ -309,14 +314,24 @@
     white-space: nowrap;
     text-overflow: ellipsis;
 }
+/* Le type se lit à l'icône, pas seulement à la couleur (repas et péage ont des teintes proches). */
+.event-icon {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+}
+/* Les lignes role="row" n'existent que pour l'accessibilité : la grille CSS reste celle des jours. */
+.calendar-row {
+    display: contents;
+}
 .more-events {
-    font-size: 9px;
+    font-size: 12px;
     padding: 3px;
     color: rgb(var(--gray-500));
 }
 .holiday-label {
     display: block;
-    font-size: 8px;
+    font-size: 12px;
     color: rgb(var(--gray-500));
     overflow: hidden;
     white-space: nowrap;
@@ -330,7 +345,7 @@
     justify-content: space-between;
     gap: 8px;
     padding: 14px 18px;
-    font-size: 10px;
+    font-size: 12px;
     color: rgb(var(--gray-500));
     border-top: 1px solid rgb(var(--gray-100));
 }
@@ -338,10 +353,11 @@
     color: rgb(var(--gray-800));
 }
 .day-panel {
-    border: 1px solid rgb(var(--gray-100));
-    border-radius: 22px;
+    border: 1px solid rgb(var(--gray-200));
+    border-radius: 18px;
     background: rgb(var(--surface));
     padding: 20px;
+    box-shadow: 0 12px 32px rgb(23 16 18 / 0.035);
 }
 .day-panel h3 {
     font-size: 20px;
@@ -351,7 +367,7 @@
     margin: 12px 0 20px;
 }
 .count-badge {
-    font-size: 9px;
+    font-size: 12px;
     padding: 4px 8px;
     background: rgb(var(--gray-100));
     border-radius: 7px;
@@ -375,7 +391,7 @@
     font-size: 12px;
 }
 .day-empty > span:last-child {
-    font-size: 10px;
+    font-size: 12px;
     color: rgb(var(--gray-500));
 }
 .day-expenses {
@@ -394,12 +410,12 @@
 }
 .day-expenses strong {
     display: block;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 500;
 }
 .day-expenses small {
     display: block;
-    font-size: 10px;
+    font-size: 12px;
     color: rgb(var(--gray-500));
 }
 .expense-mini-icon {
@@ -412,17 +428,17 @@
     padding: 20px;
     border-radius: 18px;
     background: linear-gradient(
-        130deg,
-        rgb(122 166 229 / 0.12),
-        rgb(150 178 220 / 0.04)
+        135deg,
+        rgb(var(--accent-50)),
+        rgb(var(--surface))
     );
-    border: 1px solid rgb(122 166 229 / 0.18);
+    border: 1px solid rgb(var(--accent-200));
 }
 .routine-panel > svg {
     position: absolute;
     right: 20px;
     top: 20px;
-    color: #7093c7;
+    color: rgb(var(--accent-500));
 }
 .routine-panel h4 {
     font-size: 24px;
@@ -431,14 +447,14 @@
     margin: 20px 0 12px;
 }
 .routine-panel p {
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1.7;
     color: rgb(var(--gray-500));
     margin-bottom: 16px;
 }
 .routine-panel .primary-action {
     width: 100%;
-    font-size: 11px;
+    font-size: 12px;
 }
 .import-action {
     display: flex;
@@ -446,7 +462,7 @@
     gap: 10px;
     width: 100%;
     padding: 12px 0;
-    font-size: 10px;
+    font-size: 12px;
     color: rgb(var(--gray-500));
 }
 .import-action svg {
@@ -508,7 +524,7 @@
 }
 .expense-type-option small {
     display: block;
-    font-size: 9px;
+    font-size: 12px;
     opacity: 0.7;
     margin-top: 4px;
 }
@@ -524,7 +540,7 @@
     border-radius: 7px;
     background: rgb(var(--gray-100));
     color: rgb(var(--gray-500));
-    font-size: 9px;
+    font-size: 12px;
     margin-right: 6px;
 }
 .expense-composer input:not([type="checkbox"]),
@@ -548,7 +564,7 @@
     display: flex;
     align-items: center;
     gap: 7px;
-    font-size: 11px;
+    font-size: 12px;
     color: rgb(var(--gray-500));
 }
 .workflow-steps b {
@@ -558,7 +574,7 @@
     height: 28px;
     border-radius: 50%;
     background: rgb(var(--gray-100));
-    font-size: 11px;
+    font-size: 12px;
 }
 .workflow-steps .active {
     color: rgb(var(--gray-900));
@@ -603,7 +619,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    font-size: 11px;
+    font-size: 12px;
     color: rgb(var(--gray-500));
 }
 .report-overview {
@@ -612,16 +628,21 @@
     gap: 18px;
     margin-bottom: 24px;
 }
+/* Carte signature : encre → lie-de-vin fixes dans les deux thèmes (texte blanc lisible en sombre aussi). */
 .report-total {
     padding: 30px;
-    border-radius: 22px;
-    background: rgb(var(--gray-900));
-    color: rgb(var(--surface));
+    border-radius: 18px;
+    background: linear-gradient(
+        145deg,
+        rgb(var(--brand-ink)),
+        rgb(var(--brand-wine))
+    );
+    color: #fff;
     position: relative;
     overflow: hidden;
 }
 .report-total > span {
-    font-size: 11px;
+    font-size: 12px;
     opacity: 0.65;
 }
 .report-total > strong {
@@ -639,7 +660,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 20px;
-    font-size: 11px;
+    font-size: 12px;
     border-top: 1px solid currentColor;
     padding-top: 18px;
     margin-top: 24px;
@@ -674,7 +695,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 11px;
+    font-size: 12px;
 }
 .distribution-legend strong {
     margin-left: auto;
@@ -714,7 +735,7 @@
         align-items: flex-start;
         gap: 14px;
     }
-    .workspace-title h2 {
+    .workspace-title h1 {
         font-size: 27px;
     }
     .month-overview {
@@ -737,7 +758,7 @@
         font-size: 19px;
     }
     .month-overview span:not(.overview-icon) {
-        font-size: 9px;
+        font-size: 12px;
     }
     .calendar-toolbar {
         padding: 12px;
@@ -750,7 +771,7 @@
         gap: 2px;
     }
     .category-filters button {
-        font-size: 9px;
+        font-size: 12px;
         padding: 6px;
     }
     .calendar-grid {
@@ -764,13 +785,17 @@
     }
     .day-selector {
         padding: 0 0 4px;
-        font-size: 10px;
+        font-size: 12px;
+    }
+    /* Numéro sans boîte fixe pour laisser 24 px au ＋ dans une case de ~46 px. */
+    .day-selector > span:first-child {
+        width: auto;
+        min-width: 18px;
+        padding: 0 3px;
     }
     .day-plus {
-        width: 20px;
-        height: 20px;
-        opacity: 1;
-        font-size: 11px;
+        flex-shrink: 0;
+        font-size: 12px;
     }
     .calendar-event {
         padding: 4px;
@@ -782,7 +807,7 @@
     }
     .calendar-bottom {
         padding: 12px;
-        font-size: 9px;
+        font-size: 12px;
     }
     .calendar-bottom > span {
         max-width: 50%;
@@ -812,7 +837,7 @@
     .expense-type-option {
         flex-direction: column;
         gap: 6px;
-        font-size: 10px;
+        font-size: 12px;
         padding: 10px 4px;
         text-align: center;
     }
@@ -822,7 +847,7 @@
     }
     .workflow-steps > span {
         flex-direction: column;
-        font-size: 10px;
+        font-size: 12px;
     }
     .weekday-choice {
         min-width: 36px;
@@ -844,7 +869,7 @@
         min-height: 30px;
     }
     .calendar-event {
-        min-height: 20px;
+        min-height: 24px;
     }
     .modal-surface > div {
         padding-left: 16px;
@@ -856,59 +881,12 @@
 .workspace-page {
     padding: 28px 26px 44px;
 }
-.workspace-title h2 {
+.workspace-title h1 {
     font-weight: 600;
     letter-spacing: -1.5px;
 }
-.primary-action {
-    border-radius: 12px;
-    padding: 11px 17px;
-    font-weight: 600;
-    box-shadow: 0 4px 12px rgb(16 12 13 / 0.12);
-}
-.primary-action:hover {
-    background: rgb(var(--accent-600));
-}
-.month-overview > div {
-    padding: 17px;
-    border-color: rgb(var(--gray-200));
-    border-radius: 16px;
-    box-shadow: 0 8px 20px rgb(23 16 18 / 0.025);
-}
-.calendar-panel,
-.day-panel {
-    border-color: rgb(var(--gray-200));
-    border-radius: 18px;
-    box-shadow: 0 12px 32px rgb(23 16 18 / 0.035);
-}
-.calendar-day.selected {
-    border-color: rgb(var(--accent-300));
-    background: rgb(var(--accent-50));
-    box-shadow: 0 0 0 1px rgb(var(--accent-300) / 0.3);
-}
-.today .day-selector > span:first-child {
-    background: rgb(var(--accent-500));
-    box-shadow: 0 3px 8px rgb(var(--accent-500) / 0.3);
-}
-.routine-panel {
-    background: linear-gradient(
-        135deg,
-        rgb(var(--accent-50)),
-        rgb(var(--surface))
-    );
-    border-color: rgb(var(--accent-200));
-}
-.routine-panel > svg {
-    color: rgb(var(--accent-500));
-}
-.report-total {
-    border-radius: 18px;
-    background: linear-gradient(145deg, rgb(var(--gray-900)), #5b172f);
-    color: #fff;
-}
 .report-breakdown,
-.person-card,
-.admin-card {
+.person-card {
     border-color: rgb(var(--gray-200));
     border-radius: 18px;
     box-shadow: 0 10px 28px rgb(23 16 18 / 0.03);
@@ -950,7 +928,7 @@
     flex-shrink: 0;
     padding: 7px 10px;
     border-radius: 999px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
 }
 .declaration-status.is-ready {
@@ -959,9 +937,9 @@
     border: 1px solid rgb(var(--accent-200));
 }
 .declaration-status.is-warning {
-    background: var(--amber-50, #fffbeb);
-    color: var(--amber-700, #b45309);
-    border: 1px solid var(--amber-200, #fde68a);
+    background: rgb(var(--amber-50, 255 251 235));
+    color: rgb(var(--amber-700, 180 83 9));
+    border: 1px solid rgb(var(--amber-200, 253 230 138));
 }
 .declaration-steps {
     display: grid;
@@ -986,7 +964,7 @@
     border-radius: 50%;
     background: rgb(var(--gray-900));
     color: rgb(var(--surface));
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 700;
 }
 .step-content {
@@ -999,14 +977,14 @@
     margin: 5px 0 9px;
 }
 .step-content p {
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.6;
     color: rgb(var(--gray-500));
 }
 .step-content label {
     display: block;
     margin: 14px 0 5px;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.8px;
     text-transform: uppercase;
@@ -1017,7 +995,7 @@
     min-height: 40px;
     border: 1px solid rgb(var(--gray-200));
     border-radius: 10px;
-    font-size: 11px;
+    font-size: 12px;
 }
 .declaration-amount {
     display: block;
@@ -1033,8 +1011,8 @@
 .declaration-warnings {
     margin-top: 12px;
     padding-left: 16px;
-    color: var(--amber-700, #b45309);
-    font-size: 10px;
+    color: rgb(var(--amber-700, 180 83 9));
+    font-size: 12px;
     line-height: 1.5;
     list-style: disc;
 }
@@ -1192,7 +1170,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 10px;
+    font-size: 12px;
     background: rgb(var(--accent-50));
     color: rgb(var(--gray-700));
     padding: 8px 10px;
@@ -1215,7 +1193,7 @@
 }
 .person-routes-link small {
     display: block;
-    font-size: 10px;
+    font-size: 12px;
     margin-top: 4px;
     color: rgb(var(--gray-500));
 }
@@ -1224,7 +1202,7 @@
     justify-content: space-between;
     gap: 10px;
     margin-top: 20px;
-    font-size: 11px;
+    font-size: 12px;
 }
 .person-card footer button {
     padding: 5px 0;
@@ -1254,7 +1232,7 @@
     font-weight: 500;
 }
 .add-person-card small {
-    font-size: 11px;
+    font-size: 12px;
     color: rgb(var(--gray-500));
 }
 .profile-tabs {
@@ -1344,7 +1322,7 @@
     margin-top: 12px;
 }
 .route-tags span {
-    font-size: 9px;
+    font-size: 12px;
     padding: 4px 7px;
     border-radius: 6px;
     background: rgb(var(--gray-100));
@@ -1372,7 +1350,7 @@
     border: 1px solid transparent;
     border-radius: 11px;
     color: rgb(var(--gray-500));
-    font-size: 11px;
+    font-size: 12px;
 }
 .admin-section-nav a.active {
     background: rgb(var(--surface));
@@ -1387,22 +1365,9 @@
 .directory-result-count {
     display: flex;
     justify-content: space-between;
-    font-size: 11px;
+    font-size: 12px;
     color: rgb(var(--gray-500));
     margin: 0 4px 12px;
-}
-
-.receipt-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-}
-.receipt-card {
-    padding: 20px;
-    border: 1px solid rgb(var(--gray-200));
-    border-radius: 18px;
-    background: rgb(var(--surface));
-    box-shadow: 0 10px 28px rgb(23 16 18 / 0.03);
 }
 
 .receipt-actions {
@@ -1414,37 +1379,8 @@
     margin: 1rem 0;
     padding: 0.85rem 1rem;
     border-radius: 14px;
-    background: #fff1f2;
-    color: #be123c;
-}
-.receipt-document {
-    transition:
-        transform 0.2s ease,
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
-}
-.receipt-document.selected {
-    border-color: var(--accent);
-    box-shadow: 0 12px 35px rgb(37 99 235 / 12%);
-}
-.receipt-document-main {
-    width: 100%;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 1rem;
-    align-items: center;
-    text-align: left;
-    background: transparent;
-    border: 0;
-    cursor: pointer;
-    color: inherit;
-}
-.receipt-document-main > span:nth-child(2) {
-    display: grid;
-    gap: 0.2rem;
-}
-.receipt-document-main small {
-    color: var(--text-muted);
+    background: rgb(var(--rose-50, 255 241 242));
+    color: rgb(var(--rose-700, 190 18 60));
 }
 .receipt-detail-panel {
     margin-top: 1.25rem;
@@ -1458,60 +1394,6 @@
     justify-content: space-between;
     align-items: start;
     margin-bottom: 1rem;
-}
-.receipt-line-row {
-    display: grid;
-    grid-template-columns: minmax(220px, 1fr) auto minmax(240px, auto);
-    gap: 1rem;
-    align-items: center;
-    padding: 0.85rem 0;
-    border-top: 1px solid var(--border-color);
-}
-.receipt-line-row > div:first-child {
-    display: grid;
-    gap: 0.2rem;
-}
-.receipt-line-row > div:first-child span {
-    color: var(--text-muted);
-    font-size: 0.88rem;
-}
-.match-pill {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.6rem;
-    padding: 0.5rem 0.7rem;
-    border-radius: 12px;
-    background: var(--surface-muted);
-    font-size: 0.78rem;
-}
-.match-pill.confirmed {
-    color: #047857;
-    background: #ecfdf5;
-}
-.match-pill.suggested {
-    color: #9a3412;
-    background: #fff7ed;
-}
-.match-pill.rejected,
-.match-pill.unmatched {
-    color: var(--text-muted);
-}
-.match-pill button {
-    margin-left: 0.35rem;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    font-weight: 700;
-    cursor: pointer;
-}
-.match-pill > span {
-    display: grid;
-    gap: 0.15rem;
-}
-.match-pill small {
-    display: block;
-    font-weight: 500;
 }
 .receipt-line-match {
     display: grid;
@@ -1595,8 +1477,8 @@
     text-align: center;
 }
 .candidate-card em.strong {
-    background: #ecfdf5;
-    color: #047857;
+    background: rgb(var(--emerald-50, 236 253 245));
+    color: rgb(var(--emerald-700, 4 120 87));
 }
 .empty-workspace.compact {
     min-height: 120px;
@@ -1606,70 +1488,6 @@
         width: 100%;
         flex-wrap: wrap;
     }
-    .receipt-line-row {
-        grid-template-columns: 1fr auto;
-    }
-    .match-pill {
-        grid-column: 1 / -1;
-    }
-}
-.receipt-card-head {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-.receipt-card-head > div {
-    min-width: 0;
-    flex: 1;
-}
-.receipt-card-head h3 {
-    overflow: hidden;
-    margin-top: 5px;
-    font-size: 14px;
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-.receipt-card-head > strong {
-    font-size: 15px;
-    white-space: nowrap;
-}
-.receipt-metadata {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    margin: 18px 0;
-}
-.receipt-metadata p {
-    min-width: 0;
-    padding: 10px;
-    border-radius: 10px;
-    background: rgb(var(--gray-50));
-}
-.receipt-metadata span,
-.receipt-metadata strong {
-    display: block;
-    overflow: hidden;
-    font-size: 9px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-.receipt-metadata span {
-    margin-bottom: 5px;
-    color: rgb(var(--gray-500));
-}
-.receipt-missing {
-    margin: 18px 0;
-    padding: 14px;
-    border: 1px dashed rgb(var(--gray-200));
-    border-radius: 10px;
-    color: rgb(var(--gray-500));
-    font-size: 11px;
-}
-.receipt-card footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
 }
 .infinite-scroll-sentinel {
     display: flex;
@@ -1677,7 +1495,7 @@
     align-items: center;
     justify-content: center;
     color: rgb(var(--gray-500));
-    font-size: 11px;
+    font-size: 12px;
 }
 .receipt-loading-indicator {
     display: inline-flex;
@@ -1714,19 +1532,6 @@
         animation: none;
     }
 }
-@media (max-width: 900px) {
-    .receipt-grid {
-        grid-template-columns: 1fr;
-    }
-}
-@media (max-width: 639px) {
-    .receipt-metadata {
-        grid-template-columns: 1fr;
-    }
-    .receipt-card footer {
-        flex-wrap: wrap;
-    }
-}
 .account-cell {
     display: flex;
     align-items: center;
@@ -1739,7 +1544,7 @@
 }
 .account-cell small {
     display: block;
-    font-size: 10px;
+    font-size: 12px;
     color: rgb(var(--gray-500));
     margin-top: 4px;
 }
@@ -1767,19 +1572,19 @@
     flex-wrap: wrap;
     justify-content: flex-start;
 }
-.account-heading h2 {
+.account-heading h1 {
     font-size: 26px;
 }
 .fiscal-columns,
 .fiscal-year-row {
     display: grid;
-    grid-template-columns: 80px 1fr 1fr auto 32px;
+    grid-template-columns: 80px 1fr 1fr auto 9rem;
     gap: 18px;
     align-items: center;
     padding: 18px 24px;
 }
 .fiscal-columns {
-    font-size: 10px;
+    font-size: 12px;
     color: rgb(var(--gray-500));
 }
 .fiscal-year-row {
@@ -1803,11 +1608,124 @@
 .rate-year-card > div:first-child {
     padding: 24px;
 }
-.rate-editor {
+/* Barème kilométrique : un tableau par type de véhicule, qui défile seul dans son conteneur. */
+.rate-table-scroll {
     overflow-x: auto;
+    border: 1px solid rgb(var(--gray-200));
+    border-radius: 14px;
 }
-.rate-editor > div {
-    min-width: 600px;
+.rate-table {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.rate-table caption {
+    padding: 12px 14px 4px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgb(var(--gray-700));
+}
+.rate-table th,
+.rate-table td {
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: middle;
+}
+.rate-table thead th {
+    font-size: 12px;
+    font-weight: 500;
+    color: rgb(var(--gray-600));
+    border-bottom: 1px solid rgb(var(--gray-200));
+}
+.rate-table tbody th {
+    width: 8.5rem;
+    font-weight: 500;
+    color: rgb(var(--gray-800));
+    white-space: nowrap;
+}
+.rate-table tbody tr + tr > * {
+    border-top: 1px solid rgb(var(--gray-100));
+}
+/* Champs admin : filet gray-400 (≥ 3:1), anneau de focus commun (pas de focus:outline-none). */
+.admin-input {
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid rgb(var(--gray-400));
+    border-radius: 10px;
+    background: rgb(var(--surface));
+    color: rgb(var(--gray-900));
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+.admin-text-link {
+    font-size: 13px;
+    font-weight: 500;
+    color: rgb(var(--gray-900));
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: rgb(var(--gray-400));
+}
+.admin-text-link:hover {
+    text-decoration-color: currentColor;
+}
+.admin-back-link {
+    display: inline-flex;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgb(var(--gray-600));
+}
+.admin-back-link:hover {
+    color: rgb(var(--gray-900));
+    text-decoration: underline;
+}
+.admin-danger-button {
+    color: rgb(var(--red-700, 185 28 28));
+}
+.admin-danger-button:hover:not(:disabled) {
+    background: rgb(var(--red-50, 254 242 242));
+}
+.admin-filters {
+    align-items: flex-end;
+}
+.admin-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+}
+.admin-pagination ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+.admin-pagination li button {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgb(var(--gray-700));
+    font-variant-numeric: tabular-nums;
+}
+.admin-pagination li button:hover:not(:disabled) {
+    background: rgb(var(--gray-100));
+}
+.admin-pagination li button.active {
+    background: rgb(var(--gray-900));
+    color: rgb(var(--surface));
+}
+.admin-pagination button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
 }
 @media (max-width: 1200px) {
     .person-directory {
@@ -1833,7 +1751,7 @@
         gap: 3px;
     }
     .profile-tabs button {
-        font-size: 10px;
+        font-size: 12px;
         padding: 9px;
     }
     .form-intro h3 {
@@ -1861,7 +1779,8 @@
         padding: 18px;
         gap: 14px;
     }
-    .fiscal-year-row > span:first-child {
+    .fiscal-year-row > span:first-child,
+    .fiscal-row-status {
         grid-column: 1 / -1;
     }
     .fiscal-year-row input {
@@ -1872,9 +1791,9 @@
     }
     .admin-section-nav a {
         padding: 9px;
-        font-size: 10px;
+        font-size: 12px;
     }
-    .account-heading h2 {
+    .account-heading h1 {
         font-size: 20px;
     }
     .person-card {
@@ -1887,7 +1806,7 @@
 }
 
 /* Receipt workspace */
-.receipt-page-heading h2,
+.receipt-page-heading h1,
 .receipt-detail-header h3,
 .receipt-attach-modal h3 {
     text-wrap: balance;
@@ -1957,12 +1876,12 @@
     border-radius: 10px;
     background: rgb(var(--gray-100));
     color: rgb(var(--gray-500));
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
 }
 .receipt-steps li.done > span {
-    background: #ecfdf5;
-    color: #047857;
+    background: rgb(var(--emerald-50, 236 253 245));
+    color: rgb(var(--emerald-700, 4 120 87));
 }
 .receipt-steps li div {
     display: grid;
@@ -1973,7 +1892,7 @@
 }
 .receipt-steps small {
     color: rgb(var(--gray-500));
-    font-size: 10px;
+    font-size: 12px;
     text-wrap: pretty;
 }
 .receipt-kpis {
@@ -1994,7 +1913,11 @@
 }
 .receipt-kpis > div.attention {
     border-color: rgb(245 158 11 / 24%);
-    background: color-mix(in srgb, rgb(var(--surface)) 94%, #fff7ed);
+    background: color-mix(
+        in srgb,
+        rgb(var(--surface)) 94%,
+        rgb(var(--orange-50, 255 247 237))
+    );
 }
 .receipt-kpis p {
     display: grid;
@@ -2044,7 +1967,7 @@
 }
 .receipt-document-list > header small {
     color: rgb(var(--gray-400));
-    font-size: 9px;
+    font-size: 12px;
 }
 .receipt-document-list h3 {
     margin-top: 3px;
@@ -2111,7 +2034,7 @@
 }
 .document-copy > small {
     color: rgb(var(--gray-500));
-    font-size: 11px;
+    font-size: 12px;
 }
 .document-status {
     width: max-content;
@@ -2120,17 +2043,17 @@
     border-radius: 999px;
     background: rgb(var(--gray-100));
     color: rgb(var(--gray-600));
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 800;
     text-transform: uppercase;
 }
 .document-status.completed {
-    background: #ecfdf5;
-    color: #047857;
+    background: rgb(var(--emerald-50, 236 253 245));
+    color: rgb(var(--emerald-700, 4 120 87));
 }
 .document-status.failed {
-    background: #fff1f2;
-    color: #be123c;
+    background: rgb(var(--rose-50, 255 241 242));
+    color: rgb(var(--rose-700, 190 18 60));
 }
 .receipt-document-item > b {
     font-size: 12px;
@@ -2185,7 +2108,7 @@
 }
 .receipt-review-progress small {
     color: rgb(var(--gray-500));
-    font-size: 10px;
+    font-size: 12px;
 }
 .receipt-progress-track {
     height: 6px;
@@ -2197,7 +2120,7 @@
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: #10b981;
+    background: rgb(var(--emerald-500, 16 185 129));
     transition-property: width;
     transition-duration: 260ms;
     transition-timing-function: ease-out;
@@ -2226,7 +2149,7 @@
     border-radius: 999px;
     background: rgb(var(--gray-100));
     color: rgb(var(--gray-500));
-    font-size: 9px;
+    font-size: 12px;
     font-variant-numeric: tabular-nums;
 }
 .receipt-line-toolbar .segmented-control button.active span {
@@ -2235,7 +2158,7 @@
 }
 .receipt-line-toolbar > small {
     color: rgb(var(--gray-400));
-    font-size: 10px;
+    font-size: 12px;
 }
 .receipt-detail-actions,
 .line-link-actions {
@@ -2257,9 +2180,9 @@
     cursor: pointer;
 }
 .icon-danger-button:hover {
-    border-color: #fecdd3;
-    background: #fff1f2;
-    color: #be123c;
+    border-color: rgb(var(--rose-200, 254 205 211));
+    background: rgb(var(--rose-50, 255 241 242));
+    color: rgb(var(--rose-700, 190 18 60));
 }
 .receipt-lines-heading,
 .receipt-line-card {
@@ -2271,7 +2194,7 @@
 .receipt-lines-heading {
     padding: 18px 14px 8px;
     color: rgb(var(--gray-400));
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -2309,7 +2232,7 @@
     align-items: center;
     gap: 7px;
     color: rgb(var(--gray-500));
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
 }
 .receipt-line-route time span {
@@ -2317,7 +2240,7 @@
     border-radius: 7px;
     background: rgb(var(--gray-100));
     color: rgb(var(--gray-500));
-    font-size: 8px;
+    font-size: 11px;
     letter-spacing: 0.04em;
     text-transform: uppercase;
 }
@@ -2354,7 +2277,7 @@
 .match-summary small {
     overflow: hidden;
     color: rgb(var(--gray-500));
-    font-size: 10px;
+    font-size: 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -2363,12 +2286,12 @@
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: #f59e0b;
-    box-shadow: 0 0 0 4px #fffbeb;
+    background: rgb(var(--amber-500, 245 158 11));
+    box-shadow: 0 0 0 4px rgb(var(--amber-50, 255 251 235));
 }
 .match-summary.confirmed .match-status-dot {
-    background: #10b981;
-    box-shadow: 0 0 0 4px #ecfdf5;
+    background: rgb(var(--emerald-500, 16 185 129));
+    box-shadow: 0 0 0 4px rgb(var(--emerald-50, 236 253 245));
 }
 .match-summary.unmatched .match-status-dot {
     background: rgb(var(--gray-300));
@@ -2381,7 +2304,7 @@
     border-radius: 10px;
     background: rgb(var(--surface));
     color: inherit;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 800;
     cursor: pointer;
     transition-property: transform, border-color, background-color, color;
@@ -2394,6 +2317,15 @@
     color: white;
 }
 .compact-action.primary:hover {
+    background: rgb(var(--accent-600));
+}
+/* En sombre, accent-500 sous texte blanc ne donne que 3,7:1 : teinte plus profonde (≥ 5:1). */
+:root[data-theme="dark"] .compact-action.primary {
+    border-color: rgb(var(--action-hover));
+    background: rgb(var(--action-hover));
+}
+:root[data-theme="dark"] .compact-action.primary:hover {
+    border-color: rgb(var(--accent-600));
     background: rgb(var(--accent-600));
 }
 .receipt-filter-empty {
@@ -2410,11 +2342,11 @@
 .receipt-filter-empty p {
     margin-top: 3px;
     color: rgb(var(--gray-500));
-    font-size: 11px;
+    font-size: 12px;
 }
 .compact-action.success {
-    border-color: #a7f3d0;
-    color: #047857;
+    border-color: rgb(var(--emerald-200, 167 243 208));
+    color: rgb(var(--emerald-700, 4 120 87));
 }
 .receipt-detail-empty,
 .receipt-empty-state {
@@ -2479,7 +2411,7 @@
 }
 .source-line-card small {
     color: rgb(var(--accent-600));
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.06em;
 }
@@ -2515,7 +2447,7 @@
 .candidate-help {
     margin: 7px 3px 14px;
     color: rgb(var(--gray-400));
-    font-size: 10px;
+    font-size: 12px;
 }
 .candidate-loading {
     display: grid;
@@ -2561,7 +2493,7 @@
     border-radius: 9px;
     background: rgb(var(--gray-100));
     color: rgb(var(--gray-500));
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
 }
 .candidate-copy {
@@ -2575,7 +2507,7 @@
 .candidate-copy small {
     overflow: hidden;
     color: rgb(var(--gray-500));
-    font-size: 10px;
+    font-size: 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -2591,22 +2523,22 @@
     text-align: center;
 }
 .candidate-score strong {
-    font-size: 11px;
+    font-size: 12px;
 }
 .candidate-score small {
     color: rgb(var(--gray-500));
-    font-size: 8px;
+    font-size: 12px;
 }
 .candidate-score.strong {
-    background: #ecfdf5;
-    color: #047857;
+    background: rgb(var(--emerald-50, 236 253 245));
+    color: rgb(var(--emerald-700, 4 120 87));
 }
 .candidate-score.strong small {
-    color: #059669;
+    color: rgb(var(--emerald-700, 4 120 87));
 }
 .candidate-select {
     color: rgb(var(--accent-600));
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 800;
     text-align: right;
 }
@@ -2629,7 +2561,7 @@
 .create-expense-footer small {
     max-width: 430px;
     color: rgb(var(--gray-500));
-    font-size: 10px;
+    font-size: 12px;
     text-wrap: pretty;
 }
 .create-expense-button {
@@ -2745,7 +2677,7 @@
     .fiscal-field-label {
         display: block;
         flex-basis: 100%;
-        font-size: 10px;
+        font-size: 12px;
         color: rgb(var(--gray-500));
     }
 }

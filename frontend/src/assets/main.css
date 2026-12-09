@@ -9,7 +9,8 @@
     --gray-100: 241 239 239;
     --gray-200: 226 222 223;
     --gray-300: 204 198 200;
-    --gray-400: 151 143 146;
+    /* Trait discret : bordures de contrôles (≥ 3:1) ; ≈ 4,8:1 sur blanc, donc lisible en texte secondaire. */
+    --gray-400: 120 112 115;
     --gray-500: 111 103 106;
     --gray-600: 82 75 77;
     --gray-700: 57 51 53;
@@ -26,6 +27,25 @@
     --accent-700: 148 17 64;
     --accent-800: 122 19 57;
     --accent-900: 102 20 52;
+    /* Teintes des pastilles d'icônes (trajet, télétravail, péage). */
+    --tone-blue: 66 116 204;
+    --tone-mint: 38 128 99;
+    --tone-peach: 150 101 36;
+    /* Canevas derrière le menu et la zone principale (bureau). */
+    --canvas: 222 217 218;
+    /* Encre et lie-de-vin des cartes signature : identiques dans les deux thèmes, texte blanc dessus. */
+    --brand-ink: 24 20 22;
+    --brand-wine: 91 23 47;
+    /* Survol de l'action principale (framboise profond), texte blanc dans les deux thèmes. */
+    --action-hover: 181 20 76;
+}
+/* Alias en couleur complète, utilisés par les écrans Justificatifs. Calculés sur <html>, ils suivent donc
+   les valeurs du thème actif. */
+:root {
+    --border-color: rgb(var(--gray-200));
+    --text-muted: rgb(var(--gray-500));
+    --surface-muted: rgb(var(--gray-50));
+    --accent: rgb(var(--accent-500));
 }
 :root[data-theme="dark"] {
     color-scheme: dark;
@@ -51,6 +71,10 @@
     --accent-700: 247 111 160;
     --accent-800: 250 145 181;
     --accent-900: 253 184 205;
+    --tone-blue: 125 168 240;
+    --tone-mint: 92 196 160;
+    --tone-peach: 222 170 100;
+    --canvas: 8 7 7;
 }
 @layer base {
     body {
@@ -84,6 +108,7 @@
         color: rgb(var(--gray-900));
         background-color: rgb(var(--surface));
     }
+    h1,
     h2 {
         letter-spacing: -0.035em;
     }
@@ -105,7 +130,7 @@
         overflow: hidden;
         padding: 20px;
         gap: 10px;
-        background: #ded9da;
+        background: rgb(var(--canvas));
     }
     .app-sidebar {
         width: 236px;
@@ -129,7 +154,7 @@
     }
     .brand small {
         display: block;
-        font-size: 8px;
+        font-size: 11px;
         letter-spacing: 1.5px;
         color: rgb(var(--gray-500));
         margin-top: 3px;
@@ -146,7 +171,7 @@
         box-shadow: inset 0 0 0 5px rgb(var(--surface) / 0.08);
     }
     .nav-caption {
-        font-size: 10px;
+        font-size: 11px;
         letter-spacing: 1.5px;
         color: rgb(var(--gray-500));
         margin: 12px 12px;
@@ -211,7 +236,11 @@
         border-radius: 18px;
         padding: 20px;
         margin-bottom: 16px;
-        background: linear-gradient(145deg, #181416, #5b172f);
+        background: linear-gradient(
+            145deg,
+            rgb(var(--brand-ink)),
+            rgb(var(--brand-wine))
+        );
         color: white;
     }
     .app-main {
@@ -263,18 +292,6 @@
         top: 20px;
         font-size: 26px;
     }
-    .page-heading {
-        margin-bottom: 24px;
-    }
-    .page-heading h2 {
-        font-size: clamp(24px, 3vw, 32px);
-        font-weight: 600;
-    }
-    .page-heading p {
-        color: rgb(var(--gray-500));
-        font-size: 13px;
-        margin-top: 6px;
-    }
     .metric-card {
         background: rgb(var(--surface));
         border: 1px solid rgb(var(--gray-200));
@@ -294,7 +311,11 @@
         color: rgb(var(--gray-500));
     }
     .metric-card.featured {
-        background: linear-gradient(145deg, #171416, #59172f);
+        background: linear-gradient(
+            145deg,
+            rgb(var(--brand-ink)),
+            rgb(var(--brand-wine))
+        );
         color: #fff;
         border-color: transparent;
     }
@@ -337,103 +358,147 @@
     *::after {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+    }
+    /* Les indicateurs de chargement restent visibles et tournent lentement : ils portent une information. */
+    .animate-spin {
+        animation-duration: 1.5s !important;
+        animation-iteration-count: infinite !important;
     }
 }
 
 :root[data-theme="dark"] {
-    --blue-50: rgb(17 27 40);
-    --blue-100: rgb(23 37 55);
-    --blue-200: rgb(33 54 79);
-    --blue-300: rgb(83 134 198);
-    --blue-400: rgb(99 160 236);
-    --blue-500: rgb(94 151 223);
-    --blue-700: rgb(99 160 236);
-    --blue-800: rgb(104 168 248);
-    --blue-900: rgb(104 168 248);
-    --emerald-50: rgb(14 33 26);
-    --emerald-100: rgb(20 46 35);
-    --emerald-200: rgb(29 67 51);
-    --emerald-300: rgb(72 166 128);
-    --emerald-400: rgb(86 198 152);
-    --emerald-500: rgb(81 187 144);
-    --emerald-700: rgb(86 198 152);
-    --emerald-800: rgb(90 208 160);
-    --emerald-900: rgb(90 208 160);
-    --amber-50: rgb(38 30 13);
-    --amber-100: rgb(52 41 17);
-    --amber-200: rgb(76 60 25);
-    --amber-300: rgb(190 150 63);
-    --amber-400: rgb(226 178 75);
-    --amber-500: rgb(214 168 71);
-    --amber-700: rgb(226 178 75);
-    --amber-800: rgb(238 187 79);
-    --amber-900: rgb(238 187 79);
-    --orange-50: rgb(39 25 15);
-    --orange-100: rgb(53 35 20);
-    --orange-200: rgb(77 50 29);
-    --orange-300: rgb(193 126 73);
-    --orange-400: rgb(229 149 86);
-    --orange-500: rgb(217 141 82);
-    --orange-700: rgb(229 149 86);
-    --orange-800: rgb(241 157 91);
-    --orange-900: rgb(241 157 91);
-    --rose-50: rgb(39 22 26);
-    --rose-100: rgb(53 30 36);
-    --rose-200: rgb(77 43 52);
-    --rose-300: rgb(193 108 131);
-    --rose-400: rgb(229 128 156);
-    --rose-500: rgb(217 122 148);
-    --rose-700: rgb(229 128 156);
-    --rose-800: rgb(241 135 164);
-    --rose-900: rgb(241 135 164);
-    --red-50: rgb(39 22 22);
-    --red-100: rgb(54 30 30);
-    --red-200: rgb(79 44 44);
-    --red-300: rgb(197 110 110);
-    --red-400: rgb(234 131 131);
-    --red-500: rgb(221 124 124);
-    --red-700: rgb(234 131 131);
-    --red-800: rgb(246 138 138);
-    --red-900: rgb(246 138 138);
-    --green-50: rgb(18 33 22);
-    --green-100: rgb(25 46 30);
-    --green-200: rgb(36 67 44);
-    --green-300: rgb(91 167 110);
-    --green-400: rgb(108 199 131);
-    --green-500: rgb(103 188 124);
-    --green-700: rgb(108 199 131);
-    --green-800: rgb(114 209 138);
-    --green-900: rgb(114 209 138);
-    --purple-50: rgb(31 26 39);
-    --purple-100: rgb(42 35 53);
-    --purple-200: rgb(61 51 77);
-    --purple-300: rgb(154 128 194);
-    --purple-400: rgb(182 152 230);
-    --purple-500: rgb(173 144 218);
-    --purple-700: rgb(182 152 230);
-    --purple-800: rgb(192 160 242);
-    --purple-900: rgb(192 160 242);
-    --yellow-50: rgb(36 32 16);
-    --yellow-100: rgb(50 44 22);
-    --yellow-200: rgb(72 64 31);
-    --yellow-300: rgb(180 160 78);
-    --yellow-400: rgb(214 190 93);
-    --yellow-500: rgb(202 180 88);
-    --yellow-700: rgb(214 190 93);
-    --yellow-800: rgb(225 200 98);
-    --yellow-900: rgb(225 200 98);
-    --teal-50: rgb(15 33 31);
-    --teal-100: rgb(21 45 42);
-    --teal-200: rgb(30 66 61);
-    --teal-300: rgb(76 164 154);
-    --teal-400: rgb(90 195 182);
-    --teal-500: rgb(86 184 173);
-    --teal-700: rgb(90 195 182);
-    --teal-800: rgb(95 205 192);
-    --teal-900: rgb(95 205 192);
+    /* Teintes en triplets RGB (opacité Tailwind possible). 600 = lisible comme texte sur fond sombre ;
+       950 = la plus claire, comme les autres nuances hautes. */
+    --blue-50: 17 27 40;
+    --blue-100: 23 37 55;
+    --blue-200: 33 54 79;
+    --blue-300: 83 134 198;
+    --blue-400: 99 160 236;
+    --blue-500: 94 151 223;
+    --blue-600: 99 160 236;
+    --blue-700: 99 160 236;
+    --blue-800: 104 168 248;
+    --blue-900: 104 168 248;
+    --blue-950: 104 168 248;
+    --emerald-50: 14 33 26;
+    --emerald-100: 20 46 35;
+    --emerald-200: 29 67 51;
+    --emerald-300: 72 166 128;
+    --emerald-400: 86 198 152;
+    --emerald-500: 81 187 144;
+    --emerald-600: 86 198 152;
+    --emerald-700: 86 198 152;
+    --emerald-800: 90 208 160;
+    --emerald-900: 90 208 160;
+    --emerald-950: 90 208 160;
+    --amber-50: 38 30 13;
+    --amber-100: 52 41 17;
+    --amber-200: 76 60 25;
+    --amber-300: 190 150 63;
+    --amber-400: 226 178 75;
+    --amber-500: 214 168 71;
+    --amber-600: 226 178 75;
+    --amber-700: 226 178 75;
+    --amber-800: 238 187 79;
+    --amber-900: 238 187 79;
+    --amber-950: 238 187 79;
+    --orange-50: 39 25 15;
+    --orange-100: 53 35 20;
+    --orange-200: 77 50 29;
+    --orange-300: 193 126 73;
+    --orange-400: 229 149 86;
+    --orange-500: 217 141 82;
+    --orange-600: 229 149 86;
+    --orange-700: 229 149 86;
+    --orange-800: 241 157 91;
+    --orange-900: 241 157 91;
+    --orange-950: 241 157 91;
+    --rose-50: 39 22 26;
+    --rose-100: 53 30 36;
+    --rose-200: 77 43 52;
+    --rose-300: 193 108 131;
+    --rose-400: 229 128 156;
+    --rose-500: 217 122 148;
+    --rose-600: 229 128 156;
+    --rose-700: 229 128 156;
+    --rose-800: 241 135 164;
+    --rose-900: 241 135 164;
+    --rose-950: 241 135 164;
+    --red-50: 39 22 22;
+    --red-100: 54 30 30;
+    --red-200: 79 44 44;
+    --red-300: 197 110 110;
+    --red-400: 234 131 131;
+    --red-500: 221 124 124;
+    --red-600: 234 131 131;
+    --red-700: 234 131 131;
+    --red-800: 246 138 138;
+    --red-900: 246 138 138;
+    --red-950: 246 138 138;
+    --green-50: 18 33 22;
+    --green-100: 25 46 30;
+    --green-200: 36 67 44;
+    --green-300: 91 167 110;
+    --green-400: 108 199 131;
+    --green-500: 103 188 124;
+    --green-600: 108 199 131;
+    --green-700: 108 199 131;
+    --green-800: 114 209 138;
+    --green-900: 114 209 138;
+    --green-950: 114 209 138;
+    --purple-50: 31 26 39;
+    --purple-100: 42 35 53;
+    --purple-200: 61 51 77;
+    --purple-300: 154 128 194;
+    --purple-400: 182 152 230;
+    --purple-500: 173 144 218;
+    --purple-600: 182 152 230;
+    --purple-700: 182 152 230;
+    --purple-800: 192 160 242;
+    --purple-900: 192 160 242;
+    --purple-950: 192 160 242;
+    --yellow-50: 36 32 16;
+    --yellow-100: 50 44 22;
+    --yellow-200: 72 64 31;
+    --yellow-300: 180 160 78;
+    --yellow-400: 214 190 93;
+    --yellow-500: 202 180 88;
+    --yellow-600: 214 190 93;
+    --yellow-700: 214 190 93;
+    --yellow-800: 225 200 98;
+    --yellow-900: 225 200 98;
+    --yellow-950: 225 200 98;
+    --teal-50: 15 33 31;
+    --teal-100: 21 45 42;
+    --teal-200: 30 66 61;
+    --teal-300: 76 164 154;
+    --teal-400: 90 195 182;
+    --teal-500: 86 184 173;
+    --teal-600: 90 195 182;
+    --teal-700: 90 195 182;
+    --teal-800: 95 205 192;
+    --teal-900: 95 205 192;
+    --teal-950: 95 205 192;
 }
+/* Encre inversée (toasts, pastilles) : en sombre, fond clair et texte sombre, comme le menu actif. */
 :root[data-theme="dark"] .bg-gray-900.text-white {
-    background-color: #253e31;
+    color: rgb(var(--surface));
+}
+/* Fonds saturés sous texte blanc : en sombre, les nuances 500–700 deviennent claires pour servir de texte ;
+   ces boutons et pastilles gardent donc une teinte foncée fixe (texte blanc ≥ 4,5:1). */
+:root[data-theme="dark"] .bg-red-600,
+:root[data-theme="dark"] .hover\:bg-red-700:hover {
+    background-color: rgb(185 28 28);
+}
+:root[data-theme="dark"] .bg-emerald-600,
+:root[data-theme="dark"] .hover\:bg-emerald-500:hover {
+    background-color: rgb(4 120 87);
+}
+:root[data-theme="dark"] .bg-blue-600,
+:root[data-theme="dark"] .hover\:bg-blue-700:hover {
+    background-color: rgb(29 78 216);
 }
 
 @media (max-width: 639px) {
@@ -523,11 +588,12 @@
 .auth-card button[type="submit"] {
     min-height: 46px;
     border-radius: 12px;
-    background: #171416;
-    color: #fff;
+    background: rgb(var(--gray-900));
+    color: rgb(var(--surface));
 }
-.auth-card button[type="submit"]:hover {
-    background: rgb(var(--accent-600));
+.auth-card button[type="submit"]:hover:not(:disabled) {
+    background: rgb(var(--action-hover));
+    color: #fff;
 }
 .pricing-page > div {
     position: relative;
@@ -549,25 +615,79 @@
     border-radius: 11px;
     border-color: rgb(var(--gray-200));
 }
+/* Garde le chevron du plugin de formulaires : sans lui, rien n'indique une liste déroulante. */
 .trip-filter-select {
-    appearance: none;
-    -webkit-appearance: none;
     min-height: 40px;
-    padding-right: 14px !important;
-    background-image: none !important;
     background-color: rgb(var(--surface));
     cursor: pointer;
 }
+.trips-back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    color: rgb(var(--gray-600));
+}
+.trips-back-link:hover {
+    background: rgb(var(--gray-100));
+    color: rgb(var(--gray-900));
+}
+/* Chiffres de la page Trajets (DESIGN.md : petite carte de synthèse, chiffres tabulaires). */
+.trip-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.trip-stats > div {
+    padding: 16px 18px;
+    border: 1px solid rgb(var(--gray-200));
+    border-radius: 16px;
+    background: rgb(var(--surface));
+}
+.trip-stats dt {
+    font-size: 12px;
+    font-weight: 500;
+    color: rgb(var(--gray-500));
+}
+.trip-stats dd {
+    margin-top: 4px;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: rgb(var(--gray-900));
+    font-variant-numeric: tabular-nums;
+}
+@media (max-width: 639px) {
+    .trip-stats {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+    .trip-stats > div {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding: 12px 16px;
+    }
+    .trip-stats dd {
+        margin-top: 0;
+        font-size: 20px;
+    }
+}
+/* Pages anciennes : leurs boutons bg-indigo-600 reprennent les couleurs de fond et de texte de .primary-action. */
 .admin-workspace .bg-indigo-600,
 .settings-workspace .bg-indigo-600,
 .pricing-page .bg-indigo-600 {
-    background: #171416;
-    color: #fff;
+    background: rgb(var(--gray-900));
+    color: rgb(var(--surface));
 }
-.admin-workspace .bg-indigo-600:hover,
-.settings-workspace .bg-indigo-600:hover,
-.pricing-page .bg-indigo-600:hover {
-    background: rgb(var(--accent-600));
+.admin-workspace .bg-indigo-600:hover:not(:disabled),
+.settings-workspace .bg-indigo-600:hover:not(:disabled),
+.pricing-page .bg-indigo-600:hover:not(:disabled) {
+    background: rgb(var(--action-hover));
+    color: #fff;
 }
 
 @media (max-width: 1023px) {
@@ -589,4 +709,54 @@
     .auth-card {
         padding: 28px 22px;
     }
+}
+
+/* Champs de formulaire (hors couches Tailwind : passe après @tailwindcss/forms et les utilitaires).
+   Contour en trait discret ≥ 3:1 (WCAG 1.4.11), sauf champs volontairement sans bordure ou en erreur. */
+:is(
+    input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="file"],
+        [type="hidden"],
+        [type="color"]
+    ),
+    select,
+    textarea
+):not(
+    .border-0,
+    .border-none,
+    .border-transparent,
+    [class*="border-red"],
+    [class*="border-rose"],
+    [aria-invalid="true"]
+) {
+    border-color: rgb(var(--gray-400));
+}
+/* Un seul indicateur de focus : le contour framboise global, à la place de l'anneau bleu du plugin
+   et des focus:outline-none / focus:ring-* posés dans les pages. :focus:focus-visible donne la
+   spécificité nécessaire pour passer devant ces utilitaires. */
+:is(input, select, textarea):focus:focus-visible {
+    outline: 2px solid rgb(var(--accent-400));
+    outline-offset: 2px;
+    box-shadow: none;
+    border-color: rgb(var(--accent-500));
+}
+/* Cases à cocher et boutons radio du plugin : fond et contour du thème (blancs en dur sinon). */
+[type="checkbox"],
+[type="radio"] {
+    background-color: rgb(var(--surface));
+    border-color: rgb(var(--gray-400));
+}
+/* Pastille des interrupteurs : toujours blanche, sur piste foncée ou grise dans les deux thèmes. */
+.switch-knob {
+    background-color: #fff;
+}
+
+/* Champs masqués visuellement (fichier, interrupteur en `sr-only`) : le contour de focus
+   passe sur leur habillage visible (WCAG 2.4.7). */
+.has-focus-ring:has(:focus-visible) {
+    outline: 2px solid rgb(var(--accent-400));
+    outline-offset: 3px;
 }

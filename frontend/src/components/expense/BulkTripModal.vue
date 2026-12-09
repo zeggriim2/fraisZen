@@ -3,30 +3,28 @@
     <template #title>Trajets récurrents</template>
     <template #subtitle>Vos habitudes, planifiées en quelques instants.</template>
 
-    <div ref="stepHeading" tabindex="-1" class="workflow-steps" aria-label="Étapes de création"><span v-for="(label,index) in ['Votre rythme','Votre trajet','Vérification']" :key="label" :class="{active:step === index + 1, complete:step > index + 1}" :aria-current="step === index + 1 ? 'step' : undefined"><b>{{ step > index + 1 ? '✓' : index + 1 }}</b>{{ label }}</span></div>
+    <div ref="stepHeading" tabindex="-1" class="workflow-steps" aria-label="Étapes de création"><span v-for="(label,index) in ['Votre rythme','Votre trajet','Vérification']" :key="label" :class="{active:step === index + 1, complete:step > index + 1}" :aria-current="step === index + 1 ? 'step' : undefined"><b aria-hidden="true">{{ step > index + 1 ? '✓' : index + 1 }}</b><span class="sr-only">Étape {{ index + 1 }}{{ step > index + 1 ? ', terminée' : '' }} : </span>{{ label }}</span></div>
     <div class="recurring-form space-y-5">
 
         <!-- Étape 1 : plage de dates -->
         <section v-show="step === 1">
           <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">1. Période</h3>
           <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-gray-500 mb-1">Du</label>
-              <input v-model="form.from" type="date" :max="form.to"
+            <FormField label="Du" label-class="block text-xs text-gray-600 mb-1" v-slot="{ id }">
+              <input :id="id" v-model="form.from" type="date" :max="form.to"
                 class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" />
-            </div>
-            <div>
-              <label class="block text-xs text-gray-500 mb-1">Au</label>
-              <input v-model="form.to" type="date" :min="form.from"
+            </FormField>
+            <FormField label="Au" label-class="block text-xs text-gray-600 mb-1" v-slot="{ id }">
+              <input :id="id" v-model="form.to" type="date" :min="form.from"
                 class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" />
-            </div>
+            </FormField>
           </div>
         </section>
 
         <!-- Étape 2 : jours de la semaine -->
         <section v-show="step === 1">
-          <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">2. Jours travaillés</h3>
-          <div class="flex gap-2 flex-wrap">
+          <h3 :id="`${uid}-days`" class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">2. Jours travaillés</h3>
+          <div class="flex gap-2 flex-wrap" role="group" :aria-labelledby="`${uid}-days`">
             <button v-for="d in weekDays" :key="d.value"
               type="button"
               :aria-pressed="form.weekDays.includes(d.value)"
@@ -53,57 +51,51 @@
             Chargement des trajets favoris…
           </div>
 
-          <div v-else-if="favoriteRoutes.length" class="mb-3">
-            <label class="block text-xs text-gray-500 mb-1">Trajet favori</label>
-            <select v-model="selectedRouteId"
+          <FormField v-else-if="favoriteRoutes.length" class="mb-3" label="Trajet favori" label-class="block text-xs text-gray-600 mb-1" v-slot="{ id }">
+            <select :id="id" v-model="selectedRouteId"
               @change="applyFavoriteRoute"
               class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
               <option value="">— Saisie manuelle —</option>
               <option v-for="r in favoriteRoutes" :key="r.id" :value="r.id">
-                {{ r.name }} ({{ r.roundTrip ? 'A/R' : 'simple' }} · {{ r.vehicleType === 'car' ? '🚗' : r.vehicleType === 'motorcycle' ? '🏍️' : '🛵' }})
+                {{ r.name }} ({{ r.roundTrip ? 'A/R' : 'simple' }} · {{ r.vehicleType === 'car' ? 'voiture' : r.vehicleType === 'motorcycle' ? 'moto' : 'scooter' }})
               </option>
             </select>
-          </div>
+          </FormField>
 
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-gray-500 mb-1">Départ</label>
-              <input v-model="form.departure" type="text" placeholder="ex : Paris 13e"
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <FormField label="Départ" label-class="block text-xs text-gray-600 mb-1" v-slot="{ id }">
+              <input :id="id" v-model="form.departure" type="text" placeholder="ex : Paris 13e"
                 class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" />
-            </div>
-            <div>
-              <label class="block text-xs text-gray-500 mb-1">Arrivée</label>
-              <input v-model="form.arrival" type="text" placeholder="ex : La Défense"
+            </FormField>
+            <FormField label="Arrivée" label-class="block text-xs text-gray-600 mb-1" v-slot="{ id }">
+              <input :id="id" v-model="form.arrival" type="text" placeholder="ex : La Défense"
                 class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" />
-            </div>
+            </FormField>
           </div>
 
           <div class="grid grid-cols-2 gap-3 mt-3">
-            <div>
-              <label class="block text-xs text-gray-500 mb-1">Distance (km)</label>
-              <input v-model.number="form.distanceKm" type="number" min="0.1" step="0.1" placeholder="ex : 18"
+            <FormField label="Distance (km)" label-class="block text-xs text-gray-600 mb-1" v-slot="{ id }">
+              <input :id="id" v-model.number="form.distanceKm" type="number" min="0.1" step="0.1" placeholder="ex : 18"
                 class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" />
-            </div>
-            <div>
-              <label class="block text-xs text-gray-500 mb-1">Véhicule</label>
-              <select v-model="form.vehicleType"
+            </FormField>
+            <FormField label="Véhicule" label-class="block text-xs text-gray-600 mb-1" v-slot="{ id }">
+              <select :id="id" v-model="form.vehicleType"
                 class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
                 <option value="car">Voiture</option>
                 <option value="motorcycle">Moto</option>
                 <option value="moped">Scooter</option>
               </select>
-            </div>
+            </FormField>
           </div>
 
           <div class="grid grid-cols-2 gap-3 mt-3">
-            <div>
-              <label class="block text-xs text-gray-500 mb-1">CV fiscal</label>
-              <select v-model="form.vehiclePower"
+            <FormField label="CV fiscal" label-class="block text-xs text-gray-600 mb-1" v-slot="{ id }">
+              <select :id="id" v-model="form.vehiclePower"
                 class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
                 <option :value="null">—</option>
                 <option v-for="p in [3,4,5,6,7]" :key="p" :value="p">{{ p }} CV</option>
               </select>
-            </div>
+            </FormField>
             <div class="flex items-end pb-0.5">
               <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
                 <input v-model="form.roundTrip" type="checkbox"
@@ -148,18 +140,18 @@
           </p>
         </section>
 
-        <p v-if="error" class="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">{{ error }}</p>
+        <FormError :message="error" />
 
     </div>
 
     <template #footer>
       <div class="flex items-center justify-between gap-3">
-        <button @click="step > 1 ? step-- : $emit('close')"
+        <button type="button" @click="step > 1 ? step-- : $emit('close')"
           class="px-4 py-2 text-sm text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-          {{ step > 1 ? '← Retour' : 'Annuler' }}
+          <span v-if="step > 1" aria-hidden="true">← </span>{{ step > 1 ? 'Retour' : 'Annuler' }}
         </button>
-        <button v-if="step < 3" class="primary-action" @click="step++" :disabled="step === 1 ? !previewDates.length : !canGenerate">Continuer →</button>
-        <button v-else @click="generate"
+        <button v-if="step < 3" type="button" class="primary-action" @click="step++" :disabled="step === 1 ? !previewDates.length : !canGenerate">Continuer <span aria-hidden="true">→</span></button>
+        <button v-else type="button" @click="generate"
           :disabled="!canGenerate || generating"
           class="flex items-center gap-2 px-5 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition-colors">
           <div v-if="generating" class="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></div>
@@ -171,12 +163,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, nextTick } from 'vue'
+import { ref, computed, watch, onMounted, nextTick, useId } from 'vue'
 import { expenseApi, getPublicHolidays } from '@/api/expenseApi'
 import { personApi } from '@/api/personApi'
 import type { FavoriteRoute } from '@/types'
 import ToggleField from '@/components/ui/ToggleField.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
+import FormField from '@/components/ui/FormField.vue'
+import FormError from '@/components/ui/FormError.vue'
 
 const props = defineProps<{
   personId: string
@@ -229,6 +223,7 @@ const favoriteRoutes = ref<FavoriteRoute[]>([])
 const loadingRoutes = ref(false)
 const generating = ref(false)
 const error = ref('')
+const uid = useId()
 
 // Public holidays for years spanning the range (may cross year boundary)
 const allHolidays = ref<Record<string, string>>({ ...props.publicHolidays })
