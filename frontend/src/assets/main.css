@@ -615,14 +615,24 @@
     border-radius: 11px;
     border-color: rgb(var(--gray-200));
 }
+/* Garde le chevron du plugin de formulaires : sans lui, rien n'indique une liste déroulante. */
 .trip-filter-select {
-    appearance: none;
-    -webkit-appearance: none;
     min-height: 40px;
-    padding-right: 14px !important;
-    background-image: none !important;
     background-color: rgb(var(--surface));
     cursor: pointer;
+}
+.trips-back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    color: rgb(var(--gray-600));
+}
+.trips-back-link:hover {
+    background: rgb(var(--gray-100));
+    color: rgb(var(--gray-900));
 }
 /* Pages anciennes : leurs boutons bg-indigo-600 reprennent les couleurs de fond et de texte de .primary-action. */
 .admin-workspace .bg-indigo-600,

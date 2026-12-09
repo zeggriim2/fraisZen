@@ -2,9 +2,11 @@
   <div class="workspace-page trips-workspace">
     <!-- Header -->
     <div class="workspace-title flex items-center gap-3 mb-6">
-      <router-link to="/summary" class="text-gray-400 hover:text-gray-600 text-lg leading-none">←</router-link>
+      <router-link to="/summary" class="trips-back-link" aria-label="Retour au récapitulatif">
+        <AppIcon name="chevron-left" />
+      </router-link>
       <h1 class="text-xl font-semibold text-gray-900">Détail des trajets</h1>
-      <span v-if="personStore.activePerson" class="text-sm text-gray-400">— {{ personStore.activePerson.fullName }}</span>
+      <span v-if="personStore.activePerson" class="text-sm text-gray-500">— {{ personStore.activePerson.fullName }}</span>
     </div>
 
     <div v-if="!personStore.activePerson" class="bg-amber-50 border border-amber-200 rounded-xl p-5 text-sm text-amber-700">
@@ -13,27 +15,30 @@
 
     <template v-else>
       <!-- Filtres -->
-      <div class="flex flex-wrap gap-3 mb-6">
-        <select v-model="selectedYear"
-          class="trip-filter-select rounded-lg border-gray-300 shadow-sm text-sm px-3 py-2">
-          <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
-        </select>
+      <div class="flex flex-wrap gap-3 mb-6" role="group" aria-label="Filtrer les trajets">
+        <FormField label="Année" :label-class="filterLabelClass" v-slot="{ id }">
+          <select :id="id" v-model="selectedYear" class="trip-filter-select rounded-lg shadow-sm text-sm pl-3 pr-9 py-2">
+            <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
+          </select>
+        </FormField>
 
-        <select v-model="selectedMonth"
-          class="trip-filter-select rounded-lg border-gray-300 shadow-sm text-sm px-3 py-2">
-          <option :value="0">Tous les mois</option>
-          <option v-for="(label, i) in MONTHS" :key="i + 1" :value="i + 1">{{ label }}</option>
-        </select>
+        <FormField label="Mois" :label-class="filterLabelClass" v-slot="{ id }">
+          <select :id="id" v-model="selectedMonth" class="trip-filter-select rounded-lg shadow-sm text-sm pl-3 pr-9 py-2">
+            <option :value="0">Tous les mois</option>
+            <option v-for="(label, i) in MONTHS" :key="i + 1" :value="i + 1">{{ label }}</option>
+          </select>
+        </FormField>
 
-        <select v-model="selectedCv"
-          class="trip-filter-select rounded-lg border-gray-300 shadow-sm text-sm px-3 py-2">
-          <option :value="0">Toutes puissances</option>
-          <option v-for="cv in [3, 4, 5, 6, 7]" :key="cv" :value="cv">{{ cv }} CV</option>
-        </select>
+        <FormField label="Puissance fiscale" :label-class="filterLabelClass" v-slot="{ id }">
+          <select :id="id" v-model="selectedCv" class="trip-filter-select rounded-lg shadow-sm text-sm pl-3 pr-9 py-2">
+            <option :value="0">Toutes puissances</option>
+            <option v-for="cv in [3, 4, 5, 6, 7]" :key="cv" :value="cv">{{ cv }} CV</option>
+          </select>
+        </FormField>
       </div>
 
       <!-- Stats rapides -->
-      <div class="grid grid-cols-3 gap-4 mb-6" v-if="filteredTrips.length">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6" v-if="filteredTrips.length">
         <div class="bg-blue-50 rounded-2xl p-4 border border-blue-100">
           <p class="text-xs text-blue-500 font-medium uppercase tracking-wide mb-1">Trajets</p>
           <p class="text-2xl font-bold text-blue-700">{{ filteredTrips.length }}</p>
@@ -53,50 +58,75 @@
         <div class="w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
       </div>
 
-      <!-- Tableau -->
+      <!-- Liste : cartes en mobile, tableau à partir de sm -->
       <div v-else-if="filteredTrips.length" class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        <ul class="sm:hidden divide-y divide-gray-100" aria-label="Trajets">
+          <li v-for="(t, i) in filteredTrips" :key="i" class="px-4 py-3">
+            <div class="flex items-baseline justify-between gap-3">
+              <span class="text-xs text-gray-500">{{ fmtDate(t.date) }}</span>
+              <span class="font-medium text-indigo-700 whitespace-nowrap">{{ fmt(t.deduction) }}</span>
+            </div>
+            <p class="mt-1 text-sm text-gray-700">
+              <template v-if="t.departure && t.arrival">{{ t.departure }} → {{ t.arrival }}</template>
+              <span v-else class="italic text-gray-500">{{ t.description ?? '—' }}</span>
+            </p>
+            <p class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-600">
+              <span>{{ fmtKm(t.distanceKm) }}</span>
+              <span>{{ fmtCv(t.vehiclePower) }}</span>
+              <span v-if="t.roundTrip">Aller-retour</span>
+            </p>
+          </li>
+        </ul>
+        <p class="sm:hidden px-4 py-3 border-t border-gray-100 bg-indigo-50 flex items-baseline justify-between gap-3 text-sm font-semibold text-gray-700">
+          <span>Total · {{ filteredTrips.length }} trajets · {{ fmtKm(totalKm) }}</span>
+          <span class="font-bold text-indigo-700 whitespace-nowrap">{{ fmt(totalDeduction) }}</span>
+        </p>
+
+        <div class="hidden sm:block overflow-x-auto">
         <table class="w-full text-sm">
+          <caption class="sr-only">Trajets {{ selectedYear }} et part de la déduction de chacun</caption>
           <thead>
             <tr class="border-b border-gray-100 bg-gray-50">
-              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500">Date</th>
-              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500">Trajet</th>
-              <th class="px-3 py-3 text-right text-xs font-semibold text-gray-500">Distance</th>
-              <th class="px-3 py-3 text-center text-xs font-semibold text-gray-500">CV</th>
-              <th class="px-3 py-3 text-center text-xs font-semibold text-gray-500">A/R</th>
-              <th class="px-5 py-3 text-right text-xs font-semibold text-gray-500">Déduction</th>
+              <th scope="col" class="px-5 py-3 text-left text-xs font-semibold text-gray-500">Date</th>
+              <th scope="col" class="px-5 py-3 text-left text-xs font-semibold text-gray-500">Trajet</th>
+              <th scope="col" class="px-3 py-3 text-right text-xs font-semibold text-gray-500">Distance</th>
+              <th scope="col" class="px-3 py-3 text-center text-xs font-semibold text-gray-500">CV</th>
+              <th scope="col" class="px-3 py-3 text-center text-xs font-semibold text-gray-500"><abbr title="Aller-retour">A/R</abbr></th>
+              <th scope="col" class="px-5 py-3 text-right text-xs font-semibold text-gray-500">Déduction</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-50">
             <tr v-for="(t, i) in filteredTrips" :key="i" class="hover:bg-gray-50 transition-colors">
-              <td class="px-5 py-3 text-gray-400 text-xs whitespace-nowrap">{{ fmtDate(t.date) }}</td>
+              <td class="px-5 py-3 text-gray-500 text-xs whitespace-nowrap">{{ fmtDate(t.date) }}</td>
               <td class="px-5 py-3 text-gray-700">
                 <span v-if="t.departure && t.arrival">{{ t.departure }} → {{ t.arrival }}</span>
-                <span v-else class="italic text-gray-400">{{ t.description ?? '—' }}</span>
+                <span v-else class="italic text-gray-500">{{ t.description ?? '—' }}</span>
               </td>
               <td class="px-3 py-3 text-right text-gray-600 whitespace-nowrap">{{ fmtKm(t.distanceKm) }}</td>
               <td class="px-3 py-3 text-center">
-                <span class="text-xs font-medium bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
-                  {{ t.vehiclePower ?? '—' }} CV
+                <span class="text-xs font-medium bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full whitespace-nowrap">
+                  {{ fmtCv(t.vehiclePower) }}
                 </span>
               </td>
               <td class="px-3 py-3 text-center">
-                <span v-if="t.roundTrip" class="text-xs font-medium bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full">A/R</span>
-                <span v-else class="text-gray-300 text-xs">—</span>
+                <span v-if="t.roundTrip" class="text-xs font-medium bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">A/R</span>
+                <span v-else class="text-gray-500 text-xs"><span aria-hidden="true">—</span><span class="sr-only">Aller simple</span></span>
               </td>
-              <td class="px-5 py-3 text-right font-medium text-indigo-600 whitespace-nowrap">
+              <td class="px-5 py-3 text-right font-medium text-indigo-700 whitespace-nowrap">
                 {{ fmt(t.deduction) }}
               </td>
             </tr>
           </tbody>
           <tfoot>
             <tr class="border-t-2 border-gray-200 bg-indigo-50">
-              <td colspan="2" class="px-5 py-3 text-sm font-semibold text-gray-700">Total ({{ filteredTrips.length }} trajets)</td>
-              <td class="px-3 py-3 text-right text-sm font-semibold text-gray-700">{{ fmtKm(totalKm) }}</td>
+              <th scope="row" colspan="2" class="px-5 py-3 text-left text-sm font-semibold text-gray-700">Total ({{ filteredTrips.length }} trajets)</th>
+              <td class="px-3 py-3 text-right text-sm font-semibold text-gray-700 whitespace-nowrap">{{ fmtKm(totalKm) }}</td>
               <td colspan="2"></td>
-              <td class="px-5 py-3 text-right text-sm font-bold text-indigo-700">{{ fmt(totalDeduction) }}</td>
+              <td class="px-5 py-3 text-right text-sm font-bold text-indigo-700 whitespace-nowrap">{{ fmt(totalDeduction) }}</td>
             </tr>
           </tfoot>
         </table>
+        </div>
       </div>
 
       <div v-else-if="loadError" role="alert" class="bg-white rounded-2xl border border-gray-200 p-12 text-center text-sm text-red-700">
@@ -119,6 +149,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import FormField from '@/components/ui/FormField.vue'
 import { usePersonStore } from '@/stores/personStore'
 import { expenseApi } from '@/api/expenseApi'
 import type { TripData } from '@/types'
@@ -162,6 +194,9 @@ const totalDeduction = computed(() => isFiltered.value
 const fmt = fmtEur
 const fmtKm = (km: number) => `${fmtNumber(km, 1)} km`
 const fmtDate = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR')
+// Cyclomoteur : pas de puissance fiscale dans le barème.
+const fmtCv = (cv: number | null) => (cv ? `${cv} CV` : '—')
+const filterLabelClass = 'block text-xs font-medium text-gray-600 mb-1'
 
 let requestId = 0
 async function load() {
