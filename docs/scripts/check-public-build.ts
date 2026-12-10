@@ -42,7 +42,11 @@ function main(distDir: string): number {
   }
   const paths = listFiles(distDir).map((file) => relative(distDir, file).split(sep).join('/'))
   const sitemapFile = join(distDir, 'sitemap.xml')
-  const sitemap = existsSync(sitemapFile) ? readFileSync(sitemapFile, 'utf8') : ''
+  if (!existsSync(sitemapFile)) {
+    console.error('sitemap.xml introuvable : impossible de vérifier les URLs publiées.')
+    return 1
+  }
+  const sitemap = readFileSync(sitemapFile, 'utf8')
 
   const badPaths = findForbiddenPaths(paths)
   const badUrls = findForbiddenSitemapUrls(sitemap)

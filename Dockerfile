@@ -107,6 +107,20 @@ COPY frontend/ ./
 # vite outDir is '../public/app' relative to /app/frontend → outputs to /app/public/app
 RUN npm run build
 
+# Docs builder (public user guide served under /aide/)
+FROM node:22-alpine AS docs_builder
+
+WORKDIR /app/docs
+
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+
+COPY docs/package*.json ./
+RUN npm ci --prefer-offline
+
+COPY docs/ ./
+# Node >= 22.18 is required to run .ts scripts natively; check:public fails if anything but the guide is in the output
+RUN node --version && npm run build:public && npm run check:public
+
 # Builder for the prod FrankenPHP image
 FROM frankenphp_base AS frankenphp_prod_builder
 
@@ -129,6 +143,8 @@ COPY --link src/ ./src/
 COPY --link templates/ ./templates/
 # inject pre-built Vue app (outDir: ../public/app relative to frontend/)
 COPY --from=frontend_builder /app/public/app ./public/app
+# inject pre-built public guide (served under /aide/)
+COPY --from=docs_builder /app/docs/.vitepress/dist ./public/aide
 
 RUN <<-EOF
 	mkdir -p var/cache var/log var/share
