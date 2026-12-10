@@ -1,7 +1,7 @@
 # Site de documentation FraisZen (VitePress)
 
 **Date** : 2026-12-10
-**Statut** : à valider
+**Statut** : validée
 
 ## Intention
 
