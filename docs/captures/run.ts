@@ -143,6 +143,9 @@ async function capture(browser: Browser, baseUrl: string, token: string, spec: C
     await settle(page)
     // Laisse finir les derniers rendus différés (icônes, fondus) avant la prise de vue.
     await page.waitForTimeout(600)
+    // Un 401/402 renvoie vers /login ou /pricing : sans cette garde, on photographierait la mauvaise page.
+    const landed = new URL(page.url()).pathname
+    if (landed !== spec.route) throw new Error(`capture ${spec.id} (${format}) : redirigé vers ${landed}`)
     await page.screenshot({
       path: join(outDir, `${spec.id}-${format}.png`),
       fullPage: false,
