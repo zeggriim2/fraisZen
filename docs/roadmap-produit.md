@@ -21,6 +21,24 @@ Faire évoluer FraisZen d'un outil de saisie et de calcul vers un assistant fisc
 | 11 | Rapprochement bancaire intelligent | Reconnaître les péages, parkings et repas dans un relevé puis proposer les dépenses correspondantes. |
 | 12 | Rappels personnalisés | Prévenir l'utilisateur des jours non renseignés, justificatifs manquants et dépenses restant à vérifier. |
 
+## État d'avancement (v1.6.0, 10 décembre 2026)
+
+| Priorité | Fonctionnalité | État | Suivi |
+| --- | --- | --- | --- |
+| 1 | Assistant de déclaration fiscale | Livré en partie (v1.3.0) : montants par personne, cases 1AK / 1BK, exports PDF et CSV. Le texte explicatif à joindre n'existe pas encore. | — |
+| 2 | Coffre-fort de justificatifs avec OCR | Livré (v1.3.0) : bibliothèque, OCR, détection des passages de péage, rapprochement avec les dépenses. | #53 (fermé) |
+| 3 | Contrôle de cohérence fiscale | À faire. | #116 |
+| 4 | Comparateur frais réels / abattement de 10 % | Version simple livrée (v1.5.0) : le salaire est saisi et gardé dans le navigateur. La version complète (salaires par employeur, remboursements) est prête sur la branche `feature/F6-alerte-frais-reels-potentiellement-avant`, non intégrée. | #66, #67, #73, #118 |
+| 5 | Gestion complète des véhicules | À faire : spec approuvée (`docs/superpowers/specs/2026-05-04-multi-vehicle-design.md`). Le véhicule est encore saisi à chaque trajet ou mémorisé dans un trajet favori. | #117 |
+| 6 | Automatisation du calendrier | Livré en partie : ajout groupé de trajets, copie d'une journée en mode pinceau (v1.6.0, week-ends et jours fériés exclus du glisser). Les semaines types et les congés restent à faire. | — |
+| 7 | Nouvelles catégories de frais réels | À faire (le parking existe déjà). | #121 |
+| 8 | Clôture annuelle guidée | Code prêt sur la branche `aos/fraiszen-F6-T3`, sans PR. Il dépend de la branche F6. | #68 |
+| 9 | Application mobile progressive | À faire. | #120 |
+| 10 | Espace foyer partagé | À faire. Un compte gère déjà plusieurs personnes, sans invitation ni droits. | — |
+| 11 | Rapprochement bancaire intelligent | Livré en partie : import CSV d'un relevé depuis le calendrier. | — |
+| 12 | Rappels personnalisés | À faire. | #119 |
+| — | Période d'essai ou plan gratuit | À faire. | #122 |
+
 ## Détail des fonctionnalités prioritaires
 
 ### 1. Assistant de déclaration fiscale
