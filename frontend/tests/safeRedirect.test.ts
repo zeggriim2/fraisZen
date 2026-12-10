@@ -17,3 +17,13 @@ test('safeRedirect refuse les redirections externes ou invalides', () => {
 test('safeRedirect utilise le repli fourni', () => {
   assert.equal(safeRedirect('//x', '/calendar'), '/calendar')
 })
+
+test('safeRedirect refuse les caractères de contrôle et les séparateurs encodés', () => {
+  assert.equal(safeRedirect('/\t/evil.com'), '/')
+  assert.equal(safeRedirect('/%2F%2Fevil.com'), '/')
+  assert.equal(safeRedirect('/%5cevil.com'), '/')
+})
+
+test('safeRedirect conserve une query légitime', () => {
+  assert.equal(safeRedirect('/pricing?x=1'), '/pricing?x=1')
+})

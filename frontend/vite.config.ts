@@ -20,6 +20,12 @@ export default defineConfig({
         secure: false,
         changeOrigin: true,
       },
+      // Guide utilisateur (VitePress) servi par Caddy sous /aide/ : sans proxy, Vite répondrait avec la SPA.
+      '/aide': {
+        target: process.env.API_TARGET ?? 'https://localhost',
+        secure: false,
+        changeOrigin: true,
+      },
     },
   },
   build: {
