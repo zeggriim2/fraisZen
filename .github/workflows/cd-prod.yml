@@ -5,7 +5,12 @@ on:
   push:
     tags:
       - 'v*'
-  workflow_dispatch: ~
+  workflow_dispatch:
+    inputs:
+      reuse_captures:
+        description: Réutiliser les captures de la dernière release (correctif urgent)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -15,12 +20,108 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Les captures du guide sont prises sur la pile de dev (fixtures) à chaque release.
+  # Un échec (pile, fixtures, capture ou image manquante) arrête la release : build n'est pas lancé.
+  captures:
+    name: Captures du guide
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: docs/package-lock.json
+
+      - name: Install docs dependencies
+        run: npm ci
+        working-directory: docs
+
+      # Correctif urgent : on reprend captures.zip de la dernière release au lieu de relancer la pile.
+      - name: Download captures from the latest release
+        if: ${{ inputs.reuse_captures }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          mkdir -p reused docs/public/captures
+          if ! gh release download --pattern captures.zip --dir reused -R "$REPO"; then
+            echo "::error::Impossible de réutiliser les captures : la dernière release n'a pas de captures.zip (première release après l'ajout de l'archive ?). Relancer sans reuse_captures."
+            exit 1
+          fi
+          unzip -q reused/captures.zip -d docs/public/captures
+
+      - name: Start the dev stack
+        if: ${{ !inputs.reuse_captures }}
+        # compose.yaml + compose.override.yaml : php (frankenphp_dev), database, node (Vite sur :5173).
+        # Les valeurs par défaut du compose suffisent (BDD jetable, clés JWT générées par l'entrypoint).
+        run: docker compose up -d --wait --wait-timeout 900
+
+      - name: Load fixtures
+        if: ${{ !inputs.reuse_captures }}
+        run: |
+          set -euo pipefail
+          docker compose exec -T php php bin/console doctrine:database:drop --force --if-exists
+          docker compose exec -T php php bin/console doctrine:database:create
+          docker compose exec -T php php bin/console doctrine:migrations:migrate --no-interaction
+          docker compose exec -T php php bin/console doctrine:fixtures:load --no-interaction
+
+      # Le service node du compose (npm install && npm run dev) sert le frontend avec le proxy /api vers php.
+      - name: Wait for the frontend
+        if: ${{ !inputs.reuse_captures }}
+        run: |
+          for _ in $(seq 1 90); do
+            if curl -fsS -o /dev/null http://localhost:5173/; then
+              echo "Frontend prêt."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Le frontend (http://localhost:5173) ne répond pas."
+          docker compose logs --tail 100 node
+          exit 1
+
+      - name: Install Playwright Chromium
+        if: ${{ !inputs.reuse_captures }}
+        run: npx playwright install --with-deps chromium
+        working-directory: docs
+
+      - name: Take captures
+        if: ${{ !inputs.reuse_captures }}
+        run: npm run captures
+        working-directory: docs
+
+      - name: Check that every referenced capture exists
+        run: npm run check:captures
+        working-directory: docs
+
+      - name: Show stack logs on failure
+        if: ${{ failure() && !inputs.reuse_captures }}
+        run: docker compose logs --tail 200
+
+      - name: Upload captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures
+          path: docs/public/captures/
+          if-no-files-found: error
+
   build:
     name: Build & push Docker image
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
+    needs: captures
     outputs:
       image: ghcr.io/${{ github.repository_owner }}/fraiszen-app:sha-${{ github.sha }}
     steps:
@@ -28,6 +129,13 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+
+      # docs_builder copie docs/public/captures/ dans public/aide/captures/ (non versionné : vient du job captures).
+      - name: Download captures
+        uses: actions/download-artifact@v4
+        with:
+          name: captures
+          path: docs/public/captures
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -104,6 +212,15 @@ jobs:
       contents: write
       pull-requests: read
     steps:
+      - name: Download captures
+        uses: actions/download-artifact@v4
+        with:
+          name: captures
+          path: captures
+
+      - name: Zip captures
+        run: (cd captures && zip -qr ../captures.zip .)
+
       # Notes = changelog de la PR release/vX.Y.Z (section « ## vX.Y.Z ») + notes générées par GitHub.
       # Sans PR de release, seules les notes générées sont utilisées.
       - name: Create GitHub Release
@@ -131,7 +248,7 @@ jobs:
             echo "Aucune PR release/$TAG mergée : notes générées uniquement."
           fi
 
-          gh release create "$TAG" -R "$REPO" \
+          gh release create "$TAG" captures.zip -R "$REPO" \
             --title "$TAG" \
             --notes-file notes.md \
             --generate-notes \
