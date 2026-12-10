@@ -26,7 +26,9 @@ const NO_MOTION_CSS = `*, *::before, *::after {
   scroll-behavior: auto !important;
 }
 /* Le flou d'arrière-plan des barres fixes se rastérise avec un bruit de ±3 niveaux d'une exécution à l'autre. */
-.app-header, .app-sidebar, .app-header * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }`
+.app-header, .app-sidebar, .app-header * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+/* Sans flou, l'en-tête translucide laisserait transparaître le contenu défilé : on le rend opaque. */
+.app-header { background: rgb(var(--surface)) !important; }`
 
 function parseBaseUrl(argv: string[]): string {
   const arg = argv.find((a) => a.startsWith('--base-url='))
@@ -90,22 +92,36 @@ async function serializeExpenseLists(page: Page): Promise<void> {
 async function settle(page: Page): Promise<void> {
   await page.waitForLoadState('networkidle')
   await page.evaluate(() => document.fonts.ready)
-  await page.getByText(/Chargement/).first().waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {})
 }
 
 async function runAction(page: Page, action: CaptureAction): Promise<void> {
+  // Chaque action a son propre critère d'attente (visibilité, auto-attente de Playwright) : pas de settle ici.
   if ('click' in action) await page.locator(action.click).first().click({ timeout: 10000 })
   else if ('fill' in action) await page.locator(action.fill.selector).fill(action.fill.value)
   else if ('setInputFiles' in action) {
     await page.locator(action.setInputFiles.selector).first().setInputFiles(join(here, action.setInputFiles.file))
   } else await page.locator(action.waitFor).first().waitFor({ state: 'visible', timeout: 10000 })
-  await settle(page)
+}
+
+/**
+ * Un contexte par format et par état d'authentification, réutilisé pour toutes les captures
+ * (nouvelle page à chaque fois) : le cache HTTP garde les modules du serveur Vite de développement.
+ */
+const contexts = new Map<string, BrowserContext>()
+async function contextFor(browser: Browser, format: CaptureFormat, token: string | null): Promise<BrowserContext> {
+  const key = `${format}:${token ? 'auth' : 'anon'}`
+  let context = contexts.get(key)
+  if (!context) {
+    context = await newContext(browser, format, token)
+    contexts.set(key, context)
+  }
+  return context
 }
 
 async function capture(browser: Browser, baseUrl: string, token: string, spec: CaptureSpec, format: CaptureFormat) {
-  const context = await newContext(browser, format, spec.anonymous ? null : token)
+  const context = await contextFor(browser, format, spec.anonymous ? null : token)
+  const page = await context.newPage()
   try {
-    const page = await context.newPage()
     await serializeExpenseLists(page)
     await page.goto(`${baseUrl}${spec.route}`)
     await settle(page)
@@ -120,11 +136,11 @@ async function capture(browser: Browser, baseUrl: string, token: string, spec: C
         const margin = (header?.offsetHeight ?? 0) + 16
         if (main) main.scrollTop += el.getBoundingClientRect().top - main.getBoundingClientRect().top - margin
       })
-      await settle(page)
     }
-    // Remet le pointeur hors de la page : pas de survol résiduel sur la capture.
+    // Remet le pointeur hors de la page et retire le focus : pas d'état de survol ou de focus résiduel.
     await page.mouse.move(0, 0)
-    await page.locator('*:focus').first().evaluate((el) => (el as HTMLElement).blur()).catch(() => {})
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+    await settle(page)
     // Laisse finir les derniers rendus différés (icônes, fondus) avant la prise de vue.
     await page.waitForTimeout(600)
     await page.screenshot({
@@ -134,7 +150,11 @@ async function capture(browser: Browser, baseUrl: string, token: string, spec: C
       caret: 'hide',
     })
   } finally {
-    await context.close()
+    // Le salaire saisi est mémorisé dans le localStorage (partagé par le contexte) : on le retire.
+    await page
+      .evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('netSalary:')).forEach((k) => localStorage.removeItem(k)))
+      .catch(() => {})
+    await page.close()
   }
 }
 
@@ -154,9 +174,10 @@ async function main(): Promise<number> {
       if (only && !only.includes(spec.id)) continue
       for (const format of spec.formats ?? (['desktop', 'mobile'] as CaptureFormat[])) {
         try {
+          const started = Date.now()
           await capture(browser, baseUrl, token, spec, format)
           produced++
-          console.log(`capture ${spec.id} (${format}) : ok`)
+          console.log(`capture ${spec.id} (${format}) : ok (${((Date.now() - started) / 1000).toFixed(1)} s)`)
         } catch (error) {
           console.error(`capture ${spec.id} (${format}) : ${error instanceof Error ? error.message : error}`)
           return 1
@@ -164,6 +185,7 @@ async function main(): Promise<number> {
       }
     }
   } finally {
+    for (const context of contexts.values()) await context.close()
     await browser.close()
   }
   console.log(`${produced} captures dans ${outDir}`)

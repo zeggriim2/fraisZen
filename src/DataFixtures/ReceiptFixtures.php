@@ -54,7 +54,9 @@ class ReceiptFixtures extends Fixture implements DependentFixtureInterface
         $filename = 'facture-peage-exemple.pdf';
         $sha256 = $this->sha256($filename);
 
-        $document = new ReceiptDocument($personId, $filename, 'application/pdf', $sha256);
+        // La liste des justificatifs est filtrée par année d'import : on date l'import (31 mars 2025)
+        // pour que la facture apparaisse dans l'année de démonstration.
+        $document = new ReceiptDocument($personId, $filename, 'application/pdf', $sha256, new \DateTimeImmutable('2025-03-31 09:00:00'));
         $this->storeCopy($document->id(), $filename);
         $document->completeAnalysis([
             'supplier' => 'Autoroutes Exemple',
@@ -64,9 +66,6 @@ class ReceiptFixtures extends Fixture implements DependentFixtureInterface
             'periodEnd' => new \DateTimeImmutable('2025-03-31'),
             'totalAmount' => 18.00,
         ]);
-        // La liste des justificatifs est filtrée par année d'import : on date l'import de la
-        // facture (31 mars 2025) pour qu'elle apparaisse dans l'année de démonstration.
-        (new \ReflectionProperty($document, 'createdAt'))->setValue($document, new \DateTimeImmutable('2025-03-31 09:00:00'));
         $manager->persist($document);
 
         $lines = [
