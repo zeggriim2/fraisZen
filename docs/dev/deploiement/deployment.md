@@ -73,6 +73,13 @@ Playwright est en panne et que le guide n'a pas changé : les captures sont cell
 `check:captures` échoue si une page du guide cite une image absente de l'archive. Elle échoue aussi (message explicite)
 si la dernière release n'a pas encore de `captures.zip`, ce qui est le cas de toute release antérieure à ce changement.
 
+**Construire l'image en local** (`docker build --target frankenphp_prod .`, `compose.prod.yaml`) : l'étape `docs_builder`
+échoue si une capture citée par le guide manque (les captures sont git-ignorées). Deux options, depuis `docs/` :
+`task docs:captures` pour de vraies captures (pile de dev et fixtures requises), ou `npm run captures:placeholders`
+pour créer des fichiers vides (jamais écrasés) quand les images n'ont pas d'importance. Ces fichiers vides ne doivent
+jamais partir en production : le Dockerfile ne les crée volontairement pas, seul le job `captures` fournit les vraies images.
+La CI des PR utilise ce même script avant de construire le guide.
+
 Le site renvoie des 404 pendant ~15-20 s au redémarrage, le temps du healthcheck du conteneur `php`.
 
 ## Configuration Dokploy (déjà en place)

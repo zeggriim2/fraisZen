@@ -26,13 +26,19 @@ function listMarkdown(dir: string): string[] {
   })
 }
 
-function main(): number {
-  const root = fileURLToPath(new URL('..', import.meta.url))
+/** Pages du guide (index.md + guide/**) : chemin relatif → contenu. */
+export function loadGuidePages(root: string): Record<string, string> {
   const files = [join(root, 'index.md'), ...listMarkdown(join(root, 'guide'))].filter(existsSync)
   const pages: Record<string, string> = {}
   for (const file of files) {
     pages[relative(root, file).split(sep).join('/')] = readFileSync(file, 'utf8')
   }
+  return pages
+}
+
+function main(): number {
+  const root = fileURLToPath(new URL('..', import.meta.url))
+  const pages = loadGuidePages(root)
   const capturesDir = join(root, 'public', 'captures')
   const produced = new Set(existsSync(capturesDir) ? readdirSync(capturesDir) : [])
   const missing = findMissingCaptures(pages, produced)

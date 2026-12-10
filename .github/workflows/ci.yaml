@@ -141,6 +141,10 @@ jobs:
       - name: Docs tests
         run: npm test
         working-directory: docs
+      # Les captures sont git-ignorées (prises à chaque release) : des fichiers vides suffisent à Vite.
+      - name: Create placeholder captures
+        run: npm run captures:placeholders
+        working-directory: docs
       - name: Build full site (guide + technical docs)
         run: npm run build
         working-directory: docs

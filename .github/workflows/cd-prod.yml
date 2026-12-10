@@ -60,18 +60,43 @@ jobs:
           fi
           unzip -q reused/captures.zip -d docs/public/captures
 
+      # .env est git-ignoré : sans lui, Symfony (bootEnv) échoue dans l'entrypoint du conteneur php.
+      # Valeurs factices, comme dans ci.yaml ; DATABASE_URL / DEFAULT_URI viennent de compose.yaml,
+      # les clés JWT sont générées par l'entrypoint avec JWT_PASSPHRASE.
+      - name: Create CI environment file
+        if: ${{ !inputs.reuse_captures }}
+        run: |
+          {
+            echo 'APP_SECRET=ci_secret_for_captures_only'
+            echo 'APP_SHARE_DIR=var/share'
+            echo 'MESSENGER_TRANSPORT_DSN=doctrine://default?auto_setup=0'
+            echo 'JWT_SECRET_KEY=%kernel.project_dir%/config/jwt/private.pem'
+            echo 'JWT_PUBLIC_KEY=%kernel.project_dir%/config/jwt/public.pem'
+            echo 'JWT_PASSPHRASE=ci_passphrase'
+            echo 'STRIPE_SECRET_KEY=sk_test_dummy'
+            echo 'STRIPE_WEBHOOK_SECRET=whsec_dummy'
+            echo 'STRIPE_PRICE_ID_MONTHLY=price_dummy_monthly'
+            echo 'STRIPE_PRICE_ID_YEARLY=price_dummy_yearly'
+            echo 'MAILER_DSN=null://null'
+            echo 'ORS_API_KEY='
+          } > .env
+
+      # Installé avant le démarrage : un composer install dans l'entrypoint dépasserait la période de
+      # grâce du healthcheck de php et ferait échouer `up --wait`.
+      - name: Install PHP dependencies
+        if: ${{ !inputs.reuse_captures }}
+        run: docker compose run --rm --no-deps php composer install --prefer-dist --no-progress --no-interaction
+
       - name: Start the dev stack
         if: ${{ !inputs.reuse_captures }}
         # compose.yaml + compose.override.yaml : php (frankenphp_dev), database, node (Vite sur :5173).
-        # Les valeurs par défaut du compose suffisent (BDD jetable, clés JWT générées par l'entrypoint).
         run: docker compose up -d --wait --wait-timeout 900
 
       - name: Load fixtures
         if: ${{ !inputs.reuse_captures }}
         run: |
           set -euo pipefail
-          docker compose exec -T php php bin/console doctrine:database:drop --force --if-exists
-          docker compose exec -T php php bin/console doctrine:database:create
+          # BDD neuve sur le runner (créée par l'image MySQL) : pas de drop/create comme dans `task fixtures`.
           docker compose exec -T php php bin/console doctrine:migrations:migrate --no-interaction
           docker compose exec -T php php bin/console doctrine:fixtures:load --no-interaction
 
@@ -79,7 +104,7 @@ jobs:
       - name: Wait for the frontend
         if: ${{ !inputs.reuse_captures }}
         run: |
-          for _ in $(seq 1 90); do
+          for _ in $(seq 1 150); do
             if curl -fsS -o /dev/null http://localhost:5173/; then
               echo "Frontend prêt."
               exit 0
