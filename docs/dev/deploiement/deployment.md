@@ -147,7 +147,11 @@ ssh root@187.127.234.108 'docker logs --tail 100 -f $(docker ps -q -f label=com.
 
 **Redéployer sans release** — bouton **Deploy** dans Dokploy (même image `:latest`), ou relancer le workflow
 « CD — Production » en `workflow_dispatch` (reconstruit l'image depuis la branche choisie ; cocher `reuse_captures`
-pour éviter de reprendre les captures, voir plus haut).
+pour ne pas refaire les captures, voir plus haut).
+
+> **Attention** : lancer « CD — Production » à la main (`workflow_dispatch`) depuis **n'importe quelle branche**
+> construit `:latest` à partir de cette branche et le **déploie en production**. Choisir `main` (ou le tag voulu),
+> jamais une branche de travail.
 
 **Rollback** — dans l'onglet Environment de Dokploy, ajouter `PHP_IMAGE=ghcr.io/zeggriim2/fraiszen-app:vX.Y.Z`
 (ou `:sha-<commit>`), puis **Deploy**. Retirer la variable pour revenir à `:latest`.

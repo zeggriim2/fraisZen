@@ -14,7 +14,7 @@
 
 ## Documentation
 
-- [Documentation fonctionnelle](docs/guide/) — proposition de valeur, parcours utilisateur, fonctionnalités existantes et roadmap.
+- [Guide utilisateur](https://fraiszen.zeggriim.fr/aide/) — prise en main, saisie des frais, justificatifs, récapitulatif et déclaration (sources dans `docs/guide/`). La feuille de route est dans [docs/dev/produit/](docs/dev/produit/).
 - [Documentation technique](docs/dev/) — architecture, stack, API, Docker, qualité, sécurité et conventions de contribution.
 - [Déploiement en production](docs/dev/deploiement/deployment.md) — Dokploy, process de release, variables, secrets, rollback et opérations courantes.
 

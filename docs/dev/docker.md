@@ -51,5 +51,8 @@ task test               # tests unitaires Pest
 task test-browser       # tests browser Pest/Playwright
 task typecheck          # TypeScript via le service node
 task analyse            # lint + PHPStan + Psalm + TypeScript + Hadolint + Actionlint
+task docs               # site VitePress en local (hors Docker : guide + doc technique)
+task docs:build         # build public (DOCS_PUBLIC=1) + garde-fou check:public (hors Docker)
+task docs:captures      # régénère les captures du guide (suppose task up, task fixtures et le frontend lancé)
 ```
 
