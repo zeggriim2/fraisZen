@@ -64,6 +64,9 @@ class ReceiptFixtures extends Fixture implements DependentFixtureInterface
             'periodEnd' => new \DateTimeImmutable('2025-03-31'),
             'totalAmount' => 18.00,
         ]);
+        // La liste des justificatifs est filtrée par année d'import : on date l'import de la
+        // facture (31 mars 2025) pour qu'elle apparaisse dans l'année de démonstration.
+        (new \ReflectionProperty($document, 'createdAt'))->setValue($document, new \DateTimeImmutable('2025-03-31 09:00:00'));
         $manager->persist($document);
 
         $lines = [

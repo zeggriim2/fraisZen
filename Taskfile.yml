@@ -188,6 +188,13 @@ tasks:
     cmds:
       - npm run dev
 
+  docs:captures:
+    desc: Régénère les captures du guide (docs/public/captures). Suppose `task up`, `task fixtures` et le frontend lancé (npm run dev)
+    dir: docs
+    cmds:
+      - npx playwright install chromium
+      - npm run captures
+
   docs:build:
     desc: Construit le site public (DOCS_PUBLIC=1) puis vérifie le garde-fou (hors Docker)
     dir: docs
