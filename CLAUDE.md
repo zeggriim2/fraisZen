@@ -195,6 +195,7 @@ task fixtures   # drop DB → create → migrate → fixtures:load
 | Personne | Période | Types |
 |----------|---------|-------|
 | Alice Dupont | Jan–Déc 2025 (sans août) + Oct–Déc 2024 | Trajet, télétravail, péage, repas, parking, électrique |
+| Alice Dupont | Mars 2025 | Justificatifs : facture de péage fictive « Autoroutes Exemple » (3 passages : 1 rapproché `confirmed`, 1 proposé `suggested`, 1 sans rapprochement) + ticket de parking attaché au parking du 20/03 (PDF dans `src/DataFixtures/files/`, `ReceiptFixtures`) |
 | Marc Dupont | Jan–Mars 2025 | Trajet, télétravail, repas |
 | Robert Martin | Jan–Mars 2025 | Trajet (voiture jan-fév, moto mars), télétravail, repas, péage |
 
