@@ -18,8 +18,31 @@ export default defineConfig({
   ],
   sitemap: {
     hostname: 'https://fraiszen.zeggriim.fr/aide/',
+    // La page 404 (docs/404.md) n'a rien à faire dans le sitemap.
+    transformItems: (items) => items.filter((item) => !/(^|\/)404(\.html)?$/.test(item.url)),
+  },
+  markdown: {
+    image: { lazyLoading: true },
+    container: {
+      tipLabel: 'Astuce',
+      infoLabel: 'Info',
+      noteLabel: 'Note',
+      warningLabel: 'Attention',
+      dangerLabel: 'Danger',
+      detailsLabel: 'Détails',
+      importantLabel: 'Important',
+      cautionLabel: 'Prudence',
+    },
   },
   themeConfig: {
+    outline: { label: 'Sur cette page' },
+    docFooter: { prev: 'Page précédente', next: 'Page suivante' },
+    darkModeSwitchLabel: 'Apparence',
+    lightModeSwitchTitle: 'Passer au thème clair',
+    darkModeSwitchTitle: 'Passer au thème sombre',
+    sidebarMenuLabel: 'Menu',
+    returnToTopLabel: 'Revenir en haut',
+    skipToContentLabel: 'Aller au contenu',
     nav: [
       { text: 'Guide', link: '/guide/demarrer' },
       ...(isPublic ? [] : [{ text: 'Technique', link: '/dev/' }]),
@@ -28,7 +51,15 @@ export default defineConfig({
       '/guide/': [
         {
           text: 'Guide',
-          items: [{ text: 'Démarrer', link: '/guide/demarrer' }],
+          items: [
+            { text: 'Démarrer', link: '/guide/demarrer' },
+            { text: 'Saisir vos frais', link: '/guide/saisir-ses-frais' },
+            { text: 'Gagner du temps', link: '/guide/gagner-du-temps' },
+            { text: 'Justificatifs', link: '/guide/justificatifs' },
+            { text: 'Récapitulatif et déclaration', link: '/guide/recapitulatif-et-declaration' },
+            { text: 'Compte et abonnement', link: '/guide/compte-et-abonnement' },
+            { text: 'Questions fréquentes', link: '/guide/questions-frequentes' },
+          ],
         },
       ],
       '/dev/': [
@@ -90,6 +121,26 @@ export default defineConfig({
     },
     search: {
       provider: 'local',
+      options: {
+        translations: {
+          button: { buttonText: 'Rechercher', buttonAriaLabel: 'Rechercher dans le guide' },
+          modal: {
+            displayDetails: 'Afficher le détail',
+            resetButtonTitle: 'Effacer la recherche',
+            backButtonTitle: 'Fermer la recherche',
+            noResultsText: 'Aucun résultat pour',
+            footer: {
+              selectText: 'pour ouvrir',
+              selectKeyAriaLabel: 'Entrée',
+              navigateText: 'pour naviguer',
+              navigateUpKeyAriaLabel: 'Flèche vers le haut',
+              navigateDownKeyAriaLabel: 'Flèche vers le bas',
+              closeText: 'pour fermer',
+              closeKeyAriaLabel: 'Échap',
+            },
+          },
+        },
+      },
     },
   },
 })

@@ -26,6 +26,7 @@ docs/*
 !docs/package.json
 !docs/package-lock.json
 !docs/index.md
+!docs/404.md
 !docs/guide/**
 !docs/public/**
 !docs/scripts/
