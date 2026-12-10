@@ -139,7 +139,7 @@ The `Dockerfile` uses multi-stage builds: `frankenphp_dev` for development (Xdeb
 
 ## Production Deployment
 
-Production (https://fraiszen.zeggriim.fr) runs on a Hostinger VPS managed by **Dokploy**. Full process: `docs/deployment.md`.
+Production (https://fraiszen.zeggriim.fr) runs on a Hostinger VPS managed by **Dokploy**. Full process: `docs/dev/deploiement/deployment.md`.
 
 - Release = tag `vX.Y.Z` (lowercase `v`) on `main` → `cd-prod.yml` builds `ghcr.io/zeggriim2/fraiszen-app` (`:latest`, `:vX.Y.Z`, `:sha-…`) then calls the Dokploy API (`compose.deploy`), then creates the GitHub Release (notes = `## vX.Y.Z` section of the `release/vX.Y.Z` PR body + generated notes). Secrets (GitHub env `production`): `DOKPLOY_URL`, `DOKPLOY_API_KEY`, `DOKPLOY_COMPOSE_ID`.
 - Merge the `release/vX.Y.Z` PR into `main` with a regular merge commit (`gh pr merge --merge`), never squash or rebase: otherwise `develop` loses `main`'s history and every later release PR conflicts.

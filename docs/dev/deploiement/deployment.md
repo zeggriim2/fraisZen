@@ -3,7 +3,7 @@
 FraisZen tourne en production sur **https://fraiszen.zeggriim.fr**, hébergé sur un VPS Hostinger piloté par
 [Dokploy](https://docs.dokploy.com/) (Traefik intégré, certificats Let's Encrypt automatiques).
 
-> `docs/production.md` est le tutoriel générique du template symfony-docker ; il ne décrit pas cette infrastructure.
+> `docs/dev/deploiement/production.md` est le tutoriel générique du template symfony-docker ; il ne décrit pas cette infrastructure.
 
 ## Vue d'ensemble
 
