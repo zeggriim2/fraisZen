@@ -129,6 +129,16 @@ jobs:
         run: npm run check:captures
         working-directory: docs
 
+      # check:captures ne vérifie que l'existence : une capture vide (y compris dans une archive réutilisée) passerait.
+      - name: Fail on empty capture files
+        run: |
+          empty="$(find docs/public/captures -name '*.png' -size 0)"
+          if [ -n "$empty" ]; then
+            echo "::error::Captures vides (0 octet), release arrêtée :"
+            echo "$empty"
+            exit 1
+          fi
+
       - name: Show stack logs on failure
         if: ${{ failure() && !inputs.reuse_captures }}
         run: docker compose logs --tail 200
