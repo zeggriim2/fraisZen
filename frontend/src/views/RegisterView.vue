@@ -37,11 +37,13 @@
 import FormField from '@/components/ui/FormField.vue'
 import FormError from '@/components/ui/FormError.vue'
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { safeRedirect } from '@/utils/safeRedirect'
 import { useAuthStore } from '@/stores/authStore'
 
 const authStore = useAuthStore()
 const router = useRouter()
+const route = useRoute()
 const email = ref('')
 const password = ref('')
 const loading = ref(false)
@@ -52,7 +54,7 @@ async function submit() {
   loading.value = true
   try {
     await authStore.register(email.value, password.value)
-    router.push('/')
+    router.push(safeRedirect(route.query.redirect))
   } catch (e: any) {
     error.value = e.response?.data?.error ?? 'Une erreur est survenue.'
   } finally {

@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
+import { decideNavigation } from './guard'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -8,9 +9,10 @@ const router = createRouter({
     { path: '/register', component: () => import('@/views/RegisterView.vue'), meta: { public: true, title: 'Créer un compte' } },
     { path: '/forgot-password', component: () => import('@/views/ForgotPasswordView.vue'), meta: { public: true, title: 'Mot de passe oublié' } },
     { path: '/reset-password', component: () => import('@/views/ResetPasswordView.vue'), meta: { public: true, title: 'Nouveau mot de passe' } },
-    { path: '/pricing', component: () => import('@/views/PricingView.vue'), meta: { public: false, title: 'Offres' } },
+    { path: '/pricing', component: () => import('@/views/PricingView.vue'), meta: { anonymous: true, title: 'Offres' } },
     { path: '/settings', component: () => import('@/views/SettingsView.vue'), meta: { title: 'Paramètres' } },
-    { path: '/', redirect: '/calendar' },
+    // Pas de `redirect` : vue-router le résoudrait avant les gardes. La garde décide pour `/`.
+    { path: '/', component: { render: () => null } },
     { path: '/calendar', component: () => import('@/views/CalendarView.vue'), meta: { title: 'Calendrier' } },
     { path: '/summary', component: () => import('@/views/SummaryView.vue'), meta: { title: 'Récapitulatif' } },
     { path: '/receipts', component: () => import('@/views/ReceiptVaultView.vue'), meta: { title: 'Justificatifs' } },
@@ -27,7 +29,12 @@ const router = createRouter({
 
 router.beforeEach(async to => {
   const token = localStorage.getItem('jwt_token') ?? sessionStorage.getItem('jwt_token')
-  if (!to.meta.public && !token) return '/login'
+  const decision = decideNavigation(to.path, to.meta, !!token)
+  if (decision.kind === 'external') {
+    window.location.assign(decision.href)
+    return false
+  }
+  if (decision.kind === 'route') return decision.path
 
   if (token) {
     const authStore = useAuthStore()
