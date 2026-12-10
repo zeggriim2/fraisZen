@@ -179,3 +179,18 @@ tasks:
     interactive: true
     cmds:
       - '{{.DOCKER_COMP}} exec node sh'
+
+  # —— Documentation 📚 ———————————————————————————————————————————————————————
+  docs:
+    desc: Site de documentation VitePress en local (hors Docker, guide + technique)
+    interactive: true
+    dir: docs
+    cmds:
+      - npm run dev
+
+  docs:build:
+    desc: Construit le site public (DOCS_PUBLIC=1) puis vérifie le garde-fou (hors Docker)
+    dir: docs
+    cmds:
+      - npm run build:public
+      - npm run check:public

@@ -1,0 +1,44 @@
+/* Couleurs et typographie issues de DESIGN.md (framboise, Inter). */
+:root {
+  --vp-font-family-base: Inter, ui-sans-serif, system-ui, sans-serif;
+
+  --vp-c-brand-1: #b5144c; /* raspberry-deep : 6,8:1 sur blanc */
+  --vp-c-brand-2: #d11e5e; /* raspberry */
+  --vp-c-brand-3: #d11e5e;
+  --vp-c-brand-soft: rgba(209, 30, 94, 0.14);
+
+  /* Texte secondaire : jamais plus clair que gray-500 (#6b7280). */
+  --vp-c-text-2: #524b4d;
+  --vp-c-text-3: #6f676a;
+}
+
+.dark {
+  --vp-c-brand-1: #ff8fb4;
+  --vp-c-brand-2: #e73b7a;
+  --vp-c-brand-3: #d11e5e;
+  --vp-c-text-2: #c9c3c5;
+  --vp-c-text-3: #a39ca0;
+}
+
+/* Boutons : texte blanc sur framboise foncé pour garder le contraste. */
+.VPButton.brand {
+  --vp-button-brand-bg: #b5144c;
+  --vp-button-brand-hover-bg: #941140;
+  --vp-button-brand-active-bg: #941140;
+  --vp-button-brand-text: #ffffff;
+  --vp-button-brand-hover-text: #ffffff;
+  --vp-button-brand-active-text: #ffffff;
+}
+
+/* Aucun texte sous 12 px. */
+.VPBadge,
+.vp-doc .header-anchor,
+.VPSidebarItem .text {
+  font-size: max(12px, 1em);
+}
+
+/* Focus clavier toujours visible. */
+:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}

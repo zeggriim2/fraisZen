@@ -1,0 +1,16 @@
+{
+  "name": "fraiszen-docs",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "build:public": "DOCS_PUBLIC=1 vitepress build",
+    "check:public": "node scripts/check-public-build.ts .vitepress/dist",
+    "test": "node --test \"tests/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.4"
+  }
+}
