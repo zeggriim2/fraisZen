@@ -28,6 +28,15 @@ export function findForbiddenSitemapUrls(sitemapXml: string): string[] {
   return urls.filter((url) => !ALLOWED_SITEMAP_URL.test(url))
 }
 
+// Contenu textuel du site : aucune référence à la doc technique ni aux specs
+// ne doit subsister (menus et titres embarqués dans le JS/HTML des pages).
+const TEXT_FILE = /\.(html|js|json|xml)$/
+const FORBIDDEN_CONTENT = /\/dev\/|superpowers\//
+
+export function findForbiddenContent(files: Record<string, string>): string[] {
+  return Object.keys(files).filter((path) => TEXT_FILE.test(path) && FORBIDDEN_CONTENT.test(files[path]))
+}
+
 function listFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = join(dir, entry.name)
@@ -53,7 +62,14 @@ function main(distDir: string): number {
   for (const path of badPaths) console.error(`Fichier interdit en mode public : ${path}`)
   for (const url of badUrls) console.error(`URL interdite dans le sitemap : ${url}`)
 
-  if (badPaths.length > 0 || badUrls.length > 0) return 1
+  const contents: Record<string, string> = {}
+  for (const path of paths) {
+    if (TEXT_FILE.test(path)) contents[path] = readFileSync(join(distDir, path), 'utf8')
+  }
+  const badContent = findForbiddenContent(contents)
+  for (const path of badContent) console.error(`Référence à /dev/ ou superpowers/ dans : ${path}`)
+
+  if (badPaths.length > 0 || badUrls.length > 0 || badContent.length > 0) return 1
   console.log(`Build public conforme (${paths.length} fichiers).`)
   return 0
 }
