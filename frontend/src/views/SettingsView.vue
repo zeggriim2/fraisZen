@@ -261,7 +261,7 @@ const statusClass = computed(() => {
 async function confirmDelete() {
   const confirmed = await confirm({
     title: 'Supprimer votre compte ?',
-    message: 'Cette action est irréversible : votre compte, vos profils et tous vos frais seront supprimés.',
+    message: 'Cette action est irréversible : votre compte, vos profils et tous vos frais seront supprimés, et votre abonnement en cours résilié immédiatement.',
     confirmLabel: 'Supprimer mon compte',
   })
   if (!confirmed) return
