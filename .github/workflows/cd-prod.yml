@@ -34,7 +34,8 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        # v5 minimum : seule version qui permet de désactiver explicitement le cache (package-manager-cache).
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
           # Pas de cache npm dans un workflow de release : risque d'empoisonnement du cache (zizmor).
