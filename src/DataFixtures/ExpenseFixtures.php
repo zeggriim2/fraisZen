@@ -28,6 +28,13 @@ use Doctrine\Persistence\ObjectManager;
  */
 class ExpenseFixtures extends Fixture implements DependentFixtureInterface
 {
+    /** Péage d'Alice du 12/03/2025 (6,70 €) : correspond au passage 1 de la facture de démonstration. */
+    public const ALICE_TOLL_2025_03_REF = 'expense-alice-toll-2025-03';
+    /** Péage d'Alice du 19/03/2025 (6,70 €) : candidat proposé pour le passage 2 de la facture de démonstration. */
+    public const ALICE_TOLL_2025_03_SUGGESTED_REF = 'expense-alice-toll-2025-03-suggested';
+    /** Parking d'Alice du 20/03/2025 (12,00 €) : porte le ticket de démonstration. */
+    public const ALICE_PARKING_REF = 'expense-alice-parking-2025-03';
+
     public function getDependencies(): array
     {
         return [PersonFixtures::class];
@@ -155,7 +162,15 @@ class ExpenseFixtures extends Fixture implements DependentFixtureInterface
         foreach (['2025-03-17', '2025-03-18'] as $d) {
             $manager->persist($this->remoteWork($personId, $d));
         }
-        $manager->persist($this->toll($personId, '2025-03-12', 6.70, 'Paris', 'Versailles'));
+        $toll = $this->toll($personId, '2025-03-12', 6.70, 'Paris', 'Versailles');
+        $manager->persist($toll);
+        $this->addReference(self::ALICE_TOLL_2025_03_REF, $toll);
+        $suggestedToll = $this->toll($personId, '2025-03-19', 6.70, 'Paris', 'Versailles');
+        $manager->persist($suggestedToll);
+        $this->addReference(self::ALICE_TOLL_2025_03_SUGGESTED_REF, $suggestedToll);
+        $parking = $this->parking($personId, '2025-03-20', 12.00, 'Parking Beaugrenelle');
+        $manager->persist($parking);
+        $this->addReference(self::ALICE_PARKING_REF, $parking);
         $manager->persist($this->meal($personId, '2025-03-20', 0.0, 5.40, 0.0, true, 'Déjeuner sans reçu'));
         $manager->flush();
 

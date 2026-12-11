@@ -30,7 +30,7 @@ class ReceiptDocument
     #[ORM\Column(name: 'error_message', type: Types::TEXT, nullable: true)] private ?string $errorMessage = null;
     #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)] private \DateTimeImmutable $createdAt;
     #[ORM\Column(name: 'analyzed_at', type: Types::DATETIME_IMMUTABLE, nullable: true)] private ?\DateTimeImmutable $analyzedAt = null;
-    public function __construct(string $personId, string $filename, string $mimeType, string $sha256)
+    public function __construct(string $personId, string $filename, string $mimeType, string $sha256, ?\DateTimeImmutable $createdAt = null)
     {
         $this->id = Uuid::v7()->toRfc4122();
         $this->personId = $personId;
@@ -38,7 +38,7 @@ class ReceiptDocument
         $this->mimeType = $mimeType;
         $this->sha256 = $sha256;
         $this->status = ReceiptAnalysisStatus::Pending;
-        $this->createdAt = new \DateTimeImmutable();
+        $this->createdAt = $createdAt ?? new \DateTimeImmutable();
     }
 
     public function id(): string

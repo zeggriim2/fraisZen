@@ -3,7 +3,7 @@
 FraisZen tourne en production sur **https://fraiszen.zeggriim.fr**, hébergé sur un VPS Hostinger piloté par
 [Dokploy](https://docs.dokploy.com/) (Traefik intégré, certificats Let's Encrypt automatiques).
 
-> `docs/production.md` est le tutoriel générique du template symfony-docker ; il ne décrit pas cette infrastructure.
+> `docs/dev/deploiement/production.md` est le tutoriel générique du template symfony-docker ; il ne décrit pas cette infrastructure.
 
 ## Vue d'ensemble
 
@@ -11,10 +11,12 @@ FraisZen tourne en production sur **https://fraiszen.zeggriim.fr**, hébergé su
 git tag vX.Y.Z && git push origin vX.Y.Z
   │
   ├─ GitHub Actions (.github/workflows/cd-prod.yml)
-  │    ├─ job build  : image cible frankenphp_prod → ghcr.io/zeggriim2/fraiszen-app
+  │    ├─ job captures : pile de dev + fixtures + Playwright → artefact `captures` (32 PNG du guide)
+  │    ├─ job build  : (needs captures) image cible frankenphp_prod → ghcr.io/zeggriim2/fraiszen-app
   │    │                tags : sha-<commit>, vX.Y.Z, latest
   │    ├─ job deploy : POST $DOKPLOY_URL/api/compose.deploy  (env GitHub « production »)
-  │    └─ job release : Release GitHub vX.Y.Z (changelog de la PR release/vX.Y.Z + notes générées), marquée Latest
+  │    └─ job release : Release GitHub vX.Y.Z (changelog de la PR release/vX.Y.Z + notes générées), marquée Latest,
+  │                     avec l'archive captures.zip en pièce jointe
   │
   └─ Dokploy (service Compose « fraiszen » du projet « FraisZen »)
        ├─ relit compose.vps.yaml depuis la branche main du dépôt
@@ -50,6 +52,33 @@ git tag vX.Y.Z && git push origin vX.Y.Z
 5. Une fois le déploiement déclenché, le job `release` crée la **Release GitHub** `vX.Y.Z` (page Releases du dépôt),
    marquée « Latest ». Un tag seul n'apparaît pas dans cette page : c'est ce job qui l'y ajoute.
    Si la Release existe déjà, le job ne fait rien ; sans PR `release/vX.Y.Z`, seules les notes générées sont utilisées.
+
+### Captures du guide
+
+Le guide utilisateur (servi sous `/aide/`) illustre ses pages avec des captures d'écran qui ne sont **pas versionnées**
+(`docs/public/captures/` est ignoré par git). Le job `captures` les régénère à chaque release :
+
+1. démarre la pile de dev (`docker compose up -d --wait`), recharge les fixtures, attend le serveur Vite (`:5173`) ;
+2. installe Chromium, lance `npm run captures` puis `npm run check:captures` (chaque image citée par le guide doit exister) ;
+3. publie le dossier en artefact de workflow `captures`.
+
+`build` dépend de ce job : il télécharge l'artefact dans `docs/public/captures/` avant `docker build`, et l'étape
+`docs_builder` du Dockerfile intègre les images au site. **Si une capture échoue, la release s'arrête avant le build
+et le déploiement.** Le job `release` joint enfin l'archive `captures.zip` à la Release GitHub.
+
+**`reuse_captures`** — entrée booléenne (défaut `false`) du lancement manuel du workflow « CD — Production »
+(Actions → Run workflow). Cochée, le job `captures` ne démarre pas la pile : il reprend le `captures.zip` de la
+**dernière release** (celle marquée Latest) et le décompresse. À réserver aux correctifs urgents, quand la pile ou
+Playwright est en panne et que le guide n'a pas changé : les captures sont celles de la release précédente, et
+`check:captures` échoue si une page du guide cite une image absente de l'archive. Elle échoue aussi (message explicite)
+si la dernière release n'a pas encore de `captures.zip`, ce qui est le cas de toute release antérieure à ce changement.
+
+**Construire l'image en local** (`docker build --target frankenphp_prod .`, `compose.prod.yaml`) : l'étape `docs_builder`
+échoue si une capture citée par le guide manque (les captures sont git-ignorées). Deux options, depuis `docs/` :
+`task docs:captures` pour de vraies captures (pile de dev et fixtures requises), ou `npm run captures:placeholders`
+pour créer des fichiers vides (jamais écrasés) quand les images n'ont pas d'importance. Ces fichiers vides ne doivent
+jamais partir en production : le Dockerfile ne les crée volontairement pas, seul le job `captures` fournit les vraies images.
+La CI des PR utilise ce même script avant de construire le guide.
 
 Le site renvoie des 404 pendant ~15-20 s au redémarrage, le temps du healthcheck du conteneur `php`.
 
@@ -117,7 +146,12 @@ ssh root@187.127.234.108 'docker logs --tail 100 -f $(docker ps -q -f label=com.
 ```
 
 **Redéployer sans release** — bouton **Deploy** dans Dokploy (même image `:latest`), ou relancer le workflow
-« CD — Production » en `workflow_dispatch` (reconstruit l'image depuis la branche choisie).
+« CD — Production » en `workflow_dispatch` (reconstruit l'image depuis la branche choisie ; cocher `reuse_captures`
+pour ne pas refaire les captures, voir plus haut).
+
+> **Attention** : lancer « CD — Production » à la main (`workflow_dispatch`) depuis **n'importe quelle branche**
+> construit `:latest` à partir de cette branche et le **déploie en production**. Choisir `main` (ou le tag voulu),
+> jamais une branche de travail.
 
 **Rollback** — dans l'onglet Environment de Dokploy, ajouter `PHP_IMAGE=ghcr.io/zeggriim2/fraiszen-app:vX.Y.Z`
 (ou `:sha-<commit>`), puis **Deploy**. Retirer la variable pour revenir à `:latest`.

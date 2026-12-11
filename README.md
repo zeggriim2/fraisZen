@@ -14,9 +14,9 @@
 
 ## Documentation
 
-- [Documentation fonctionnelle](docs/functional-documentation.md) — proposition de valeur, parcours utilisateur, fonctionnalités existantes et roadmap.
-- [Documentation technique](docs/technical-documentation.md) — architecture, stack, API, Docker, qualité, sécurité et conventions de contribution.
-- [Déploiement en production](docs/deployment.md) — Dokploy, process de release, variables, secrets, rollback et opérations courantes.
+- [Guide utilisateur](https://fraiszen.zeggriim.fr/aide/) — prise en main, saisie des frais, justificatifs, récapitulatif et déclaration (sources dans `docs/guide/`). La feuille de route est dans [docs/dev/produit/](docs/dev/produit/).
+- [Documentation technique](docs/dev/) — architecture, stack, API, Docker, qualité, sécurité et conventions de contribution.
+- [Déploiement en production](docs/dev/deploiement/deployment.md) — Dokploy, process de release, variables, secrets, rollback et opérations courantes.
 
 ---
 
@@ -169,7 +169,7 @@ git tag v1.x.x && git push origin v1.x.x
 
 Le workflow GitHub Actions construit l'image Docker, la pousse sur GitHub Container Registry (`ghcr.io`) puis appelle l'API Dokploy, qui redéploie le service à partir de `compose.vps.yaml`. Les migrations s'exécutent au démarrage du conteneur.
 
-Process complet (release, variables, secrets, rollback, accès BDD, admin) : [docs/deployment.md](docs/deployment.md).
+Process complet (release, variables, secrets, rollback, accès BDD, admin) : [docs/dev/deploiement/deployment.md](docs/dev/deploiement/deployment.md).
 
 ---
 

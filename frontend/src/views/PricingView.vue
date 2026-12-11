@@ -69,16 +69,21 @@
       <p class="text-center text-xs text-gray-400 mt-8">
         Paiement sécurisé par Stripe · Annulation à tout moment
       </p>
+      <p class="text-center text-sm mt-4">
+        <a href="/aide/" class="text-indigo-600 font-medium hover:text-indigo-700">Découvrir FraisZen</a>
+      </p>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { billingApi } from '@/api/billingApi'
 import { useAuthStore } from '@/stores/authStore'
 import { useToast } from '@/composables/useToast'
 
+const router = useRouter()
 const authStore = useAuthStore()
 const toast = useToast()
 
@@ -108,6 +113,10 @@ const features = [
 ]
 
 async function subscribe(plan: 'monthly' | 'yearly') {
+  if (!authStore.isAuthenticated) {
+    await router.push('/register?redirect=/pricing')
+    return
+  }
   loading.value = plan
   try {
     const { url } = await billingApi.createCheckout(plan)
