@@ -41,8 +41,17 @@ Cliquez sur **Enregistrer** pour garder vos choix.
 
 La section **Abonnement** affiche votre statut.
 
-- Abonnement actif : **Gérer mon abonnement** ouvre le portail de paiement Stripe. Vous pouvez y changer de carte bancaire, télécharger vos factures ou résilier. Vous revenez ensuite sur la page **Paramètres**.
-- Pas d'abonnement actif : **Voir les offres** ouvre la page des offres pour vous abonner.
+- Abonnement actif ou paiement en attente : **Gérer mon abonnement** ouvre le portail de paiement Stripe. Vous pouvez y changer de carte bancaire, télécharger vos factures ou résilier. Vous revenez ensuite sur la page **Paramètres**.
+- Pas d'abonnement en cours : **Voir les offres** ouvre la page des offres pour vous abonner.
+
+### Paiement refusé
+
+Si un prélèvement échoue (carte expirée, plafond atteint…), votre statut passe à **Paiement en attente** et FraisZen vous renvoie vers la page des offres. Votre abonnement n'est pas résilié : ne vous réabonnez pas.
+
+1. Sur la page des offres, cliquez sur **Gérer mon abonnement**, en haut.
+2. Dans le portail Stripe, mettez à jour votre carte et réglez la facture en attente.
+
+Dès que Stripe encaisse le paiement, votre abonnement redevient **Actif** et vous retrouvez FraisZen.
 
 ### Résilier
 
@@ -55,7 +64,8 @@ Une fois l'abonnement terminé, FraisZen vous renvoie vers la page des offres. V
 
 Dans **Zone de danger**, **Supprimer** efface votre compte, vos profils et tous vos frais. FraisZen vous demande de confirmer. Cette action est irréversible.
 
+Si vous avez un abonnement en cours, la suppression le résilie immédiatement : vous n'êtes plus prélevé. La période déjà payée n'est pas remboursée. Si la résiliation ne peut pas aboutir, votre compte n'est pas supprimé et un message vous invite à réessayer.
+
 ::: warning Avant de supprimer votre compte
-- Exportez les récapitulatifs dont vous avez besoin (voir [Exporter en PDF ou en CSV](./recapitulatif-et-declaration#exporter-en-pdf-ou-en-csv)).
-- Résiliez d'abord votre abonnement depuis **Gérer mon abonnement** : la suppression du compte ne résilie pas l'abonnement Stripe.
+Exportez les récapitulatifs dont vous avez besoin (voir [Exporter en PDF ou en CSV](./recapitulatif-et-declaration#exporter-en-pdf-ou-en-csv)).
 :::

@@ -68,4 +68,4 @@ Bon à savoir :
 
 ## Reprendre un frais existant
 
-Dans la fiche d'un frais, **Dupliquer** ouvre un nouveau frais prérempli avec les mêmes détails, à la date du jour. Pour reproduire un frais sur des jours précis, préférez la [copie de journée](#copier-une-journee-sur-d-autres-jours).
+Dans la fiche d'un frais, **Dupliquer** ouvre un nouveau frais prérempli avec les mêmes détails, à la même date : pratique pour un second péage ou un second parking dans la journée. Pour reproduire un frais sur d'autres jours, utilisez la [copie de journée](#copier-une-journee-sur-d-autres-jours).

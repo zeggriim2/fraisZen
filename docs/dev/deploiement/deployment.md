@@ -116,6 +116,10 @@ jamais dans le dépôt ni dans GitHub.
 Toute nouvelle variable lue par l'application doit être ajoutée **à la fois** dans `compose.vps.yaml`
 (bloc `environment` du service `php`) et dans Dokploy.
 
+L'endpoint webhook Stripe doit écouter ces événements (Stripe → Webhooks → endpoint → **Events**) :
+`checkout.session.completed`, `invoice.payment_failed`, `customer.subscription.updated`
+(retour à `active` après un impayé régularisé) et `customer.subscription.deleted`.
+
 ## Secrets GitHub
 
 Environnement GitHub **`production`** — uniquement ce qu'il faut pour déclencher Dokploy :

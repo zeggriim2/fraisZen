@@ -62,7 +62,10 @@
             Statut :
             <span :class="statusClass">{{ statusLabel }}</span>
           </p>
-          <p v-if="authStore.user?.subscriptionStatus === 'active'" class="text-xs text-gray-400 mt-0.5">
+          <p v-if="authStore.user?.subscriptionStatus === 'past_due'" class="text-xs text-amber-800 mt-0.5">
+            Votre dernier paiement a échoué. Mettez à jour votre carte dans le portail Stripe pour retrouver l’accès.
+          </p>
+          <p v-else-if="authStore.user?.subscriptionStatus === 'active'" class="text-xs text-gray-400 mt-0.5">
             Gérez votre carte, vos factures ou annulez depuis le portail Stripe.
           </p>
           <p v-else class="text-xs text-gray-400 mt-0.5">
@@ -70,7 +73,7 @@
           </p>
         </div>
 
-        <RouterLink v-if="authStore.user?.subscriptionStatus !== 'active'" to="/pricing"
+        <RouterLink v-if="!canManageSubscription(authStore.user?.subscriptionStatus)" to="/pricing"
           class="shrink-0 px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors">
           Voir les offres
         </RouterLink>
@@ -140,6 +143,7 @@ import { reactive, ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { billingApi } from '@/api/billingApi'
+import { canManageSubscription } from '@/utils/subscriptionStatus'
 import FormField from '@/components/ui/FormField.vue'
 import { useConfirm } from '@/composables/useConfirm'
 import { useToast } from '@/composables/useToast'
@@ -261,7 +265,7 @@ const statusClass = computed(() => {
 async function confirmDelete() {
   const confirmed = await confirm({
     title: 'Supprimer votre compte ?',
-    message: 'Cette action est irréversible : votre compte, vos profils et tous vos frais seront supprimés.',
+    message: 'Cette action est irréversible : votre compte, vos profils et tous vos frais seront supprimés, et votre abonnement en cours résilié immédiatement.',
     confirmLabel: 'Supprimer mon compte',
   })
   if (!confirmed) return
