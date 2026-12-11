@@ -41,3 +41,12 @@ export function statusTone(status: string | null): string {
 export function isEditableStatus(status: string | null): status is SubscriptionStatus {
   return EDITABLE_STATUSES.includes(status as SubscriptionStatus)
 }
+
+/**
+ * Le portail Stripe sert à gérer un abonnement en cours, y compris en échec de paiement
+ * (`past_due`) : c'est là que l'abonné change de carte pour régulariser. Sans abonnement
+ * en cours, on propose les offres.
+ */
+export function canManageSubscription(status: string | null | undefined): boolean {
+  return status === 'active' || status === 'past_due'
+}

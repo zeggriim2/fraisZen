@@ -67,7 +67,7 @@ Responsabilités :
 
 - création de checkout Stripe ;
 - accès au portail client Stripe ;
-- traitement des webhooks ;
+- traitement des webhooks (`checkout.session.completed`, `invoice.payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted`) ;
 - mise à jour du statut d’abonnement ;
 - résiliation des abonnements Stripe à la suppression d’un compte (`SubscriptionCancellerInterface`, appelée par les deux `DeleteUserCommandHandler`, Auth et Admin, avant la suppression : si Stripe échoue, le compte est conservé) ;
 - protection des routes API par abonnement.

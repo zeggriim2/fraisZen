@@ -41,8 +41,17 @@ Cliquez sur **Enregistrer** pour garder vos choix.
 
 La section **Abonnement** affiche votre statut.
 
-- Abonnement actif : **Gérer mon abonnement** ouvre le portail de paiement Stripe. Vous pouvez y changer de carte bancaire, télécharger vos factures ou résilier. Vous revenez ensuite sur la page **Paramètres**.
-- Pas d'abonnement actif : **Voir les offres** ouvre la page des offres pour vous abonner.
+- Abonnement actif ou paiement en attente : **Gérer mon abonnement** ouvre le portail de paiement Stripe. Vous pouvez y changer de carte bancaire, télécharger vos factures ou résilier. Vous revenez ensuite sur la page **Paramètres**.
+- Pas d'abonnement en cours : **Voir les offres** ouvre la page des offres pour vous abonner.
+
+### Paiement refusé
+
+Si un prélèvement échoue (carte expirée, plafond atteint…), votre statut passe à **Paiement en attente** et FraisZen vous renvoie vers la page des offres. Votre abonnement n'est pas résilié : ne vous réabonnez pas.
+
+1. Sur la page des offres, cliquez sur **Gérer mon abonnement**, en haut.
+2. Dans le portail Stripe, mettez à jour votre carte et réglez la facture en attente.
+
+Dès que Stripe encaisse le paiement, votre abonnement redevient **Actif** et vous retrouvez FraisZen.
 
 ### Résilier
 

@@ -198,7 +198,7 @@ Statuts d’abonnement affichés dans l’administration :
 | Statut | Libellé | Signification |
 |---|---|---|
 | `active` | Actif | Abonnement en cours (paiement Stripe ou administrateur) : seul statut qui donne accès à l’API |
-| `past_due` | En retard | Échec de paiement signalé par Stripe |
+| `past_due` | En retard | Échec de paiement signalé par Stripe ; repasse en `active` quand Stripe signale le paiement régularisé (`customer.subscription.updated`). L’abonné garde l’accès au portail Stripe (Paramètres et page des offres) pour changer de carte |
 | `canceled` | Annulé | Abonnement résilié côté Stripe, ou par un administrateur |
 | `inactive` | Inactif | Accès coupé par un administrateur |
 | _(aucun)_ | Aucun abonnement | Le compte n’a jamais souscrit |
