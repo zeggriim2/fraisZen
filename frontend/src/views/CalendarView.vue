@@ -139,6 +139,7 @@ import { expenseApi, getPublicHolidays } from '@/api/expenseApi'
 import type { CopyDayResult } from '@/api/expenseApi'
 import { useDayCopyBrush } from '@/composables/useDayCopyBrush'
 import { rangeDates } from '@/utils/dayCopy'
+import { calendarExpenseQuery } from '@/utils/calendarLoad'
 import { extractApiError } from '@/utils/apiError'
 
 const { show: showToast } = useToast()
@@ -339,12 +340,11 @@ function onDuplicate(e: Expense) {
   showModal.value = true
 }
 async function load() {
-  const start = new Date(year.value, month.value, 1)
-  start.setDate(start.getDate() - (start.getDay() + 6) % 7)
-  const end = new Date(year.value, month.value + 1, 0)
-  end.setDate(end.getDate() + (7 - end.getDay()) % 7)
-  await expenseStore.fetchByPeriod(toDateStr(start), toDateStr(end), personStore.activePerson?.id)
-  loadedRange.value = { from: toDateStr(start), to: toDateStr(end) }
+  // Sans personne active (liste des personnes pas encore chargée), on attend : le watcher relance.
+  const query = calendarExpenseQuery(year.value, month.value, personStore.activePerson?.id)
+  if (!query) return
+  if (!await expenseStore.fetchByPeriod(query.from, query.to, query.personId)) return
+  loadedRange.value = { from: query.from, to: query.to }
   if (brushActive.value) rememberLoadedDays()
 }
 async function onCsvImported(count: number) { showCsvImport.value = false; await load(); if (count) showToast(`${count} frais importés avec succès`) }
