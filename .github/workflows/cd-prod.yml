@@ -38,6 +38,7 @@ jobs:
         with:
           node-version: '22'
           # Pas de cache npm dans un workflow de release : risque d'empoisonnement du cache (zizmor).
+          package-manager-cache: false
 
       - name: Install docs dependencies
         run: npm ci
