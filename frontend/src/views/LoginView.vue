@@ -34,6 +34,10 @@
         Pas encore de compte ?
         <RouterLink to="/register" class="text-indigo-600 font-medium hover:text-indigo-700">S'inscrire</RouterLink>
       </p>
+
+      <p class="mt-2 text-center text-sm text-gray-500">
+        <a href="/aide/" class="text-indigo-600 font-medium hover:text-indigo-700">Découvrir FraisZen</a>
+      </p>
     </div>
   </div>
 </template>
@@ -42,12 +46,14 @@
 import FormField from '@/components/ui/FormField.vue'
 import FormError from '@/components/ui/FormError.vue'
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { safeRedirect } from '@/utils/safeRedirect'
 import { useAuthStore } from '@/stores/authStore'
 import ThemeToggle from '@/components/ui/ThemeToggle.vue'
 
 const authStore = useAuthStore()
 const router = useRouter()
+const route = useRoute()
 const email = ref('')
 const password = ref('')
 const loading = ref(false)
@@ -58,7 +64,7 @@ async function submit() {
   loading.value = true
   try {
     await authStore.login(email.value, password.value)
-    router.push('/')
+    router.push(safeRedirect(route.query.redirect))
   } catch {
     error.value = 'Email ou mot de passe incorrect.'
   } finally {

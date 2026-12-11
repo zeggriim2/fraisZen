@@ -38,7 +38,13 @@ task cc             # clear Symfony cache
 
 task test           # run PHPUnit
 task test -- tests/Unit/FooTest.php         # run a single test file
+
+task docs           # VitePress site in dev (runs on the host, not in Docker)
+task docs:build     # public build (DOCS_PUBLIC=1) + check:public guard
+task docs:captures  # regenerate the guide screenshots (needs task up, task fixtures, frontend running)
 ```
+
+`docs/` is a VitePress site: the public user guide (`docs/guide/` + `docs/index.md`) is served at `/aide/`; the technical doc lives only in `docs/dev/` and is never published (enforced by `check:public`, which fails on any `dev/` or `superpowers/` path or content in the public build). `/pricing` is a public route.
 
 ## Architecture
 
@@ -87,7 +93,7 @@ Infrastructure/
 
 **Naming strategy:** Doctrine converts entity class names to snake_case table names automatically.
 
-**Frontend UI conventions** (details: `docs/technical-documentation.md`, section « Système visuel et composants communs »):
+**Frontend UI conventions** (details: `docs/dev/frontend.md`, section « Système visuel et composants communs »):
 - `DESIGN.md` is the visual reference (colours, type, buttons, fields, contrast). No text below 12 px, no coloured text in the 400–600 shades (`text-gray-500` is the lightest allowed grey), no `focus:outline-none` without a replacement ring.
 - Forms: wrap fields in `FormField` (label/hint/error linked), show errors with `FormError`.
 - Confirmations: `useConfirm()` (accessible `alertdialog`), never `window.confirm()`. Modals build on `BaseModal`.
@@ -114,9 +120,10 @@ The `Dockerfile` uses multi-stage builds: `frankenphp_dev` for development (Xdeb
 
 ## Production Deployment
 
-Production (https://fraiszen.zeggriim.fr) runs on a Hostinger VPS managed by **Dokploy**. Full process: `docs/deployment.md`.
+Production (https://fraiszen.zeggriim.fr) runs on a Hostinger VPS managed by **Dokploy**. Full process: `docs/dev/deploiement/deployment.md`.
 
 - Release = tag `vX.Y.Z` (lowercase `v`) on `main` → `cd-prod.yml` builds `ghcr.io/zeggriim2/fraiszen-app` (`:latest`, `:vX.Y.Z`, `:sha-…`) then calls the Dokploy API (`compose.deploy`), then creates the GitHub Release (notes = `## vX.Y.Z` section of the `release/vX.Y.Z` PR body + generated notes). Secrets (GitHub env `production`): `DOKPLOY_URL`, `DOKPLOY_API_KEY`, `DOKPLOY_COMPOSE_ID`.
+- A `captures` job runs first (dev stack + fixtures + Playwright screenshots of the guide); `build` depends on it, so a capture failure stops the release. A manual run of `cd-prod.yml` has a `reuse_captures` input that reuses `captures.zip` from the latest release instead.
 - Merge the `release/vX.Y.Z` PR into `main` with a regular merge commit (`gh pr merge --merge`), never squash or rebase: otherwise `develop` loses `main`'s history and every later release PR conflicts.
 - Dokploy re-reads `compose.vps.yaml` from `main`. App env vars live **only in Dokploy** (service `fraiszen` → Environment), never in the repo or GitHub.
 - A new env var read by the app must be added to `compose.vps.yaml` (`php.environment`) **and** in Dokploy.
@@ -195,6 +202,7 @@ task fixtures   # drop DB → create → migrate → fixtures:load
 | Personne | Période | Types |
 |----------|---------|-------|
 | Alice Dupont | Jan–Déc 2025 (sans août) + Oct–Déc 2024 | Trajet, télétravail, péage, repas, parking, électrique |
+| Alice Dupont | Mars 2025 | Justificatifs : facture de péage fictive « Autoroutes Exemple » (3 passages : 1 rapproché `confirmed`, 1 proposé `suggested`, 1 sans rapprochement) + ticket de parking attaché au parking du 20/03 (PDF dans `src/DataFixtures/files/`, `ReceiptFixtures`) |
 | Marc Dupont | Jan–Mars 2025 | Trajet, télétravail, repas |
 | Robert Martin | Jan–Mars 2025 | Trajet (voiture jan-fév, moto mars), télétravail, repas, péage |
 
