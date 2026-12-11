@@ -140,6 +140,7 @@ import type { CopyDayResult } from '@/api/expenseApi'
 import { useDayCopyBrush } from '@/composables/useDayCopyBrush'
 import { rangeDates } from '@/utils/dayCopy'
 import { calendarExpenseQuery } from '@/utils/calendarLoad'
+import { duplicateDraft } from '@/utils/duplicate'
 import { extractApiError } from '@/utils/apiError'
 
 const { show: showToast } = useToast()
@@ -333,10 +334,11 @@ function openDetail(e: Expense) { if (brushActive.value) return; selectedDate.va
 function closeModal() { showModal.value = false; selectedExpense.value = null; duplicateSource.value = null }
 async function onSaved() { closeModal(); await load(); showToast('Dépense enregistrée') }
 function onDuplicate(e: Expense) {
+  const draft = duplicateDraft(e)
   showModal.value = false
-  selectedDate.value = toDateStr(new Date())
+  selectedDate.value = draft.date
   selectedExpense.value = null
-  duplicateSource.value = e
+  duplicateSource.value = draft.prefill
   showModal.value = true
 }
 async function load() {
