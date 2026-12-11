@@ -84,7 +84,7 @@ it('conserve les champs spécifiques du parking après généralisation des just
         ->toHaveKey('receiptFilename', 'parking.webp');
 });
 
-it('limite les justificatifs aux péages, parkings et repas sans justificatif', function () {
+it('limite les justificatifs aux péages, parkings et repas sur facture (pas au forfait)', function () {
     $id = fn (int $suffix) => ExpenseId::fromString(sprintf('00000000-0000-4000-8000-%012d', $suffix));
     $date = new DateTimeImmutable('2026-05-12');
     $toll = new TollExpense($id(401), 'person-1', $date, null, 4.5, null, null);
@@ -95,7 +95,7 @@ it('limite les justificatifs aux péages, parkings et repas sans justificatif', 
 
     expect(ReceiptEligibility::supports($toll))->toBeTrue()
         ->and(ReceiptEligibility::supports($parking))->toBeTrue()
-        ->and(ReceiptEligibility::supports($mealWithoutReceipt))->toBeTrue()
-        ->and(ReceiptEligibility::supports($mealWithReceipt))->toBeFalse()
+        ->and(ReceiptEligibility::supports($mealWithReceipt))->toBeTrue()
+        ->and(ReceiptEligibility::supports($mealWithoutReceipt))->toBeFalse()
         ->and(ReceiptEligibility::supports($remoteWork))->toBeFalse();
 });

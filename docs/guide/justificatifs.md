@@ -8,7 +8,7 @@ description: "Importez une facture de télépéage, vérifiez les passages déte
 FraisZen garde vos justificatifs à côté des frais qu'ils prouvent, de deux façons :
 
 - l'écran **Justificatifs** range vos factures de télépéage et relie chacun de leurs passages au péage correspondant dans vos frais ;
-- la fiche d'un péage ou d'un parking accepte un ticket ou une facture.
+- la fiche d'un péage, d'un parking ou d'un repas sur facture accepte un ticket ou une facture.
 
 ## Importer une facture de télépéage
 
@@ -59,12 +59,14 @@ Le bouton **×** en haut du détail supprime la facture, ses passages et leurs r
 
 ## Joindre un justificatif à un frais
 
-Pour un péage ou un parking :
+Pour un péage, un parking ou un repas sur facture :
 
 1. Ouvrez le frais depuis le calendrier.
 2. Dans sa fiche, cliquez sur **Attacher un justificatif** et choisissez le fichier : PDF, JPG, PNG ou WEBP, jusqu'à 10 Mo.
 
 Cliquez ensuite sur le nom du fichier pour l'ouvrir, ou sur **Supprimer** pour le retirer. Pour un parking, vous pouvez aussi joindre le PDF dès la saisie du frais.
+
+Un repas déclaré **Sans justificatif** est déduit au forfait : sa fiche ne propose pas de justificatif. Les trajets et le télétravail n'en ont pas besoin non plus.
 
 ::: tip
 Un justificatif reste dans FraisZen, mais conservez aussi vos originaux : l'administration fiscale peut vous les demander.
