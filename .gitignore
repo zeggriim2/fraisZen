@@ -37,3 +37,11 @@ node_modules
 
 .claude
 AGENTS.md
+
+###> docs (VitePress) ###
+/docs/node_modules/
+/docs/.vitepress/dist/
+/docs/.vitepress/cache/
+/docs/public/captures/
+/public/aide/
+###< docs (VitePress) ###

@@ -40,6 +40,8 @@ class WebhookController
             $this->webhookHandler->onCheckoutCompleted($object);
         } elseif ('invoice.payment_failed' === $event->type && $object instanceof Invoice) {
             $this->webhookHandler->onPaymentFailed($object);
+        } elseif ('customer.subscription.updated' === $event->type && $object instanceof Subscription) {
+            $this->webhookHandler->onSubscriptionUpdated($object);
         } elseif ('customer.subscription.deleted' === $event->type && $object instanceof Subscription) {
             $this->webhookHandler->onSubscriptionDeleted($object);
         }

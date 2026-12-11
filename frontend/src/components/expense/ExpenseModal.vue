@@ -51,7 +51,7 @@
         <template v-else-if="expense.type === 'remote_work'">
           <InfoRow label="Indemnité" :value="`${fmtEur(expense.amount)}`" />
         </template>
-        <div v-if="expense.type !== 'parking'" class="flex items-center gap-3 py-1">
+        <div v-if="expense.type !== 'parking' && (expense.receiptFilename || acceptsReceipt(expense))" class="flex items-center gap-3 py-1">
           <span class="text-sm text-gray-500 w-32 shrink-0">Justificatif</span>
           <template v-if="expense.receiptFilename">
             <button @click="viewReceipt(expense.id)" class="text-sm text-indigo-600 hover:underline flex items-center gap-1">
@@ -337,6 +337,7 @@ import { usePersonStore } from '@/stores/personStore'
 import { useAuthStore } from '@/stores/authStore'
 import { expenseApi } from '@/api/expenseApi'
 import { EXPENSE_TYPES, VEHICLE_TYPES, expenseBadgeClass, expenseIcon, expenseIconName, vehicleLabel } from '@/utils/expense'
+import { acceptsReceipt } from '@/utils/receipt'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'

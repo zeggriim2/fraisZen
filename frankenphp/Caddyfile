@@ -62,9 +62,24 @@
 	}
 	rewrite @phpRoute index.php
 
+	# User guide (VitePress, static) served under /aide/. Handled before the SPA catch-all.
+	redir /aide /aide/ 301
+
+	# /aide/guide/page/ → /aide/guide/page (then resolved by try_files below)
+	@aideTrailingSlash path_regexp aideDir ^/aide/(.+)/$
+	rewrite @aideTrailingSlash /aide/{re.aideDir.1}
+
+	# Clean URLs: /aide/guide/page → page.html ; /aide/ → index.html.
+	# Scoped in a route: try_files does not accept a named matcher.
+	route /aide/* {
+		try_files {path} {path}.html {path}/index.html
+		file_server
+	}
+
 	# SPA catch-all: non-API, non-file requests → Vue app entry point
 	@spaRoute {
 		not path /api/*
+		not path /aide/*
 		not path /.well-known/mercure*
 		not path /_profiler*
 		not path /_wdt*
@@ -84,5 +99,14 @@
 
 	file_server {
 		hide *.php
+	}
+
+	# Unknown /aide/* pages: serve the guide's own 404 page with a 404 status
+	handle_errors {
+		@aideNotFound expression `{err.status_code} == 404 && path('/aide/*')`
+		handle @aideNotFound {
+			rewrite * /aide/404.html
+			file_server
+		}
 	}
 }

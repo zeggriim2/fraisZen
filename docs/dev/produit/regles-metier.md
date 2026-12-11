@@ -75,13 +75,16 @@ Les péages sont saisis avec un montant, une date, un départ/arrivée optionnel
 
 Les repas professionnels sont saisis avec un montant de repas, une éventuelle contribution employeur et une option `sans justificatif`. Le récapitulatif additionne le montant déductible calculé par l’entité métier.
 
+- Repas sur facture (`withoutReceipt = false`) : montant déductible = montant du repas − valeur du repas à domicile de l’année − part employeur (minimum 0). Il accepte un justificatif et figure dans la boîte à justificatifs.
+- Repas sans justificatif (`withoutReceipt = true`) : déduction forfaitaire égale à la valeur du repas à domicile de l’année. Pas de justificatif.
+
 ### Parking
 
 Les frais de parking sont gérés avec un montant, une localisation optionnelle et une description. Le code prévoit aussi la gestion d’un nom de justificatif.
 
 ### Justificatifs
 
-La gestion de justificatifs est présente pour les frais de parking : upload, téléchargement et suppression via l’API `/api/expenses/{id}/receipt`. Les fichiers sont stockés dans le répertoire de partage applicatif configuré par `APP_SHARE_DIR` et par le volume Docker `receipts_data`.
+Un justificatif se joint à un péage, à un parking ou à un repas sur facture (`ReceiptEligibility`, reprise côté interface par `acceptsReceipt`) : upload, téléchargement et suppression via l’API `/api/expenses/{id}/receipt`. Les autres frais (trajet, télétravail, repas sans justificatif) sont refusés (422). Les fichiers sont stockés dans le répertoire de partage applicatif configuré par `APP_SHARE_DIR` et par le volume Docker `receipts_data`.
 
 ### Import CSV
 
@@ -198,7 +201,7 @@ Statuts d’abonnement affichés dans l’administration :
 | Statut | Libellé | Signification |
 |---|---|---|
 | `active` | Actif | Abonnement en cours (paiement Stripe ou administrateur) : seul statut qui donne accès à l’API |
-| `past_due` | En retard | Échec de paiement signalé par Stripe |
+| `past_due` | En retard | Échec de paiement signalé par Stripe ; repasse en `active` quand Stripe signale le paiement régularisé (`customer.subscription.updated`). L’abonné garde l’accès au portail Stripe (Paramètres et page des offres) pour changer de carte |
 | `canceled` | Annulé | Abonnement résilié côté Stripe, ou par un administrateur |
 | `inactive` | Inactif | Accès coupé par un administrateur |
 | _(aucun)_ | Aucun abonnement | Le compte n’a jamais souscrit |

@@ -71,6 +71,10 @@ services:
             $priceIdMonthly: '%env(STRIPE_PRICE_ID_MONTHLY)%'
             $priceIdYearly: '%env(STRIPE_PRICE_ID_YEARLY)%'
 
+    # Résiliation des abonnements Stripe (suppression de compte)
+    App\Billing\Application\Subscription\SubscriptionCancellerInterface:
+        alias: App\Billing\Infrastructure\Stripe\StripeSubscriptionCanceller
+
     # Admin stats provider (Stripe MRR/ARR)
     App\Admin\Application\Stats\AdminStatsProviderInterface:
         alias: App\Admin\Infrastructure\Stats\StripeAdminStatsProvider

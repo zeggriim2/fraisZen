@@ -6,6 +6,17 @@
         <p class="mt-2 text-gray-500">Accédez à toutes les fonctionnalités de Frais Réels</p>
       </div>
 
+      <div v-if="pastDue" role="alert" class="mb-8 bg-amber-50 border border-amber-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+        <p class="text-sm text-amber-800 flex-1">
+          <strong class="font-semibold">Votre dernier paiement a échoué.</strong>
+          Votre abonnement est toujours en cours : mettez à jour votre carte dans le portail Stripe pour retrouver l’accès, sans vous abonner de nouveau.
+        </p>
+        <button type="button" @click="openPortal" :disabled="portalLoading"
+          class="shrink-0 px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors">
+          {{ portalLoading ? 'Redirection…' : 'Gérer mon abonnement' }}
+        </button>
+      </div>
+
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <!-- Mensuel -->
         <div class="bg-white rounded-2xl border border-gray-200 p-6 flex flex-col">
@@ -58,15 +69,41 @@
       <p class="text-center text-xs text-gray-400 mt-8">
         Paiement sécurisé par Stripe · Annulation à tout moment
       </p>
+      <p class="text-center text-sm mt-4">
+        <a href="/aide/" class="text-indigo-600 font-medium hover:text-indigo-700">Découvrir FraisZen</a>
+      </p>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { billingApi } from '@/api/billingApi'
+import { useAuthStore } from '@/stores/authStore'
+import { useToast } from '@/composables/useToast'
+
+const router = useRouter()
+const authStore = useAuthStore()
+const toast = useToast()
 
 const loading = ref<'monthly' | 'yearly' | null>(null)
+
+// Un abonné en échec de paiement arrive ici à chaque appel refusé (402) : il doit régulariser, pas se réabonner.
+const pastDue = computed(() => authStore.isAuthenticated && authStore.user?.subscriptionStatus === 'past_due')
+const portalLoading = ref(false)
+
+async function openPortal() {
+  portalLoading.value = true
+  try {
+    const { url } = await billingApi.openPortal()
+    window.location.href = url
+  } catch {
+    toast.show('Impossible d’ouvrir le portail d’abonnement. Réessayez dans un instant.', 'error', 6000)
+  } finally {
+    portalLoading.value = false
+  }
+}
 
 const features = [
   'Calendrier de trajets illimités',
@@ -76,6 +113,10 @@ const features = [
 ]
 
 async function subscribe(plan: 'monthly' | 'yearly') {
+  if (!authStore.isAuthenticated) {
+    await router.push('/register?redirect=/pricing')
+    return
+  }
   loading.value = plan
   try {
     const { url } = await billingApi.createCheckout(plan)

@@ -158,7 +158,7 @@ final readonly class DoctrineExpenseRepository implements ExpenseRepositoryInter
     /** @return array{string, array<string, scalar>} */
     private function receiptSqlFilter(string $personId, int $year, string $status = 'all', string $search = ''): array
     {
-        $where = 'WHERE person_id = :personId AND date >= :from AND date <= :to AND (type IN (\'toll\', \'parking\') OR (type = \'meal\' AND without_receipt IS NULL))';
+        $where = 'WHERE person_id = :personId AND date >= :from AND date <= :to AND (type IN (\'toll\', \'parking\') OR (type = \'meal\' AND without_receipt = 0))';
         $parameters = ['personId' => $personId, 'from' => "$year-01-01", 'to' => "$year-12-31 23:59:59"];
 
         if ('missing' === $status) {
