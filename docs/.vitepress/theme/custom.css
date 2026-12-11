@@ -1,229 +1,232 @@
 /* Couleurs et typographie issues de DESIGN.md (encre, framboise, Inter). */
 :root {
-  --vp-font-family-base: Inter, ui-sans-serif, system-ui, sans-serif;
+    --vp-font-family-base: Inter, ui-sans-serif, system-ui, sans-serif;
 
-  --vp-c-brand-1: #b5144c; /* raspberry-deep : 6,8:1 sur blanc */
-  --vp-c-brand-2: #d11e5e; /* raspberry */
-  --vp-c-brand-3: #d11e5e;
-  --vp-c-brand-soft: rgba(209, 30, 94, 0.14);
+    --vp-c-brand-1: #b5144c; /* raspberry-deep : 6,8:1 sur blanc */
+    --vp-c-brand-2: #d11e5e; /* raspberry */
+    --vp-c-brand-3: #d11e5e;
+    --vp-c-brand-soft: rgba(209, 30, 94, 0.14);
 
-  /* Texte secondaire : jamais plus clair que gray-500 (#6b7280). */
-  --vp-c-text-2: #524b4d;
-  --vp-c-text-3: #6f676a;
+    /* Texte secondaire : jamais plus clair que gray-500 (#6b7280). */
+    --vp-c-text-2: #524b4d;
+    --vp-c-text-3: #6f676a;
 
-  /* Bouton principal : encre, framboise profond au survol (DESIGN.md, Buttons). */
-  --fz-action-bg: #121011;
-  --fz-action-text: #ffffff;
-  --fz-action-hover-bg: #b5144c;
-  --fz-capture-border: #e2dedf;
+    /* Bouton principal : encre, framboise profond au survol (DESIGN.md, Buttons). */
+    --fz-action-bg: #121011;
+    --fz-action-text: #ffffff;
+    --fz-action-hover-bg: #b5144c;
+    --fz-capture-border: #e2dedf;
 
-  /* Accueil : titre en couleur pleine, sans dégradé. */
-  --vp-home-hero-name-color: var(--vp-c-brand-1);
-  --vp-home-hero-name-background: transparent;
-  --vp-home-hero-image-background-image: none;
+    /* Accueil : titre en couleur pleine, sans dégradé. */
+    --vp-home-hero-name-color: var(--vp-c-brand-1);
+    --vp-home-hero-name-background: transparent;
+    --vp-home-hero-image-background-image: none;
 
-  /* Encadrés : un filet complet et un fond doux, jamais une barre latérale seule. */
-  --vp-custom-block-info-border: #ccc6c8;
-  --vp-custom-block-info-bg: #f8f7f7;
-  --vp-custom-block-info-text: #121011;
-  --vp-custom-block-tip-border: #f5b3ca;
-  --vp-custom-block-tip-bg: #fff1f6;
-  --vp-custom-block-tip-text: #121011;
-  --vp-custom-block-warning-border: #f0cf8f;
-  --vp-custom-block-warning-bg: #fffbeb;
-  --vp-custom-block-warning-text: #121011;
-  --vp-custom-block-danger-border: #f5b5b5;
-  --vp-custom-block-danger-bg: #fef2f2;
-  --vp-custom-block-danger-text: #121011;
+    /* Encadrés : un filet complet et un fond doux, jamais une barre latérale seule. */
+    --vp-custom-block-info-border: #ccc6c8;
+    --vp-custom-block-info-bg: #f8f7f7;
+    --vp-custom-block-info-text: #121011;
+    --vp-custom-block-tip-border: #f5b3ca;
+    --vp-custom-block-tip-bg: #fff1f6;
+    --vp-custom-block-tip-text: #121011;
+    --vp-custom-block-warning-border: #f0cf8f;
+    --vp-custom-block-warning-bg: #fffbeb;
+    --vp-custom-block-warning-text: #121011;
+    --vp-custom-block-danger-border: #f5b5b5;
+    --vp-custom-block-danger-bg: #fef2f2;
+    --vp-custom-block-danger-text: #121011;
 }
 
 .dark {
-  --vp-c-brand-1: #ff8fb4;
-  --vp-c-brand-2: #e73b7a;
-  --vp-c-brand-3: #d11e5e;
-  --vp-c-text-2: #c9c3c5;
-  --vp-c-text-3: #a39ca0;
+    --vp-c-brand-1: #ff8fb4;
+    --vp-c-brand-2: #e73b7a;
+    --vp-c-brand-3: #d11e5e;
+    --vp-c-text-2: #c9c3c5;
+    --vp-c-text-3: #a39ca0;
 
-  /* En sombre, le bouton à l'encre s'inverse. */
-  --fz-action-bg: #f1efef;
-  --fz-action-text: #121011;
-  --fz-action-hover-bg: #ffdce9;
-  --fz-capture-border: #393335;
+    /* En sombre, le bouton à l'encre s'inverse. */
+    --fz-action-bg: #f1efef;
+    --fz-action-text: #121011;
+    --fz-action-hover-bg: #ffdce9;
+    --fz-capture-border: #393335;
 
-  --vp-custom-block-info-border: #524b4d;
-  --vp-custom-block-info-bg: #231f20;
-  --vp-custom-block-info-text: #f1efef;
-  --vp-custom-block-tip-border: #7a2a49;
-  --vp-custom-block-tip-bg: #2a1820;
-  --vp-custom-block-tip-text: #f1efef;
-  --vp-custom-block-warning-border: #7a5a22;
-  --vp-custom-block-warning-bg: #2a2214;
-  --vp-custom-block-warning-text: #f1efef;
-  --vp-custom-block-danger-border: #7f2a2a;
-  --vp-custom-block-danger-bg: #2a1616;
-  --vp-custom-block-danger-text: #f1efef;
+    --vp-custom-block-info-border: #524b4d;
+    --vp-custom-block-info-bg: #231f20;
+    --vp-custom-block-info-text: #f1efef;
+    --vp-custom-block-tip-border: #7a2a49;
+    --vp-custom-block-tip-bg: #2a1820;
+    --vp-custom-block-tip-text: #f1efef;
+    --vp-custom-block-warning-border: #7a5a22;
+    --vp-custom-block-warning-bg: #2a2214;
+    --vp-custom-block-warning-text: #f1efef;
+    --vp-custom-block-danger-border: #7f2a2a;
+    --vp-custom-block-danger-bg: #2a1616;
+    --vp-custom-block-danger-text: #f1efef;
 }
 
 /* Boutons VitePress : même style que le bouton principal de l'application. */
 .VPButton.brand {
-  --vp-button-brand-bg: var(--fz-action-bg);
-  --vp-button-brand-border: var(--fz-action-bg);
-  --vp-button-brand-hover-bg: var(--fz-action-hover-bg);
-  --vp-button-brand-hover-border: var(--fz-action-hover-bg);
-  --vp-button-brand-active-bg: var(--fz-action-hover-bg);
-  --vp-button-brand-active-border: var(--fz-action-hover-bg);
-  --vp-button-brand-text: var(--fz-action-text);
-  --vp-button-brand-hover-text: var(--fz-action-text);
-  --vp-button-brand-active-text: var(--fz-action-text);
+    --vp-button-brand-bg: var(--fz-action-bg);
+    --vp-button-brand-border: var(--fz-action-bg);
+    --vp-button-brand-hover-bg: var(--fz-action-hover-bg);
+    --vp-button-brand-hover-border: var(--fz-action-hover-bg);
+    --vp-button-brand-active-bg: var(--fz-action-hover-bg);
+    --vp-button-brand-active-border: var(--fz-action-hover-bg);
+    --vp-button-brand-text: var(--fz-action-text);
+    --vp-button-brand-hover-text: var(--fz-action-text);
+    --vp-button-brand-active-text: var(--fz-action-text);
 }
 
 .dark .VPButton.brand {
-  --vp-button-brand-hover-text: #121011;
-  --vp-button-brand-active-text: #121011;
+    --vp-button-brand-hover-text: #121011;
+    --vp-button-brand-active-text: #121011;
 }
 
 /* Encadrés (tip, warning…) : filet sur les quatre côtés. */
 .vp-doc .custom-block {
-  border-width: 1px;
-  border-style: solid;
-  border-radius: 12px;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 12px;
 }
 
 .vp-doc .custom-block p.custom-block-title {
-  font-weight: 600;
+    font-weight: 600;
 }
 
 /* Liens de l'accueil vers l'application (voir AppActions.vue). */
 .app-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding-top: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 24px;
 }
 
 .app-action {
-  display: inline-block;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  padding: 0 20px;
-  line-height: 40px;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+    display: inline-block;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 0 20px;
+    line-height: 40px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+        background-color 0.2s,
+        border-color 0.2s,
+        color 0.2s;
 }
 
 .vp-doc a.app-action {
-  font-weight: 600;
+    font-weight: 600;
 }
 
 .app-action.brand,
 .vp-doc a.app-action.brand,
 .vp-doc a.app-action.brand:hover {
-  background-color: var(--fz-action-bg);
-  color: var(--fz-action-text);
-  text-decoration: none;
+    background-color: var(--fz-action-bg);
+    color: var(--fz-action-text);
+    text-decoration: none;
 }
 
 .app-action.brand:hover,
 .vp-doc a.app-action.brand:hover {
-  background-color: var(--fz-action-hover-bg);
+    background-color: var(--fz-action-hover-bg);
 }
 
 .dark .app-action.brand:hover,
 .dark .vp-doc a.app-action.brand:hover {
-  color: #121011;
+    color: #121011;
 }
 
 .app-action.alt,
 .vp-doc a.app-action.alt,
 .vp-doc a.app-action.alt:hover {
-  border-color: var(--vp-c-divider);
-  background-color: var(--vp-c-bg);
-  color: var(--vp-c-text-1);
-  text-decoration: none;
+    border-color: var(--vp-c-divider);
+    background-color: var(--vp-c-bg);
+    color: var(--vp-c-text-1);
+    text-decoration: none;
 }
 
 .app-action.alt:hover,
 .vp-doc a.app-action.alt:hover {
-  background-color: var(--vp-c-default-soft);
+    background-color: var(--vp-c-default-soft);
 }
 
 /* Captures d'écran : un cadre fin, comme une carte de l'application. */
-.vp-doc img[src*='/captures/'] {
-  border: 1px solid var(--fz-capture-border);
-  border-radius: 12px;
-  box-shadow: 0 12px 32px rgb(23 16 18 / 0.035);
+.vp-doc img[src*="/captures/"] {
+    border: 1px solid var(--fz-capture-border);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgb(23 16 18 / 0.035);
 }
 
-.vp-doc img[src*='-mobile.png'] {
-  max-width: min(100%, 300px);
+.vp-doc img[src*="-mobile.png"] {
+    max-width: min(100%, 300px);
 }
 
 /* Accueil : quatre blocs texte + capture. */
 .fz-features {
-  display: grid;
-  gap: 64px;
-  margin-top: 32px;
+    display: grid;
+    gap: 64px;
+    margin-top: 32px;
 }
 
 .fz-feature {
-  display: grid;
-  gap: 24px;
-  align-items: center;
+    display: grid;
+    gap: 24px;
+    align-items: center;
 }
 
 .fz-feature h2 {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: none;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
 }
 
 @media (min-width: 960px) {
-  .fz-feature {
-    grid-template-columns: 2fr 3fr;
-    gap: 48px;
-  }
+    .fz-feature {
+        grid-template-columns: 2fr 3fr;
+        gap: 48px;
+    }
 
-  .fz-feature:nth-child(even) > :first-child {
-    order: 2;
-  }
+    .fz-feature:nth-child(even) > :first-child {
+        order: 2;
+    }
 }
 
 .fz-cta {
-  margin-top: 64px;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 18px;
-  padding: 24px;
+    margin-top: 64px;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 18px;
+    padding: 24px;
 }
 
 .fz-cta h2 {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: none;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
 }
 
 .fz-cta .app-actions {
-  padding-top: 8px;
+    padding-top: 8px;
 }
 
 /* Aucun texte sous 12 px. */
 .VPBadge,
 .vp-doc .header-anchor,
 .VPSidebarItem .text {
-  font-size: max(12px, 1em);
+    font-size: max(12px, 1em);
 }
 
 /* Focus clavier toujours visible. */
 :focus-visible {
-  outline: 2px solid var(--vp-c-brand-1);
-  outline-offset: 2px;
+    outline: 2px solid var(--vp-c-brand-1);
+    outline-offset: 2px;
 }
 
 /* Page introuvable (slot not-found, contenu de 404.md). */
 .fz-not-found {
-  max-width: 688px;
-  margin: 0 auto;
-  padding: 64px 24px 96px;
+    max-width: 688px;
+    margin: 0 auto;
+    padding: 64px 24px 96px;
 }
