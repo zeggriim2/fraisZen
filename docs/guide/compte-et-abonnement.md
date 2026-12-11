@@ -55,7 +55,8 @@ Une fois l'abonnement terminé, FraisZen vous renvoie vers la page des offres. V
 
 Dans **Zone de danger**, **Supprimer** efface votre compte, vos profils et tous vos frais. FraisZen vous demande de confirmer. Cette action est irréversible.
 
+Si vous avez un abonnement en cours, la suppression le résilie immédiatement : vous n'êtes plus prélevé. La période déjà payée n'est pas remboursée. Si la résiliation ne peut pas aboutir, votre compte n'est pas supprimé et un message vous invite à réessayer.
+
 ::: warning Avant de supprimer votre compte
-- Exportez les récapitulatifs dont vous avez besoin (voir [Exporter en PDF ou en CSV](./recapitulatif-et-declaration#exporter-en-pdf-ou-en-csv)).
-- Résiliez d'abord votre abonnement depuis **Gérer mon abonnement** : la suppression du compte ne résilie pas l'abonnement Stripe.
+Exportez les récapitulatifs dont vous avez besoin (voir [Exporter en PDF ou en CSV](./recapitulatif-et-declaration#exporter-en-pdf-ou-en-csv)).
 :::

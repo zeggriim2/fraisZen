@@ -69,6 +69,7 @@ Responsabilités :
 - accès au portail client Stripe ;
 - traitement des webhooks ;
 - mise à jour du statut d’abonnement ;
+- résiliation des abonnements Stripe à la suppression d’un compte (`SubscriptionCancellerInterface`, appelée par les deux `DeleteUserCommandHandler`, Auth et Admin, avant la suppression : si Stripe échoue, le compte est conservé) ;
 - protection des routes API par abonnement.
 
 `SubscriptionMiddleware` bloque les routes `/api/*` si l’utilisateur connecté n’a pas un abonnement `active`, sauf pour :
