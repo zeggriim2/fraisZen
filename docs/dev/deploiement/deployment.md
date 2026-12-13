@@ -125,7 +125,10 @@ secrets sont lus dans Dokploy comme avant (mêmes noms, Mercure compris sous le 
 (sans passer par Infisical), et `compose.vps.yaml` construit `DATABASE_URL` à partir des mêmes variables : ce que
 lit PHP est donc toujours cohérent avec MySQL.
 
-### Dans Infisical (projet FraisZen, environnement `prod`, dossier `/`)
+### Dans Infisical (projet FraisZen, environnement `prod`)
+
+Les secrets peuvent être rangés à la racine ou dans des sous-dossiers (ex. `/Stripe`) : tous sont lus. Chaque nom doit
+rester **unique dans tout l'environnement** : deux secrets de même nom dans deux dossiers, un seul serait injecté.
 
 | Secret | Origine |
 |---|---|
@@ -173,6 +176,7 @@ INF Injecting 11 Infisical secrets into your application process
 ```
 
 - Les secrets Infisical **remplacent** les variables de même nom venues du compose, même vides.
+- Les secrets de la racine et de **tous les sous-dossiers** de l'environnement sont lus (`--recursive`).
 - Les valeurs sont injectées telles quelles (`--expand=false`) : un `$` dans un secret est conservé, et les références
   `${AUTRE_SECRET}` d'Infisical ne sont pas résolues.
 - Le jeton d'accès et le client secret sont retirés de l'environnement avant le lancement de l'application ; le jeton
@@ -184,9 +188,10 @@ INF Injecting 11 Infisical secrets into your application process
 ### Mise en place dans Infisical (une fois)
 
 1. Créer le projet **FraisZen** (Secret Management). L'environnement `prod` existe par défaut.
-2. Y créer les secrets du tableau ci-dessus (environnement `prod`, dossier `/`) en **reprenant les valeurs actuelles**
+2. Y créer les secrets du tableau ci-dessus (environnement `prod`, racine ou sous-dossiers) en **reprenant les valeurs actuelles**
    de Dokploy : `JWT_PASSPHRASE` surtout (sinon les clés JWT du volume deviennent illisibles), `APP_SECRET`, et
-   `MERCURE_JWT_SECRET` = valeur de `CADDY_MERCURE_JWT_SECRET`.
+   `MERCURE_JWT_SECRET` = valeur de `CADDY_MERCURE_JWT_SECRET`. **Aucun secret ne doit rester vide** (affiché `EMPTY`
+   dans l'interface) : une valeur vide remplace celle de Dokploy et casse la fonctionnalité concernée.
 3. Organisation → Access Control → Identities : créer l'identité **`fraiszen-prod`**, rôle d'organisation **No Access**.
 4. Sur cette identité, configurer **Universal Auth** :
    - Access Token TTL et Max TTL **courts mais non nuls** (ex. 300 s) : le jeton ne sert qu'au démarrage. Une durée
