@@ -3,6 +3,10 @@
 # Déployé par Dokploy (service Compose lié à ce dépôt, fichier compose.vps.yaml).
 # Redéploiement déclenché par .github/workflows/cd-prod.yml via l'API Dokploy.
 # Variables : onglet « Environment » du service Compose dans Dokploy.
+# Secrets applicatifs : Infisical (https://vault.zeggriim.fr) dès que les variables INFISICAL_* sont définies dans
+# Dokploy ; l'entrypoint (frankenphp/with-secrets.sh) les injecte et elles priment sur les ${VAR} ci-dessous.
+# Restent dans Dokploy : SERVER_NAME_PUBLIC, MYSQL_* (conteneur database et DATABASE_URL), PHP_IMAGE, INFISICAL_*.
+# Détail : docs/dev/deploiement/deployment.md, section « Secrets (Infisical) ».
 # Domaine et HTTPS : labels Traefik ci-dessous (réseau et certresolver fournis par Dokploy).
 # JWT keys: auto-generated via lexik:jwt:generate-keypair, persisted in jwt_keys volume
 services:
@@ -16,6 +20,12 @@ services:
     environment:
       SERVER_NAME: ":80"
       APP_ENV: prod
+      # Accès Infisical (Machine Identity, Universal Auth) ; vides = repli sur les variables classiques
+      INFISICAL_UNIVERSAL_AUTH_CLIENT_ID: ${INFISICAL_UNIVERSAL_AUTH_CLIENT_ID:-}
+      INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET: ${INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET:-}
+      INFISICAL_PROJECT_ID: ${INFISICAL_PROJECT_ID:-}
+      INFISICAL_ENVIRONMENT: ${INFISICAL_ENVIRONMENT:-prod}
+      INFISICAL_DOMAIN: ${INFISICAL_DOMAIN:-https://vault.zeggriim.fr}
       APP_SECRET: ${APP_SECRET}
       DATABASE_URL: mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@database:3306/${MYSQL_DATABASE}?serverVersion=8.0&charset=utf8mb4
       DEFAULT_URI: https://${SERVER_NAME_PUBLIC}

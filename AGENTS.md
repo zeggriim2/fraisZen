@@ -150,8 +150,8 @@ Production (https://fraiszen.zeggriim.fr) runs on a Hostinger VPS managed by **D
 - Release = tag `vX.Y.Z` (lowercase `v`) on `main` → `cd-prod.yml` builds `ghcr.io/zeggriim2/fraiszen-app` (`:latest`, `:vX.Y.Z`, `:sha-…`) then calls the Dokploy API (`compose.deploy`), then creates the GitHub Release (notes = `## vX.Y.Z` section of the `release/vX.Y.Z` PR body + generated notes). Secrets (GitHub env `production`): `DOKPLOY_URL`, `DOKPLOY_API_KEY`, `DOKPLOY_COMPOSE_ID`.
 - A `captures` job runs first (dev stack + fixtures + Playwright screenshots of the guide); `build` depends on it, so a capture failure stops the release. A manual run of `cd-prod.yml` has a `reuse_captures` input that reuses `captures.zip` from the latest release instead.
 - Merge the `release/vX.Y.Z` PR into `main` with a regular merge commit (`gh pr merge --merge`), never squash or rebase: otherwise `develop` loses `main`'s history and every later release PR conflicts.
-- Dokploy re-reads `compose.vps.yaml` from `main`. App env vars live **only in Dokploy** (service `fraiszen` → Environment), never in the repo or GitHub.
-- A new env var read by the app must be added to `compose.vps.yaml` (`php.environment`) **and** in Dokploy.
+- Dokploy re-reads `compose.vps.yaml` from `main`. App secrets live in **Infisical** (https://vault.zeggriim.fr, project FraisZen, env `prod`), read at container start by `frankenphp/with-secrets.sh` (prod image entrypoint; falls back to plain env vars when `INFISICAL_*` are unset). Dokploy (service `fraiszen` → Environment) keeps only `SERVER_NAME_PUBLIC`, `MYSQL_*`, `PHP_IMAGE` and the `INFISICAL_*` access. Never in the repo or GitHub.
+- A new env var read by the app must be added to `compose.vps.yaml` (`php.environment`) **and** in Infisical (or Dokploy if it is not a secret). Console commands that need secrets run as `docker exec … with-secrets php bin/console …`.
 - Migrations run automatically at container start (`frankenphp/docker-entrypoint.sh`). Never edit a deployed migration.
 - Do not add a domain in Dokploy's Domains tab nor enable Isolated Deployment: routing is defined by the Traefik labels in `compose.vps.yaml`.
 

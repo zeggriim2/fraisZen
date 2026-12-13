@@ -121,6 +121,32 @@ COPY docs/ ./
 # Node >= 22.18 is required to run .ts scripts natively; check:public fails if anything but the guide is in the output
 RUN node --version && npm run build:public && npm run check:public
 
+# Infisical CLI: reads the production secrets at startup (frankenphp/with-secrets.sh)
+# Pinned version and SHA-256 (the releases are not signed). To upgrade: change the version and both checksums,
+# computed with `sha256sum` on cli_<version>_linux_{amd64,arm64}.tar.gz from https://github.com/Infisical/cli/releases
+FROM frankenphp_upstream AS infisical_cli
+
+SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
+
+ARG TARGETARCH
+ARG INFISICAL_CLI_VERSION=0.45.21
+ARG INFISICAL_CLI_SHA256_AMD64=c3e83edb928eb6dacdd00b8ae224a4040ce652d9ba4f227829776c7243d663b4
+ARG INFISICAL_CLI_SHA256_ARM64=c88e526e7f4169737962c407fb6d5e906a726d24e54ec29c6942e495af60ee3a
+
+RUN <<-EOF
+	case "$TARGETARCH" in
+		amd64) sha256="$INFISICAL_CLI_SHA256_AMD64" ;;
+		arm64) sha256="$INFISICAL_CLI_SHA256_ARM64" ;;
+		*) echo "Unsupported architecture for the Infisical CLI: $TARGETARCH" >&2; exit 1 ;;
+	esac
+	curl -fsSL -o /tmp/infisical.tar.gz \
+		"https://github.com/Infisical/cli/releases/download/v${INFISICAL_CLI_VERSION}/cli_${INFISICAL_CLI_VERSION}_linux_${TARGETARCH}.tar.gz"
+	echo "${sha256}  /tmp/infisical.tar.gz" | sha256sum -c -
+	tar -xzf /tmp/infisical.tar.gz -C /usr/local/bin infisical
+	rm /tmp/infisical.tar.gz
+	infisical --version
+EOF
+
 # Builder for the prod FrankenPHP image
 FROM frankenphp_base AS frankenphp_prod_builder
 
@@ -217,13 +243,19 @@ RUN mkdir -p /app/config/jwt && chown www-data:www-data /app/config/jwt
 
 COPY --link --chmod=755 frankenphp/docker-entrypoint.sh /usr/local/bin/docker-entrypoint
 
+# Production secrets: read from Infisical when the INFISICAL_* variables are set, otherwise plain environment
+# (see frankenphp/with-secrets.sh and docs/dev/deploiement/deployment.md)
+COPY --link --from=infisical_cli /usr/local/bin/infisical /usr/local/bin/infisical
+COPY --link --chmod=755 frankenphp/with-secrets.sh /usr/local/bin/with-secrets
+ENV INFISICAL_DISABLE_TELEMETRY=1
+
 VOLUME /app/var/
 
 USER 33:33
 
 WORKDIR /app
 
-ENTRYPOINT ["docker-entrypoint"]
+ENTRYPOINT ["with-secrets", "docker-entrypoint"]
 
 HEALTHCHECK --start-period=60s CMD ["php", "-r", "exit(false === @file_get_contents('http://localhost:2019/metrics', context: stream_context_create(['http' => ['timeout' => 5]])) ? 1 : 0);"]
 CMD [ "frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile" ]
