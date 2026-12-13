@@ -231,7 +231,7 @@ it('lance la commande avec les secrets Infisical, sans exposer jeton ni client s
         ->and($result['log'])->toContain('login: client_id=client-id-test client_secret=client-secret-test domain=https://vault.example.test')
         // …puis lit les secrets avec le jeton, passé par l'environnement et sans le client secret
         ->and($result['log'])->toContain('run: token=fake-access-token client_secret=absent')
-        ->and($result['log'])->toContain('argv: run --projectId project-id-test --env prod --expand=false -- ')
+        ->and($result['log'])->toContain('argv: run --projectId project-id-test --env prod --recursive --expand=false -- ')
         ->and($result['log'])->not->toMatch('/argv: .*(fake-access-token|client-secret-test)/');
 });
 

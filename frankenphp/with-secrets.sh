@@ -12,7 +12,8 @@
 #   - aucune des trois : repli, la commande démarre avec l'environnement du conteneur tel quel ;
 #   - une partie seulement : échec, la configuration est incomplète ;
 #   - les trois : authentification (Machine Identity, Universal Auth) puis `infisical run`, qui injecte
-#     les secrets de l'environnement INFISICAL_ENVIRONMENT (défaut : prod). Si Infisical est injoignable
+#     les secrets de l'environnement INFISICAL_ENVIRONMENT (défaut : prod), racine et sous-dossiers compris
+#     (les noms doivent être uniques dans tout l'environnement). Si Infisical est injoignable
 #     ou refuse l'authentification, échec : le conteneur ne démarre jamais sans ses secrets.
 #     INFISICAL_DOMAIN (ou l'ancien nom INFISICAL_API_URL) est alors obligatoire.
 #
@@ -86,6 +87,8 @@ WITH_SECRETS_STAGE=loaded
 export INFISICAL_TOKEN WITH_SECRETS_STAGE
 unset token
 
+# --recursive : secrets de la racine et de tous les sous-dossiers (ex. /Stripe) ; deux secrets de même nom dans
+# deux dossiers différents : un seul serait injecté, sans avertissement.
 # --expand=false : les valeurs sont injectées telles quelles (sinon un « $ » dans un secret serait interprété).
 # Si la lecture échoue (projet, environnement ou droits), `infisical run` sort en erreur sans lancer la commande.
-exec infisical run --projectId "$INFISICAL_PROJECT_ID" --env "$environment" --expand=false -- "$0" "$@"
+exec infisical run --projectId "$INFISICAL_PROJECT_ID" --env "$environment" --recursive --expand=false -- "$0" "$@"
