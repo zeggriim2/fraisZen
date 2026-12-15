@@ -10,6 +10,8 @@ const router = createRouter({
     { path: '/forgot-password', component: () => import('@/views/ForgotPasswordView.vue'), meta: { public: true, title: 'Mot de passe oublié' } },
     { path: '/reset-password', component: () => import('@/views/ResetPasswordView.vue'), meta: { public: true, title: 'Nouveau mot de passe' } },
     { path: '/pricing', component: () => import('@/views/PricingView.vue'), meta: { anonymous: true, title: 'Offres' } },
+    // URL de retour de Stripe (`CheckoutController`).
+    { path: '/checkout/success', component: () => import('@/views/CheckoutSuccessView.vue'), meta: { bare: true, title: 'Activation de l’abonnement' } },
     { path: '/settings', component: () => import('@/views/SettingsView.vue'), meta: { title: 'Paramètres' } },
     // Pas de `redirect` : vue-router le résoudrait avant les gardes. La garde décide pour `/`.
     { path: '/', component: { render: () => null } },

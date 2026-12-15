@@ -17,7 +17,7 @@
         <RouterLink to="/persons" class="text-xs text-indigo-600 block mt-3">+ {{ personStore.persons.length ? 'Gérer les profils' : 'Créer mon premier profil' }}</RouterLink>
       </section>
       <div class="sidebar-bottom">
-        <div v-if="!isAdminRoute && authStore.user?.subscriptionStatus !== 'active'" class="membership-card"><span class="text-xs uppercase tracking-widest">FraisZen</span><p class="text-lg font-semibold mt-2 mb-3">Tous vos frais.<br />L’esprit tranquille.</p><RouterLink to="/pricing" class="block rounded-full bg-white/15 px-3 py-2 text-sm">Découvrir les offres ↗</RouterLink></div>
+        <div v-if="!isAdminRoute && shouldPromoteOffers(authStore.user)" class="membership-card"><span class="text-xs uppercase tracking-widest">FraisZen</span><p class="text-lg font-semibold mt-2 mb-3">Tous vos frais.<br />L’esprit tranquille.</p><RouterLink to="/pricing" class="block rounded-full bg-white/15 px-3 py-2 text-sm">Découvrir les offres ↗</RouterLink></div>
         <a href="/aide/" class="nav-item"><AppIcon name="search" />Aide</a>
         <RouterLink v-if="isAdminRoute" to="/calendar" class="nav-item"><AppIcon name="arrow" />Retour à mon espace</RouterLink>
         <RouterLink v-else-if="authStore.user?.roles.includes('ROLE_ADMIN')" to="/admin/dashboard" class="nav-item"><AppIcon name="settings" />Administration</RouterLink>
@@ -41,6 +41,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { usePersonStore } from '@/stores/personStore'
 import { useAuthStore } from '@/stores/authStore'
 import { showsAppShell } from '@/router/guard'
+import { shouldPromoteOffers } from '@/utils/subscriptionStatus'
 import ThemeToggle from '@/components/ui/ThemeToggle.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import ToastContainer from '@/components/ui/ToastContainer.vue'
@@ -52,7 +53,7 @@ const router = useRouter()
 const route = useRoute()
 
 const sidebarOpen = ref(false)
-const isPublicRoute = computed(() => !showsAppShell(route.meta, authStore.isAuthenticated))
+const isPublicRoute = computed(() => !showsAppShell(route.meta, authStore.isAuthenticated, route.matched.length > 0))
 const isAdminRoute = computed(() => route.path.startsWith('/admin'))
 
 // Menu mobile : le focus entre dans le menu à l'ouverture, Échap le ferme où que soit

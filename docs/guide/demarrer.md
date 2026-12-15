@@ -23,7 +23,7 @@ L'accès à vos frais demande un abonnement actif.
 
 1. Ouvrez la page des <a href="/pricing" target="_self">offres</a>. Elle présente une formule mensuelle et une formule annuelle, avec leurs tarifs.
 2. Cliquez sur **S'abonner** pour la formule mensuelle, ou sur **Choisir l'offre annuelle**. Si vous n'êtes pas encore connecté, FraisZen vous demande d'abord de créer votre compte, puis vous ramène sur cette page.
-3. Réglez sur la page de paiement sécurisée de Stripe. Une fois le paiement accepté, vous revenez dans FraisZen.
+3. Réglez sur la page de paiement sécurisée de Stripe. Une fois le paiement accepté, vous revenez dans FraisZen. Gardez la page ouverte : votre abonnement s'active en général en quelques secondes, puis votre calendrier s'ouvre.
 
 ![La page des offres, avec la formule mensuelle et la formule annuelle](/captures/offre-desktop.png)
 

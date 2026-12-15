@@ -182,6 +182,10 @@ Le projet contient une intégration Stripe :
 
 Le `SubscriptionMiddleware` bloque les routes `/api/*` quand le statut d’abonnement de l’utilisateur n’est pas `active`, à l’exception des routes d’authentification, de billing et d’administration. Le frontend redirige vers `/pricing` lorsqu’une réponse HTTP 402 est reçue.
 
+Un compte a au plus un abonnement en cours. Une nouvelle souscription est refusée (HTTP 409, message affiché sur la page des offres) si le compte est `active`, ou `past_due` : dans ce cas, l’abonné régularise dans le portail Stripe.
+
+L’abonnement devient `active` quand le webhook `checkout.session.completed` est traité, parfois quelques secondes après le paiement. Stripe renvoie donc vers `/checkout/success`, qui relit le compte toutes les 2 secondes, pendant 60 secondes au plus. Passé ce délai, la page demande de ne pas s’abonner une seconde fois et propose de vérifier de nouveau. Entre le paiement et le webhook, le serveur ne connaît pas encore l’abonnement : il ne peut pas refuser une seconde souscription.
+
 La roadmap prévoit encore des améliorations SaaS, notamment un plan gratuit limité et une période d’essai avec relance.
 
 ## Administration

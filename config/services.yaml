@@ -60,7 +60,11 @@ services:
         arguments:
             $webhookSecret: '%env(STRIPE_WEBHOOK_SECRET)%'
 
-    App\Billing\Infrastructure\Http\Billing\CheckoutController:
+    # Création des sessions de paiement Stripe (souscription)
+    App\Billing\Application\Checkout\CheckoutSessionCreatorInterface:
+        alias: App\Billing\Infrastructure\Stripe\StripeCheckoutSessionCreator
+
+    App\Billing\Infrastructure\Stripe\StripeCheckoutSessionCreator:
         arguments:
             $priceIdMonthly: '%env(STRIPE_PRICE_ID_MONTHLY)%'
             $priceIdYearly: '%env(STRIPE_PRICE_ID_YEARLY)%'

@@ -52,7 +52,7 @@
 
 | Méthode | Route | Description |
 |---|---|---|
-| POST | `/api/billing/checkout` | Création session checkout Stripe |
+| POST | `/api/billing/checkout` | Création session checkout Stripe ; 409 si l’abonnement est déjà `active` ou `past_due` |
 | POST | `/api/billing/portal` | Création session portail client Stripe |
 | POST | `/api/billing/webhook` | Réception webhooks Stripe |
 
