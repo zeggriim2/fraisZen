@@ -81,10 +81,13 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { billingApi } from '@/api/billingApi'
 import { useAuthStore } from '@/stores/authStore'
+import { usePersonStore } from '@/stores/personStore'
 import { useToast } from '@/composables/useToast'
+import { extractApiError } from '@/utils/apiError'
 
 const router = useRouter()
 const authStore = useAuthStore()
+const personStore = usePersonStore()
 const toast = useToast()
 
 const loading = ref<'monthly' | 'yearly' | null>(null)
@@ -112,6 +115,17 @@ const features = [
   'Gestion multi-personnes',
 ]
 
+// Un refus signifie souvent que le compte a changé depuis l'ouverture de la page (abonnement activé, paiement
+// échoué) : on le relit pour afficher le bandeau du portail, ou rendre l'application utilisable sans recharger.
+async function refreshAccount() {
+  try {
+    await authStore.fetchMe()
+    if (authStore.user?.subscriptionStatus === 'active') await personStore.fetchAll()
+  } catch {
+    // Le message du refus est déjà affiché.
+  }
+}
+
 async function subscribe(plan: 'monthly' | 'yearly') {
   if (!authStore.isAuthenticated) {
     await router.push('/register?redirect=/pricing')
@@ -121,6 +135,9 @@ async function subscribe(plan: 'monthly' | 'yearly') {
   try {
     const { url } = await billingApi.createCheckout(plan)
     window.location.href = url
+  } catch (e) {
+    toast.show(extractApiError(e, 'Impossible d’ouvrir la page de paiement. Réessayez dans un instant.'), 'error', 8000)
+    await refreshAccount()
   } finally {
     loading.value = null
   }

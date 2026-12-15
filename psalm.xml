@@ -38,6 +38,7 @@
                 <directory name="src/Auth/Application" />
                 <directory name="src/Expense/Application" />
                 <directory name="src/Person/Application" />
+                <directory name="src/Billing/Application/Command" />
             </errorLevel>
         </UnusedClass>
         <!-- Attribut PHP 8.3+ : verbeux sans valeur ajoutée dans le code applicatif -->

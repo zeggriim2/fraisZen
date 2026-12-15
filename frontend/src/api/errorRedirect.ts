@@ -5,6 +5,9 @@ function stripBase(pathname: string, base: string): string {
   return pathname.startsWith(base) ? `/${pathname.slice(base.length)}` : pathname
 }
 
+// Pages où un compte sans abonnement actif a sa place : les offres, et l'attente d'activation après un paiement.
+const PAGES_WITHOUT_SUBSCRIPTION = ['/pricing', '/checkout/success']
+
 /**
  * Page vers laquelle recharger l'application après une erreur API, ou `null` pour rester sur place.
  * Un 401 se juge sur la requête : celui de `/auth/login` signale des identifiants refusés, et le
@@ -17,6 +20,6 @@ export function redirectForError(
   base: string,
 ): ErrorRedirect | null {
   if (status === 401) return requestUrl === '/auth/login' ? null : '/login'
-  if (status === 402) return stripBase(pathname, base) === '/pricing' ? null : '/pricing'
+  if (status === 402) return PAGES_WITHOUT_SUBSCRIPTION.includes(stripBase(pathname, base)) ? null : '/pricing'
   return null
 }

@@ -37,3 +37,9 @@ test('première navigation en cours : menu seulement si connecté', () => {
   assert.equal(showsAppShell({}, false, false), false)
   assert.equal(showsAppShell({}, true, false), true)
 })
+
+test('retour de paiement : réservé aux connectés, sans le menu qui mène aux offres', () => {
+  assert.deepEqual(decideNavigation('/checkout/success', { bare: true }, false), { kind: 'route', path: '/login' })
+  assert.deepEqual(decideNavigation('/checkout/success', { bare: true }, true), { kind: 'allow' })
+  assert.equal(showsAppShell({ bare: true }, true, true), false)
+})

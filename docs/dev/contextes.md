@@ -65,7 +65,7 @@ Le type de dépense est modélisé par `ExpenseType` : `travel`, `remote_work`, 
 
 Responsabilités :
 
-- création de checkout Stripe ;
+- création de checkout Stripe (`StartCheckoutCommandHandler`), refusée si le compte est déjà `active` ou `past_due` ;
 - accès au portail client Stripe ;
 - traitement des webhooks (`checkout.session.completed`, `invoice.payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted`) ;
 - mise à jour du statut d’abonnement ;

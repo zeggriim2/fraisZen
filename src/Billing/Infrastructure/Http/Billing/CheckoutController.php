@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Billing\Infrastructure\Http\Billing;
 
 use App\Auth\Domain\Entity\User;
-use Stripe\StripeClient;
+use App\Billing\Application\Command\StartCheckout\StartCheckoutCommand;
+use App\SharedKernel\Application\Bus\CommandBusInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,9 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class CheckoutController extends AbstractController
 {
     public function __construct(
-        private readonly StripeClient $stripe,
-        private readonly string $priceIdMonthly,
-        private readonly string $priceIdYearly,
+        private readonly CommandBusInterface $commandBus,
     ) {
     }
 
@@ -27,29 +26,16 @@ class CheckoutController extends AbstractController
         $user = $this->getUser();
 
         $data = json_decode($request->getContent(), true) ?? [];
-        $plan = $data['plan'] ?? 'monthly';
-        $priceId = 'yearly' === $plan ? $this->priceIdYearly : $this->priceIdMonthly;
+        $origin = rtrim($request->headers->get('Origin', 'https://localhost:5173'), '/');
 
-        $successUrl = rtrim($request->headers->get('Origin', 'https://localhost:5173'), '/').'/?checkout=success';
-        $cancelUrl = rtrim($request->headers->get('Origin', 'https://localhost:5173'), '/').'/pricing?checkout=cancel';
+        $url = $this->commandBus->dispatch(new StartCheckoutCommand(
+            userId: $user->id()->value(),
+            plan: $data['plan'] ?? 'monthly',
+            // Page d'attente du frontend : elle relit le compte jusqu'à ce que le webhook l'active.
+            successUrl: $origin.'/checkout/success',
+            cancelUrl: $origin.'/pricing?checkout=cancel',
+        ));
 
-        $params = [
-            'mode' => 'subscription',
-            'line_items' => [['price' => $priceId, 'quantity' => 1]],
-            'success_url' => $successUrl,
-            'cancel_url' => $cancelUrl,
-            'customer_email' => $user->email(),
-            'metadata' => ['user_id' => $user->id()->value()],
-            'subscription_data' => ['metadata' => ['user_id' => $user->id()->value()]],
-        ];
-
-        if ($user->stripeCustomerId()) {
-            unset($params['customer_email']);
-            $params['customer'] = $user->stripeCustomerId();
-        }
-
-        $session = $this->stripe->checkout->sessions->create($params);
-
-        return $this->json(['url' => $session->url]);
+        return $this->json(['url' => $url]);
     }
 }

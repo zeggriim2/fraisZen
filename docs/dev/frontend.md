@@ -27,7 +27,7 @@ frontend/src/
 
 `http.ts` ajoute le token JWT et réagit aux erreurs d’accès (règles dans `errorRedirect.ts`) :
 
-- HTTP 402 : redirection vers `/pricing`, sauf si l’utilisateur y est déjà ;
+- HTTP 402 : redirection vers `/pricing`, sauf si l’utilisateur y est déjà ou attend l’activation de son abonnement (`/checkout/success`) ;
 - HTTP 401 : suppression du token et redirection vers `/login`, sauf pour la requête `/auth/login` (identifiants refusés), dont l’erreur s’affiche dans le formulaire.
 
 En production, l’application est servie sous `/app/` : ne jamais comparer `window.location.pathname` à une route sans retirer `import.meta.env.BASE_URL`.
@@ -52,6 +52,7 @@ Helpers :
 - `utils/formatting.ts` : `fmtEur` et `fmtNumber`, au format `fr-FR` (ne pas utiliser `toFixed` pour l’affichage) ;
 - `utils/bareme.ts` : libellés et formules du détail du barème (`travel.breakdown`) ;
 - `utils/subscriptionStatus.ts` : libellés, couleurs et statuts modifiables des abonnements, partagés par les vues admin ;
+- `utils/waitForActivation.ts` : relit le statut du compte après un paiement, jusqu’à `active` ou jusqu’au délai maximal ;
 - `utils/apiError.ts` : message d’erreur lisible à partir d’une réponse Axios.
 
 Chaque route déclare un `meta.title` : le routeur l’utilise pour le titre de l’onglet (« Page · FraisZen »). Chaque page a un seul `h1`.
@@ -72,6 +73,7 @@ Chaque route déclare un `meta.title` : le routeur l’utilise pour le titre de 
 - `/persons` ;
 - `/settings` ;
 - `/pricing` ;
+- `/checkout/success` : retour de Stripe après un paiement, sans le menu (`meta.bare`) ; attend l’activation puis ouvre le calendrier ;
 - `/admin/*`.
 
 Le routeur protège les routes privées par présence du token JWT et protège les routes admin par `ROLE_ADMIN`.

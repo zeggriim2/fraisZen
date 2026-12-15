@@ -8,6 +8,10 @@ for (const base of ['/', '/app/']) {
     assert.equal(redirectForError(402, '/persons', `${base}pricing`, base), null)
   })
 
+  test(`402 pendant l’attente d’activation : on y reste (base ${base})`, () => {
+    assert.equal(redirectForError(402, '/persons', `${base}checkout/success`, base), null)
+  })
+
   test(`402 ailleurs : vers les tarifs (base ${base})`, () => {
     assert.equal(redirectForError(402, '/persons', `${base}calendar`, base), '/pricing')
   })
