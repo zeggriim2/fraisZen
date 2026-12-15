@@ -15,7 +15,10 @@ export function decideNavigation(path: string, meta: RouteMeta, hasToken: boolea
 }
 
 // Une route « anonymous » garde la coque de l'application seulement si l'utilisateur est connecté.
-export function showsAppShell(meta: RouteMeta, hasToken: boolean): boolean {
+// `resolved` est faux tant que la première navigation n'a pas abouti : `meta` est alors vide et ne dit rien
+// de la page demandée, donc seul un utilisateur connecté voit la coque.
+export function showsAppShell(meta: RouteMeta, hasToken: boolean, resolved: boolean): boolean {
+  if (!resolved) return hasToken
   if (meta.public) return false
   if (meta.anonymous) return hasToken
   return true

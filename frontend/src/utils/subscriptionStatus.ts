@@ -50,3 +50,11 @@ export function isEditableStatus(status: string | null): status is SubscriptionS
 export function canManageSubscription(status: string | null | undefined): boolean {
   return status === 'active' || status === 'past_due'
 }
+
+/**
+ * Carte « Découvrir les offres » du menu. `user` est `null` tant que le compte n'est pas chargé :
+ * on ne montre rien, sinon un abonné verrait la carte à chaque ouverture de l'application.
+ */
+export function shouldPromoteOffers(user: { subscriptionStatus: string | null } | null): boolean {
+  return user !== null && user.subscriptionStatus !== 'active'
+}
