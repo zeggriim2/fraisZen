@@ -16,6 +16,12 @@ export interface UpdateProfilePayload {
   defaultFiscalPower: number | null
 }
 
+export interface UpdateProfileResult {
+  success: boolean
+  // Présent seulement si l'email a changé : l'ancien jeton ne désigne alors plus aucun compte.
+  token?: string
+}
+
 export const authApi = {
   register: (email: string, password: string) =>
     http.post<AuthUser>('/auth/register', { email, password }).then(r => r.data),
@@ -23,7 +29,7 @@ export const authApi = {
     http.post<{ token: string }>('/auth/login', { email, password }).then(r => r.data),
   me: () => http.get<AuthUser>('/auth/me').then(r => r.data),
   updateProfile: (payload: UpdateProfilePayload) =>
-    http.patch('/auth/me', payload).then(r => r.data),
+    http.patch<UpdateProfileResult>('/auth/me', payload).then(r => r.data),
   updatePassword: (currentPassword: string, newPassword: string) =>
     http.patch('/auth/me/password', { currentPassword, newPassword }).then(r => r.data),
   deleteAccount: () =>
