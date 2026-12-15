@@ -27,8 +27,13 @@ test('page privée avec jeton : autorisée', () => {
 })
 
 test('showsAppShell', () => {
-  assert.equal(showsAppShell({ anonymous: true }, true), true)
-  assert.equal(showsAppShell({ anonymous: true }, false), false)
-  assert.equal(showsAppShell({ public: true }, true), false)
-  assert.equal(showsAppShell({}, true), true)
+  assert.equal(showsAppShell({ anonymous: true }, true, true), true)
+  assert.equal(showsAppShell({ anonymous: true }, false, true), false)
+  assert.equal(showsAppShell({ public: true }, true, true), false)
+  assert.equal(showsAppShell({}, true, true), true)
+})
+
+test('première navigation en cours : menu seulement si connecté', () => {
+  assert.equal(showsAppShell({}, false, false), false)
+  assert.equal(showsAppShell({}, true, false), true)
 })
