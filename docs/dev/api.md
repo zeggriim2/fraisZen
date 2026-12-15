@@ -9,7 +9,7 @@
 | POST | `/api/auth/login` | Connexion JWT |
 | POST | `/api/auth/register` | Inscription |
 | GET | `/api/auth/me` | Profil courant |
-| PATCH | `/api/auth/me` | Mise à jour profil |
+| PATCH | `/api/auth/me` | Mise à jour profil. Si l’email change, la réponse contient un nouveau `token` : l’ancien n’est plus valable |
 | PATCH | `/api/auth/me/password` | Mise à jour mot de passe |
 | DELETE | `/api/auth/me` | Suppression du compte |
 | POST | `/api/auth/forgot-password` | Demande de reset password |

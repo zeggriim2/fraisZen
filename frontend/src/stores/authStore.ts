@@ -25,8 +25,17 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = await authApi.me()
   }
 
+  // En impersonation, le jeton vit dans `sessionStorage` et `localStorage` garde celui de l'admin :
+  // le nouveau jeton remplace celui qui est utilisé, sans toucher à l'autre.
+  function replaceToken(newToken: string): void {
+    const storage = sessionStorage.getItem('jwt_token') !== null ? sessionStorage : localStorage
+    storage.setItem('jwt_token', newToken)
+    token.value = newToken
+  }
+
   async function updateProfile(payload: UpdateProfilePayload): Promise<void> {
-    await authApi.updateProfile(payload)
+    const { token: newToken } = await authApi.updateProfile(payload)
+    if (newToken) replaceToken(newToken)
     await fetchMe()
   }
 
