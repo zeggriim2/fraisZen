@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { redirectForError } from './errorRedirect'
 
 const http = axios.create({ baseURL: '/api' })
 
@@ -11,13 +12,18 @@ http.interceptors.request.use(config => {
 http.interceptors.response.use(
   undefined,
   err => {
-    if (err.response?.status === 401 && window.location.pathname !== '/login') {
+    const target = redirectForError(
+      err.response?.status,
+      err.config?.url,
+      window.location.pathname,
+      import.meta.env.BASE_URL,
+    )
+    if (target === '/login') {
+      // Les deux stockages : un jeton d'impersonation expiré ferait sinon boucler la page de connexion.
       localStorage.removeItem('jwt_token')
-      window.location.href = '/login'
+      sessionStorage.removeItem('jwt_token')
     }
-    if (err.response?.status === 402 && window.location.pathname !== '/pricing') {
-      window.location.href = '/pricing'
-    }
+    if (target) window.location.href = target
     return Promise.reject(err)
   }
 )

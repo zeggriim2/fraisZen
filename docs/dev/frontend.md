@@ -25,7 +25,12 @@ frontend/src/
 - `adminApi.ts` ;
 - `http.ts` pour l’instance Axios commune.
 
-`http.ts` ajoute le token JWT et redirige vers `/pricing` en cas de réponse HTTP 402.
+`http.ts` ajoute le token JWT et réagit aux erreurs d’accès (règles dans `errorRedirect.ts`) :
+
+- HTTP 402 : redirection vers `/pricing`, sauf si l’utilisateur y est déjà ;
+- HTTP 401 : suppression du token et redirection vers `/login`, sauf pour la requête `/auth/login` (identifiants refusés), dont l’erreur s’affiche dans le formulaire.
+
+En production, l’application est servie sous `/app/` : ne jamais comparer `window.location.pathname` à une route sans retirer `import.meta.env.BASE_URL`.
 
 ### Système visuel et composants communs
 
