@@ -67,14 +67,14 @@ final class AuthController extends AbstractController
         $user = $this->getUser();
         $data = json_decode($request->getContent(), true) ?? [];
 
-        $this->commandBus->dispatch(new UpdateProfileCommand(
+        $newToken = $this->commandBus->dispatch(new UpdateProfileCommand(
             userId: $user->id()->value(),
             email: $data['email'] ?? $user->email(),
             defaultYear: isset($data['defaultYear']) ? (int) $data['defaultYear'] : null,
             defaultFiscalPower: isset($data['defaultFiscalPower']) ? (int) $data['defaultFiscalPower'] : null,
         ));
 
-        return $this->json(['success' => true]);
+        return $this->json(null === $newToken ? ['success' => true] : ['success' => true, 'token' => $newToken]);
     }
 
     #[Route('/me/password', methods: [Request::METHOD_PATCH])]

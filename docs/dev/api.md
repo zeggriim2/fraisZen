@@ -9,7 +9,7 @@
 | POST | `/api/auth/login` | Connexion JWT |
 | POST | `/api/auth/register` | Inscription |
 | GET | `/api/auth/me` | Profil courant |
-| PATCH | `/api/auth/me` | Mise à jour profil |
+| PATCH | `/api/auth/me` | Mise à jour profil. Si l’email change, la réponse contient un nouveau `token` : l’ancien n’est plus valable |
 | PATCH | `/api/auth/me/password` | Mise à jour mot de passe |
 | DELETE | `/api/auth/me` | Suppression du compte |
 | POST | `/api/auth/forgot-password` | Demande de reset password |
@@ -52,7 +52,7 @@
 
 | Méthode | Route | Description |
 |---|---|---|
-| POST | `/api/billing/checkout` | Création session checkout Stripe |
+| POST | `/api/billing/checkout` | Création session checkout Stripe ; 409 si l’abonnement est déjà `active` ou `past_due` |
 | POST | `/api/billing/portal` | Création session portail client Stripe |
 | POST | `/api/billing/webhook` | Réception webhooks Stripe |
 
