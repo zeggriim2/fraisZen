@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Trajet d’un commit FraisZen</title>
+<meta name="description" content="Schéma animé des outils de FraisZen et du trajet d’un commit jusqu’à la mise en production.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --paper:light-dark(#f8f7f7,#0f0e0e);
+  --surface:light-dark(#ffffff,#191718);
+  --mist:light-dark(#efecec,#221f20);
+  --line:light-dark(#ccc6c8,#484144);
+  --control:light-dark(#787073,#8e8488);
+  --ink:light-dark(#121011,#f4f1f2);
+  --soft:light-dark(#524b4d,#d3ccce);
+  --muted:light-dark(#6a6265,#a79da1);
+  --rail:light-dark(#b9b1b4,#5d5458);
+  --rasp:light-dark(#d11e5e,#f35e95);
+  --rasp-text:light-dark(#b5144c,#f76fa0);
+  --on-rasp:light-dark(#ffffff,#1b060e);
+  --wash:light-dark(#ffe6ef,#4d172b);
+  --prod:light-dark(#171415,#2b2628);
+  --prod-node:light-dark(#2a2527,#191718);
+  --prod-line:light-dark(#5a5154,#5d5458);
+  --prod-ink:#f8f7f7;
+  --prod-soft:#cdc5c8;
+  --sans:Inter,ui-sans-serif,system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-bottom:220px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--rasp-text);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--rasp);outline-offset:3px}
+.wrap{max-width:1272px;margin:0 auto;padding-inline:16px}
+header{padding-block:26px 18px}
+h1{margin:0;font-size:clamp(30px,3.6vw,44px);line-height:1.05;letter-spacing:-.04em;font-weight:600;text-wrap:balance}
+header p{margin:8px 0 0;max-width:100ch;text-wrap:pretty;color:var(--soft)}
+
+/* Scène */
+#stage{position:relative;display:grid;gap:34px;grid-template-columns:minmax(0,1fr);grid-template-areas:"poste" "depot" "livraison" "prod" "services"}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+.zone{border-radius:18px;background:var(--mist);padding:14px}
+.zone h2{position:relative;z-index:2;width:fit-content;background:var(--mist);margin:0 0 12px;font-size:16px;line-height:1.3;font-weight:600;letter-spacing:-.01em}
+.zone h2 span{font-weight:400;color:var(--muted)}
+#poste{grid-area:poste}#depot{grid-area:depot}#livraison{grid-area:livraison}#prod{grid-area:prod}#services{grid-area:services}
+#prod{background:var(--prod);color:var(--prod-ink)}
+#prod h2{background:var(--prod)}
+#prod h2 span{color:var(--prod-soft)}
+.grid{display:grid;gap:10px}
+
+.node{position:relative;z-index:2;display:block;width:100%;min-height:52px;padding:8px 11px;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;line-height:1.3;transition:background-color .25s,border-color .25s,color .25s}
+.node b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em;overflow-wrap:break-word}
+.node small{display:block;margin-top:1px;font-size:13px;color:var(--muted)}
+.node:hover{border-color:var(--ink)}
+#prod .node{background:var(--prod-node);border-color:var(--prod-line);color:var(--prod-ink)}
+#prod .node small{color:var(--prod-soft)}
+#prod .node:hover{border-color:var(--prod-ink)}
+.node.stop{border-width:2px}
+.node.done{border-color:var(--ink)}
+#prod .node.done{border-color:var(--prod-ink)}
+.node.lit,#prod .node.lit{background:var(--wash);border-color:var(--rasp);color:var(--ink)}
+.node.lit small,#prod .node.lit small{color:var(--soft)}
+.node.on,#prod .node.on{background:var(--rasp);border-color:var(--rasp);color:var(--on-rasp)}
+.node.on small,#prod .node.on small{color:var(--on-rasp)}
+
+/* Poste */
+.pile{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px;border:1.5px dashed var(--control);border-radius:16px}
+.pile .stop{grid-column:1/-1}
+#poste .grid{margin-top:10px;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+
+/* Dépôt : graphe en escalier */
+.git{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));row-gap:26px;column-gap:8px;align-items:center}
+.checks{position:relative;z-index:2;padding:10px 12px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line)}
+.checks p{margin:0 0 4px;font-size:13px;color:var(--soft)}
+.checks button{display:flex;align-items:center;gap:8px;width:100%;min-height:30px;padding:3px 4px;border:0;border-radius:8px;background:none;text-align:left;font-size:14px;font-weight:500;line-height:1.2}
+.checks button:hover{background:var(--mist)}
+.checks i{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid var(--control);transition:background-color .2s,border-color .2s}
+.checks button.lit i{background:var(--rasp);border-color:var(--rasp)}
+.checks button.done i{background:var(--ink);border-color:var(--ink)}
+.lane{position:relative;z-index:0;height:0;border-top:2px solid var(--line);align-self:center}
+.lane::before{content:"";position:absolute;inset:-6px auto auto 12%;width:10px;height:10px;border-radius:50%;background:var(--rail);box-shadow:min(17vw,110px) 0 0 var(--rail)}
+
+/* Lecteur */
+#player{position:sticky;bottom:0;z-index:10;margin-top:22px;background:var(--surface);border-top:1px solid var(--line)}
+#bar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;padding-top:10px}
+#bar i{height:4px;border-radius:2px;background:linear-gradient(var(--rasp),var(--rasp)) 0/calc(var(--f,0)*100%) 100% no-repeat,var(--line)}
+.row{display:flex;align-items:center;gap:24px;padding-block:10px 14px}
+#cap{flex:1}
+#cap strong{display:block;font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.01em}
+#cap strong span{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+#cap p{margin:2px 0 0;font-size:15px;line-height:1.45;color:var(--soft);max-width:86ch;min-height:2.9em}
+.ctl{display:flex;gap:8px;flex:none}
+.ctl button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:46px;height:46px;padding:0 13px;border-radius:12px;border:1.5px solid var(--control);background:var(--surface);font-size:15px;font-weight:600}
+.ctl button:hover{background:var(--mist)}
+.ctl svg{width:18px;height:18px;fill:currentColor;flex:none}
+.ctl #play{background:var(--ink);border-color:var(--ink);color:var(--paper);min-width:118px}
+.ctl #play:hover{background:var(--rasp-text);border-color:var(--rasp-text);color:var(--on-rasp)}
+.ctl button:disabled{opacity:.45;cursor:default}
+
+footer{padding-block:28px 40px;color:var(--soft);font-size:15px}
+footer p{margin:0}
+
+/* Détail */
+dialog{position:fixed;inset:0 0 0 auto;width:min(460px,100vw);height:100%;max-width:none;max-height:none;margin:0;padding:24px;border:0;border-left:1px solid var(--line);background:var(--surface);color:var(--ink);overflow-y:auto}
+dialog::backdrop{background:rgb(0 0 0/.38)}
+dialog h2{margin:0;padding-right:56px;font-size:28px;line-height:1.1;letter-spacing:-.035em;font-weight:600;overflow-wrap:break-word}
+dialog h3{margin:24px 0 6px;font-size:15px;font-weight:600}
+dialog p{margin:10px 0 0;color:var(--soft)}
+dialog ul{list-style:none;margin:0;padding:0}
+dialog li{padding-block:9px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
+dialog li a{display:block;font:14px/1.45 var(--mono);overflow-wrap:anywhere}
+#where{font-size:15px;color:var(--muted);margin-top:4px}
+#tip{margin-top:20px;padding:12px 14px;border-radius:12px;background:var(--wash);color:var(--ink);font-size:15px}
+#close{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--control);background:var(--surface)}
+#close:hover{background:var(--mist)}
+#close svg{display:block;margin:auto;width:16px;height:16px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round}
+
+/* Placement : étroit d'abord */
+#n-commit{grid-area:1/1/2/7}#n-pr{grid-area:2/1/3/7}
+.checks{grid-area:1/7/3/13;align-self:start}
+#n-develop{grid-area:3/2/4/9}#n-release{grid-area:4/3/5/11}#n-main{grid-area:5/4/6/11}#n-tag{grid-area:6/4/7/11}
+#l-dev,#l-main{display:none}
+#livraison .grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 22px}
+#n-captures{grid-area:1/1}#n-ghrelease{grid-area:1/2}#n-build{grid-area:2/1}#n-ghcr{grid-area:2/2}#n-deploy{grid-area:3/1}
+#prod .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 22px}
+#n-dokploy{grid-area:1/1}#n-infisical{grid-area:1/2}#n-php{grid-area:2/1/3/3}#n-traefik{grid-area:3/1}#n-mysql{grid-area:3/2}#n-site{grid-area:4/1/5/3}
+#services .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.inner{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.inner span{padding:2px 8px;border-radius:7px;border:1px solid currentColor;font-size:13px;line-height:1.4}
+
+@media(min-width:640px){
+  .wrap{padding-inline:24px}
+  .zone{padding:18px}
+  #poste .in{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+  #poste .grid{margin:0;grid-template-columns:minmax(0,1fr)}
+  #n-commit{grid-area:1/1/2/4}#n-pr{grid-area:1/5/2/9}
+  .checks{grid-area:1/9/3/13}
+  #n-develop{grid-area:2/5/3/9}#n-release{grid-area:3/7/4/11}#n-tag{grid-area:4/10/5/13}
+  #n-main{grid-area:4/6/5/9}
+  #l-dev{display:block;grid-area:2/1/3/6}#l-main{display:block;grid-area:4/1/5/7}
+  #livraison .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 38px}
+  #n-captures{grid-area:1/3}#n-build{grid-area:1/2}#n-deploy{grid-area:1/1}#n-ghrelease{grid-area:2/3}#n-ghcr{grid-area:2/2}
+  #prod .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 38px}
+  #n-dokploy{grid-area:1/1}#n-traefik{grid-area:1/2}#n-site{grid-area:1/3}#n-php{grid-area:2/1/3/3}#n-mysql{grid-area:2/3}#n-infisical{grid-area:3/1/4/3}
+  #services .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1200px){
+  header{padding-block:22px 16px}
+  #stage{gap:36px 42px;grid-template-columns:repeat(24,minmax(0,1fr));column-gap:0;grid-template-areas:none}
+  #poste{grid-area:1/1/2/8}#depot{grid-area:1/9/2/25}#prod{grid-area:2/1/4/13}#livraison{grid-area:2/14/3/25}#services{grid-area:3/14/4/25}
+  .zone{padding:14px 16px 16px}
+  .zone h2{margin-bottom:8px}
+  #poste .in{display:block}
+  #poste .grid{margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .git{row-gap:24px}
+  .node{min-height:50px;padding-block:6px}
+  #n-dokploy{grid-area:1/3}#n-traefik{grid-area:1/2}#n-site{grid-area:1/1}#n-php{grid-area:2/2/3/4}#n-mysql{grid-area:2/1}#n-infisical{grid-area:3/1/4/3}
+  #n-ghcr{grid-area:2/1/3/3}
+  #livraison .grid,#prod .grid{gap:30px 34px}
+  #prod .grid{grid-template-columns:minmax(0,1.16fr) minmax(0,1fr) minmax(0,1.1fr)}
+  #services .grid{gap:8px}
+  #prod,#poste{display:flex;flex-direction:column}
+  #prod .grid{flex:1;align-content:space-between}
+  #poste .in{flex:1;display:flex;flex-direction:column}
+  #poste .in .grid{flex:1}
+}
+@media(max-width:1199px){.zone h2{margin-bottom:20px;padding-block:2px}.pile .stop{order:9}}
+@media(max-width:860px){
+  .row{display:block;padding-block:8px 12px}
+  #cap p{min-height:4.4em}
+  .ctl{margin-top:8px}
+  .ctl #play{flex:1}
+}
+@media(max-width:639px){
+  #poste .in{display:grid}#poste .pile{order:2;margin-top:10px}#poste .in .grid{margin:0}
+  .checks{padding:8px}.checks button{gap:6px;padding-inline:2px}
+  #cap strong{font-size:16px}
+  #cap p{min-height:5.8em}
+  .ctl button{flex:1;padding:0}
+  .ctl button:not(#play) .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .ctl #play{flex:2.4}
+  dialog{inset:auto 0 0 0;width:100%;height:auto;max-height:86%;border-left:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:22px 18px 28px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Le trajet d’un commit, du poste au site en ligne</h1>
+  <p>Suivez le point&nbsp;: il traverse les outils de FraisZen dans l’ordre réel d’une livraison. Cliquez sur un élément pour voir à quoi il sert et où il est configuré.</p>
+</header>
+
+<main>
+<div class="wrap">
+<div id="stage">
+  <svg id="wires" aria-hidden="true"></svg>
+
+  <section class="zone" id="poste" aria-labelledby="h-poste">
+    <h2 id="h-poste">Poste de travail</h2>
+    <div class="in">
+      <div class="pile" data-nodes="compose frankenphp mysqldev vue mailpit"></div>
+      <div class="grid" data-nodes="task vitepress claude devcontainer"></div>
+    </div>
+  </section>
+
+  <section class="zone" id="depot" aria-labelledby="h-depot">
+    <h2 id="h-depot">Dépôt GitHub <span>zeggriim2/fraisZen</span></h2>
+    <div class="git" data-nodes="commit pr develop release main tag">
+      <div class="lane" id="l-dev"></div><div class="lane" id="l-main"></div>
+      <div class="checks" id="checks"><p>Contrôles de chaque PR</p></div>
+    </div>
+  </section>
+
+  <section class="zone" id="prod" aria-labelledby="h-prod">
+    <h2 id="h-prod">Production <span>VPS Hostinger</span></h2>
+    <div class="grid" data-nodes="dokploy php traefik site mysql infisical"></div>
+  </section>
+
+  <section class="zone" id="livraison" aria-labelledby="h-liv">
+    <h2 id="h-liv">Livraison <span>GitHub Actions, cd-prod.yml</span></h2>
+    <div class="grid" data-nodes="captures build deploy ghcr ghrelease"></div>
+  </section>
+
+  <section class="zone" id="services" aria-labelledby="h-serv">
+    <h2 id="h-serv">Services externes <span>appelés par l’application</span></h2>
+    <div class="grid" data-nodes="stripe brevo ors adresse feries fonts"></div>
+  </section>
+</div>
+</div>
+
+<div id="player" role="region" aria-label="Lecteur du schéma">
+  <div class="wrap">
+    <div id="bar" aria-hidden="true"></div>
+    <div class="row">
+      <div id="cap" aria-live="off" aria-atomic="true"><strong id="cap-t"></strong><p id="cap-p"></p></div>
+      <div class="ctl">
+        <button id="replay" type="button" title="Rejouer depuis le début"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.2a6.8 6.8 0 1 1-6.5 4.9l2 .6A4.7 4.7 0 1 0 10 5.3v2.9L5.2 4.3 10 .4z"/></svg><span class="t">Rejouer</span></button>
+        <button id="prev" type="button" title="Étape précédente (flèche gauche)" aria-label="Étape précédente"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h2.6v14H3zM17 3v14L6.6 10z"/></svg></button>
+        <button id="play" type="button" title="Lecture ou pause (espace)"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="ico" d=""/></svg><span id="play-t">Lecture</span></button>
+        <button id="next" type="button" title="Étape suivante (flèche droite)" aria-label="Étape suivante"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14.4 3H17v14h-2.6zM3 3v14l10.4-7z"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="wrap">
+  <p>Ce schéma suit les fichiers du dépôt. <a href="https://github.com/zeggriim2/fraisZen">Voir FraisZen sur GitHub</a></p>
+</footer>
+
+<dialog id="dlg" aria-labelledby="d-t">
+  <button id="close" type="button" aria-label="Fermer le détail"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button>
+  <h2 id="d-t"></h2>
+  <p id="where"></p>
+  <p id="d-p"></p>
+  <h3>Où c’est configuré</h3>
+  <ul id="d-f"></ul>
+  <p id="tip" hidden></p>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const REPO='https://github.com/zeggriim2/fraisZen/blob/main/';
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const fr=s=>s.replace(/ ([:;?!»])/g,'\u00a0$1').replace(/« /g,'«\u00a0');
+const CD='.github/workflows/cd-prod.yml', CI='.github/workflows/ci.yaml', DEP='docs/dev/deploiement/deployment.md', VPS='compose.vps.yaml';
+
+/* id: [nom, sous-titre, rôle, [[fichier, précision]…], à savoir] — un fichier précédé de « ! » n'est pas un lien */
+const N={
+compose:['Docker Compose','toute la pile en local','Démarre l’application complète sur le poste : PHP, MySQL, le serveur Vite et une boîte mail de test. Les deux fichiers sont fusionnés automatiquement par Docker.',[['compose.yaml','services php, database et node'],['compose.override.yaml','réglages de développement : code monté, Xdebug, Mailpit'],['Dockerfile','cible frankenphp_dev']]],
+frankenphp:['Symfony','sur FrankenPHP','L’API du projet. FrankenPHP, bâti sur Caddy, sert à la fois PHP et les fichiers statiques. Le code suit un découpage DDD avec deux bus Messenger, un pour les commandes et un pour les requêtes. L’image contient aussi Tesseract et pdftotext, pour lire les justificatifs.',[['composer.json','Symfony 8.1, Doctrine ORM 3.6, Stripe, dompdf, JWT'],['Dockerfile','image dunglas/frankenphp:1-php8.5'],['frankenphp/Caddyfile','routes /api, /aide/ et application Vue'],['config/packages/messenger.yaml','command.bus et query.bus']],'Un hub Mercure est activé dans le Caddyfile, mais ni src/ ni le frontend ne l’utilisent aujourd’hui.'],
+mysqldev:['MySQL','base 8.0.32','Stocke les données de développement. La commande task fixtures la vide puis recharge un jeu de données complet.',[['compose.yaml','service database, volume database_data'],['src/DataFixtures','jeu de données de démonstration'],['migrations','évolutions du schéma']]],
+vue:['Vue et Vite','interface','L’interface : Vue 3, Pinia pour l’état, Tailwind pour le style, TypeScript et Axios pour parler à l’API. Vite recharge la page à chaque modification et transmet /api et /aide à Symfony.',[['frontend/package.json','versions et scripts'],['frontend/vite.config.ts','proxy et dossier de sortie public/app'],['frontend/tailwind.config.js','couleurs et échelle'],['compose.yaml','service node, Node 22']]],
+mailpit:['Mailpit','emails de test','Intercepte les emails envoyés en développement et les affiche dans une page web, sur le port 8025. Rien ne part vers de vraies adresses.',[['compose.override.yaml','service mailer, image axllent/mailpit']]],
+task:['Task','commandes','Regroupe les commandes du projet : démarrer la pile, lancer les tests, la console Symfony ou tous les contrôles qualité avec task analyse.',[['Taskfile.yml','start, up, test, sf, fixtures, analyse, docs…']],'task analyse lance aussi Hadolint et Actionlint en local.'],
+vitepress:['VitePress','documentation','Construit le site de documentation. Seul le guide utilisateur est publié, sous /aide/. La doc technique reste en local, et un contrôle fait échouer le build public si elle y apparaît.',[['docs/.vitepress/config.ts','navigation, base /aide/'],['docs/package.json','VitePress et Playwright'],['docs/scripts/check-public-build.ts','garde-fou du site public']]],
+claude:['Agents de code','Claude Code','Les consignes du projet pour les assistants de code, avec trois commandes prêtes : commit, release et check-analyse.',[['CLAUDE.md','consignes pour Claude Code'],['AGENTS.md','consignes pour les autres agents'],['.claude/commands','commandes du projet'],['.agents/skills','compétences partagées']]],
+devcontainer:['Dev Container','agent isolé','Un conteneur de développement prêt pour un agent, avec un pare-feu qui limite ses accès réseau.',[['.devcontainer/devcontainer.json','configuration'],['.devcontainer/init-firewall.sh','règles réseau']]],
+
+commit:['Commit','fix/… ou feat/…','Chaque correctif ou fonctionnalité part de develop, sur sa propre branche, poussée ensuite sur GitHub.',[['docs/dev/contribuer/conventions.md','règles de contribution'],['.claude/commands/commit.md','préparation du commit']]],
+pr:['Pull request','vers develop','Propose la branche à la relecture et déclenche les contrôles. Les fusions vers develop et main exigent trois contrôles verts : Tests Backend, Code Quality et Lint.',[['.github/pull_request_template.md','modèle de description'],[CI,'déclenchée sur pull_request'],['!Réglages GitHub','protection des branches develop et main']],'Docs et GitGuardian s’exécutent aussi, mais ne figurent pas parmi les contrôles obligatoires.'],
+develop:['develop','branche d’intégration','Rassemble les travaux terminés en attendant la prochaine version. Rien n’est déployé depuis cette branche.',[[DEP,'section « Faire une release »'],['!Réglages GitHub','branche protégée']]],
+release:['release/vX.Y.Z','PR vers main','Prépare la version. Le changelog est écrit dans la description de la PR, sous un titre « ## vX.Y.Z » : il devient le texte de la release GitHub.',[[DEP,'section « Faire une release »'],[CD,'job release, qui relit cette PR']]],
+main:['main','merge commit','Contient le code livrable. La PR de release y entre par un merge commit, jamais en squash ni en rebase, pour que develop garde l’historique. Dokploy lit compose.vps.yaml sur cette branche.',[[DEP,'règle de fusion'],[CI,'relancée à chaque push sur main'],['!Réglages GitHub','branche protégée']]],
+tag:['Tag vX.Y.Z','lance la livraison','Pousser un tag qui commence par un v minuscule démarre la mise en production. C’est le seul geste nécessaire.',[[CD,'on: push: tags: v*'],['.claude/commands/release.md','commande de préparation du tag']],'Lancer le workflow à la main déploie aussi en production, quelle que soit la branche choisie.'],
+
+captures:['Captures du guide','Playwright','Démarre la pile de développement avec ses données de démonstration et photographie l’application pour le guide. Si une image manque ou est vide, la livraison s’arrête ici.',[[CD,'job captures'],['docs/captures/run.ts','prise des captures'],['docs/scripts/check-captures.ts','vérification']],'En urgence, l’option reuse_captures reprend les images de la dernière release.'],
+build:['Image Docker','appli, API et guide','Construit une seule image avec le backend, l’interface Vue compilée, le guide et la CLI Infisical, puis la pousse sur GHCR.',[[CD,'job build'],['Dockerfile','étapes frontend_builder, docs_builder, infisical_cli, frankenphp_prod']]],
+ghcr:['GHCR','registre d’images : latest, vX.Y.Z, sha','Conserve les images publiées. La production utilise latest ; les étiquettes de version servent à revenir en arrière.',[[CD,'ghcr.io/zeggriim2/fraiszen-app'],[VPS,'image et pull_policy: always'],[DEP,'section « Rollback »']]],
+deploy:['Appel à Dokploy','par son API','Demande à Dokploy de redéployer le service. Le job s’arrête dès que la demande est acceptée ; la suite se lit dans Dokploy.',[[CD,'job deploy'],['!Environnement GitHub « production »','DOKPLOY_URL, DOKPLOY_API_KEY, DOKPLOY_COMPOSE_ID']]],
+ghrelease:['Release GitHub','après l’appel à Dokploy','Publie la version avec le changelog de la PR, les notes générées par GitHub et l’archive des captures.',[[CD,'job release']]],
+
+dokploy:['Dokploy','pilote le déploiement','Relit compose.vps.yaml sur main, tire l’image latest et relance le conteneur php. La base et ses volumes sont conservés.',[[VPS,'pile de production'],[DEP,'section « Configuration Dokploy »']],'Le déploiement automatique de Dokploy est désactivé, selon la documentation : seule une livraison le déclenche.'],
+php:['Conteneur php','démarre dans cet ordre','with-secrets lit les secrets, docker-entrypoint attend la base, applique les migrations et prépare le cache, puis FrankenPHP sert l’application, le guide et l’API.',[[VPS,'service php'],['frankenphp/with-secrets.sh','lecture des secrets'],['frankenphp/docker-entrypoint.sh','attente de la base, migrations, cache'],['Dockerfile','ENTRYPOINT de frankenphp_prod']],'Le site renvoie des 404 pendant 15 à 20 secondes au redémarrage, d’après la documentation.'],
+traefik:['Traefik','HTTPS et routage','Reçoit les visiteurs, redirige HTTP vers HTTPS, obtient le certificat Let’s Encrypt, ajoute les en-têtes de sécurité et transmet à php sur le port 80.',[[VPS,'labels traefik.*, réseau dokploy-network']],'Traefik est fourni par Dokploy. Ne pas ajouter de domaine dans son onglet Domains.'],
+site:['fraiszen.zeggriim.fr','le site en ligne','L’adresse publique. Elle sert l’application Vue, l’API sous /api et le guide sous /aide/.',[['frankenphp/Caddyfile','répartition des adresses'],['!Variable SERVER_NAME_PUBLIC','définie dans Dokploy']]],
+mysql:['MySQL 8','réseau interne','La base de production. Elle n’est joignable que par le réseau interne de la pile et ses données vivent dans le volume database_data.',[[VPS,'service database, réseau internal']]],
+infisical:['Infisical','secrets, lus au démarrage','Coffre-fort des secrets de l’application. S’il est configuré mais injoignable, le conteneur refuse de démarrer plutôt que de tourner sans secrets.',[['frankenphp/with-secrets.sh','connexion et injection'],[VPS,'variables INFISICAL_*'],['Dockerfile','CLI en version figée, empreinte vérifiée'],[DEP,'section « Secrets (Infisical) »']],'Les identifiants MySQL et l’accès à Infisical restent dans Dokploy.'],
+
+stripe:['Stripe','paiement','Encaisse les abonnements mensuels et annuels, ouvre le portail client et prévient l’application par webhook à chaque changement.',[['src/Billing/Infrastructure/Stripe','paiement et résiliation'],['src/Billing/Infrastructure/Http/Billing/WebhookController.php','réception du webhook'],[VPS,'variables STRIPE_*']]],
+brevo:['Brevo','emails (SMTP)','Achemine l’email de réinitialisation du mot de passe, le seul envoyé par l’application.',[['config/packages/mailer.yaml','MAILER_DSN'],['src/Auth/Application/Command/RequestPasswordReset','envoi de l’email'],[DEP,'choix de Brevo']]],
+ors:['openrouteservice','distances en voiture','Calcule la distance entre deux adresses pour les trajets. L’appel part du serveur.',[['config/packages/framework.yaml','client openrouteservice, ORS_API_KEY'],['src/Expense/Application/Query/GetDistance','calcul de la distance']]],
+adresse:['API Adresse','saisie des adresses','Propose des adresses pendant la saisie. L’appel part directement du navigateur, vers api-adresse.data.gouv.fr.',[['frontend/src/composables/useAddressAutocomplete.ts','appel et tri des résultats']]],
+feries:['Jours fériés','calendrier officiel','Fournit les jours fériés de métropole depuis calendrier.api.gouv.fr. L’appel part du serveur.',[['config/packages/framework.yaml','client datagouv'],['src/SharedKernel/Infrastructure/PublicHoliday/PublicHolidayApiClient.php','lecture du calendrier']]],
+fonts:['Google Fonts','police Inter','Livre la police Inter. Elle est chargée par le navigateur à l’ouverture de l’application.',[['frontend/index.html','feuille de style Inter']]],
+
+c1:['Tests Backend','','Lance les tests unitaires Pest du backend.',[[CI,'job tests-backend'],['tests/Unit','les tests'],['phpunit.dist.xml','réglages']],'Les tests navigateur de tests/Browser ne tournent pas en CI.'],
+c2:['Code Quality','','Vérifie le style avec PHP CS Fixer, analyse le code avec PHPStan (niveau 8) et Psalm (niveau 4), contrôle les types TypeScript et lance les tests du frontend.',[[CI,'job quality'],['.php-cs-fixer.dist.php','règles de style'],['phpstan.neon','niveau 8'],['psalm.xml','niveau 4, plugin Symfony'],['frontend/package.json','typecheck et test']]],
+c3:['Docs','','Teste et construit le site complet puis le site public, et vérifie qu’aucune page technique ne fuit dans ce dernier.',[[CI,'job docs'],['docs/package.json','scripts test, build et check:public']]],
+c4:['Lint','','Passe Super-Linter sur le reste : workflows GitHub Actions, scripts shell, HTML, JSON, YAML, XML et recherche de secrets avec Gitleaks.',[[CI,'job lint, super-linter v8.7.0'],['.github/linters','réglages Actionlint et Zizmor']]],
+c5:['GitGuardian','','Cherche des secrets oubliés dans chaque PR.',[['!Application GitHub','installée sur le dépôt, sans fichier de configuration']]]
+};
+const WHERE={poste:'Poste de travail',depot:'Dépôt GitHub',livraison:'Livraison, GitHub Actions',prod:'Production, VPS Hostinger',services:'Service externe'};
+
+/* Étapes : via = points traversés, at = arrêt, lit = éléments éclairés */
+const S=[
+{at:'compose',via:[],lit:['frankenphp','mysqldev','vue','mailpit'],t:'Développer en local',p:'Docker Compose lance Symfony, MySQL, Vue et une boîte mail de test. Task sert de télécommande.'},
+{at:'commit',via:['compose'],lit:[],t:'Enregistrer le travail',p:'Le changement est enregistré sur sa propre branche, partie de develop, puis poussé sur GitHub.'},
+{at:'pr',via:['commit'],lit:['c1','c2','c3','c4','c5'],t:'Ouvrir une pull request',p:'La CI lance ses quatre contrôles et GitGuardian cherche des secrets. Les tests, la qualité et le lint doivent être verts pour fusionner.'},
+{at:'develop',via:['pr'],lit:[],t:'Fusionner dans develop',p:'Les travaux terminés s’y accumulent jusqu’à la prochaine version. Rien n’est encore déployé.'},
+{at:'release',via:['develop'],lit:['c1','c2','c3','c4','c5'],t:'Préparer la version',p:'Une branche de release ouvre une PR vers main, avec le changelog. Les mêmes contrôles repassent.'},
+{at:'main',via:['release'],lit:[],t:'Fusionner dans main',p:'Toujours par un merge commit, pour que develop et main gardent le même historique.'},
+{at:'tag',via:['main'],lit:[],t:'Poser le tag',p:'Pousser le tag vX.Y.Z déclenche la livraison. À partir d’ici, tout est automatique.'},
+{at:'captures',via:['tag'],lit:[],t:'Photographier l’application',p:'Playwright refait les captures du guide sur une pile neuve. Un échec arrête la livraison avant toute mise en ligne.'},
+{at:'build',via:['captures'],lit:['ghcr'],t:'Construire l’image',p:'Le backend, l’interface et le guide sont réunis dans une seule image Docker, rangée sur GHCR.'},
+{at:'deploy',via:['build'],lit:['ghrelease'],t:'Demander le déploiement',p:'GitHub Actions appelle l’API de Dokploy, puis publie la release GitHub avec son changelog.'},
+{at:'php',via:['deploy','dokploy'],lit:['dokploy','infisical','mysql','ghcr'],t:'Redémarrer l’application',p:'Dokploy tire la nouvelle image. Le conteneur lit ses secrets dans Infisical, migre la base, puis démarre.'},
+{at:'site',via:['php','traefik'],lit:['traefik','stripe','brevo','ors','adresse','feries','fonts'],t:'La version est en ligne',p:'Traefik sert le site en HTTPS. L’application s’appuie sur six services externes, dont Stripe pour les paiements.'}
+];
+/* Liaisons annexes : [de, vers, libellé, large seulement] */
+const E=[['build','ghcr','push'],['captures','ghrelease','archive'],['ghcr','php','pull',1],['infisical','php','secrets'],['php','mysql','SQL'],['php','services','HTTPS',1]];
+
+/* Rendu des éléments */
+for(const box of $$('[data-nodes]'))box.insertAdjacentHTML('beforeend',box.dataset.nodes.split(' ').map(id=>{
+  const [n,s]=N[id],stop=S.some(x=>x.at===id||x.via.includes(id));
+  const inner=id==='php'?'<span class="inner"><span>1. secrets</span><span>2. migrations</span><span>3. FrankenPHP</span></span>':'';
+  return `<button type="button" class="node${stop?' stop':''}" id="n-${id}" data-id="${id}" aria-haspopup="dialog"><b>${esc(n).replace('n.z','n.<wbr>z').replace('routes','route<wbr>s')}</b><small>${esc(s)}</small>${inner}</button>`}).join(''));
+$('#checks').insertAdjacentHTML('beforeend',['c1','c2','c3','c4','c5'].map(id=>`<button type="button" id="n-${id}" data-id="${id}" aria-haspopup="dialog"><i></i>${esc(N[id][0])}</button>`).join(''));
+$('#bar').innerHTML=S.map(()=>'<i></i>').join('');
+
+/* Tracé des liaisons */
+const stage=$('#stage'),svg=$('#wires'),NS='http://www.w3.org/2000/svg';
+const el=id=>id==='services'?$('#services'):$('#n-'+id);
+let legs=[],dot,halo;
+const box=id=>{const s=stage.getBoundingClientRect(),r=el(id).getBoundingClientRect();return{l:r.left-s.left,r:r.right-s.left,t:r.top-s.top,b:r.bottom-s.top,x:(r.left+r.right)/2-s.left,y:(r.top+r.bottom)/2-s.top}};
+/* Renvoie les points d'une liaison orthogonale, droite si les boîtes se font face */
+function route(a,b){
+  const A=box(a),B=box(b),ox=[Math.max(A.l,B.l),Math.min(A.r,B.r)],oy=[Math.max(A.t,B.t),Math.min(A.b,B.b)];
+  if(ox[1]-ox[0]>36){const x=(ox[0]+ox[1])/2;return A.y<B.y?[[x,A.b],[x,B.t]]:[[x,A.t],[x,B.b]]}
+  if(oy[1]-oy[0]>14){const y=(oy[0]+oy[1])/2;return A.x<B.x?[[A.r,y],[B.l,y]]:[[A.l,y],[B.r,y]]}
+  if(b==='services'){const x=A.r-28,y=B.b-34;return[[x,A.b],[x,y],[B.l,y]]}
+  const x=A.x<B.x?A.r:A.l;return[[x,A.y],[B.x,A.y],[B.x,A.y<B.y?B.t:B.b]];
+}
+function d(p){
+  let o=`M${p[0]}`;
+  for(let i=1;i<p.length-1;i++){const [a,b,c]=[p[i-1],p[i],p[i+1]],u=Math.hypot(b[0]-a[0],b[1]-a[1]),v=Math.hypot(c[0]-b[0],c[1]-b[1]),r=Math.min(14,u/2,v/2);
+    o+=`L${b[0]+(a[0]-b[0])/u*r} ${b[1]+(a[1]-b[1])/u*r}Q${b} ${b[0]+(c[0]-b[0])/v*r} ${b[1]+(c[1]-b[1])/v*r}`}
+  return o+`L${p[p.length-1]}`;
+}
+const inProd=p=>{const r=$('#prod').getBoundingClientRect(),s=stage.getBoundingClientRect();return p[0]>r.left-s.left&&p[0]<r.right-s.left&&p[1]>r.top-s.top&&p[1]<r.bottom-s.top};
+function draw(){
+  const wide=innerWidth>=1200;
+  let h='<defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="context-stroke"/></marker>'+['rail','rasp'].map(c=>`<marker id="m-${c}" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--${c})"/></marker>`).join('')+'</defs>';
+  let txt='';
+  for(const [a,b,l,w] of E){
+    if(w&&!wide)continue;
+    const p=route(a,b),m=p[p.length-1],q=p[p.length-2],vert=Math.abs(m[0]-q[0])<1,len=Math.hypot(m[0]-q[0],m[1]-q[1]);
+    const mid=[(m[0]+q[0])/2,(m[1]+q[1])/2],pr=inProd(mid),col=pr?'var(--prod-soft)':'var(--control)';
+    h+=`<path d="${d(p)}" fill="none" stroke="${col}" stroke-width="1.75" stroke-dasharray="5 4" marker-end="url(#ar)"/>`;
+    if(b==='services'){txt+=`<text x="${p[0][0]-8}" y="${p[1][1]-14}" font-size="13" text-anchor="end" fill="var(--prod-soft)">${l}</text>`;continue}
+    if(vert&&len>=24)txt+=`<text x="${mid[0]+8}" y="${mid[1]+4}" font-size="13" fill="${pr?'var(--prod-soft)':'var(--soft)'}">${l}</text>`;
+    else if(!vert&&len>=34)txt+=`<text x="${mid[0]}" y="${mid[1]-6}" font-size="13" text-anchor="middle" fill="${pr?'var(--prod-soft)':'var(--soft)'}">${l}</text>`;
+  }
+  legs=S.map((s,i)=>{const stops=[...s.via,s.at],out=[];for(let k=0;k<stops.length-1;k++)out.push(route(stops[k],stops[k+1]));return out});
+  let k=0;
+  const base=[],trail=[];
+  legs=legs.map(g=>g.map(p=>{const dd=d(p);base.push(`<path d="${dd}" fill="none" stroke="var(--rail)" stroke-width="4" marker-end="url(#m-rail)"/>`);trail.push(`<path id="t${k}" d="${dd}" fill="none" stroke="var(--rasp)" stroke-width="4"/>`);return k++}));
+  svg.innerHTML=h+base.join('')+trail.join('')+txt+'<circle id="halo" r="15" fill="var(--rasp)" opacity=".25"/><circle id="dot" r="8" fill="var(--rasp)" stroke="var(--surface)" stroke-width="3"/>';
+  legs=legs.map(g=>g.map(i=>{const e=$('#t'+i),L=e.getTotalLength();e.style.strokeDasharray=`${L} ${L+10}`;return{e,L}}));
+  dot=$('#dot');halo=$('#halo');paint(true);
+}
+
+/* Lecture */
+const MOVE=1100,still=matchMedia('(prefers-reduced-motion: reduce)');
+const DUR=S.map(s=>Math.max(4200,(s.t.length+s.p.length)*42)+(s.via.length?MOVE:0));
+let i=0,t=0,playing=false,last=0,raf=0,shown=-1,follow=false,ended=false;
+const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
+function paint(force){
+  const g=legs[i]||[],total=g.reduce((a,l)=>a+l.L,0),k=g.length?ease(Math.min(1,t/(MOVE*Math.max(1,g.length*.8)))):1;
+  let run=total*k;
+  legs.forEach((q,n)=>q.forEach(l=>{
+    let v=n<i?l.L:0;
+    if(n===i){v=Math.max(0,Math.min(l.L,run));run-=l.L}
+    l.e.style.strokeDashoffset=l.L-v;l.e.style.visibility=v>0?'visible':'hidden';l.e.style.markerEnd=v>=l.L?'url(#m-rasp)':'none';l.v=v}));
+  const arrived=k>=1,moving=g.find(l=>l.v<l.L&&l.v>0)||(!arrived&&g[0]);
+  if(dot){const s=moving&&!arrived;dot.style.visibility=halo.style.visibility=s?'visible':'hidden';
+    if(s){const p=moving.e.getPointAtLength(moving.v);for(const c of[dot,halo]){c.setAttribute('cx',p.x);c.setAttribute('cy',p.y)}}}
+  const n=Math.max(0,t-(total?MOVE:0));
+  const st=S[i],lit=arrived?st.lit.filter((_,x)=>n>=x*260||!playing):[];
+  const key=i+'|'+arrived+'|'+lit.length+'|'+ended;
+  if(force||key!==shown){shown=key;
+    const past=new Set(S.slice(0,i).flatMap(s=>[s.at,...s.via,...s.lit]));
+    for(const b of $$('[data-id]')){const id=b.dataset.id;
+      b.classList.toggle('on',arrived&&id===st.at);b.classList.toggle('lit',lit.includes(id));
+      b.classList.toggle('done',past.has(id)&&!(arrived&&id===st.at)&&!lit.includes(id))}
+  }
+  [...$('#bar').children].forEach((b,x)=>b.style.setProperty('--f',x<i?1:x>i?0:Math.min(1,t/DUR[i])));
+}
+function caption(){
+  $('#cap-t').innerHTML=`<span>${i+1} sur ${S.length}</span> ${esc(S[i].t)}`;$('#cap-p').textContent=fr(S[i].p);
+  $('#prev').disabled=i===0;$('#next').disabled=i===S.length-1;
+}
+function buttons(){
+  $('#play-t').textContent=playing?'Pause':'Lecture';
+  $('#ico').setAttribute('d',playing?'M4 3h4.4v14H4zM11.6 3H16v14h-4.4z':'M5 2.6v14.8L17 10z');
+  $('#cap').setAttribute('aria-live',playing?'off':'polite');
+}
+/* Garde l'étape visible quand le schéma dépasse l'écran */
+function reveal(){
+  if(!follow)return;
+  const r=el(S[i].at).getBoundingClientRect(),bottom=innerHeight-$('#player').offsetHeight;
+  if(r.top<70||r.bottom>bottom-40)scrollTo({top:Math.max(0,scrollY+r.top-(bottom-r.height)*.42),behavior:still.matches?'auto':'smooth'});
+}
+function go(n,at=0){i=Math.max(0,Math.min(S.length-1,n));t=at;ended=false;caption();paint(true);reveal()}
+function tick(now){
+  if(!playing)return;
+  t+=Math.min(60,now-last);last=now;
+  if(t>=DUR[i]){if(i<S.length-1){i++;t=0;caption();reveal()}else{t=DUR[i];ended=true;setPlay(false);paint(true);return}}
+  paint();raf=requestAnimationFrame(tick);
+}
+function setPlay(on){
+  cancelAnimationFrame(raf);
+  if(on&&still.matches){if(ended||i===S.length-1)go(0,1e6);else go(i+1,1e6);return}
+  playing=on;
+  if(on){if(ended||(i===S.length-1&&t>=DUR[i]))go(0);last=performance.now();raf=requestAnimationFrame(tick)}
+  buttons();paint(true);
+}
+function step(n){const was=playing;setPlay(false);follow=true;const back=n<0;go(i+n,back||still.matches?1e6:0);
+  if(!back&&!still.matches){if(was)setPlay(true);else glide()}}
+/* Hors lecture, joue seulement le déplacement vers l'étape demandée */
+function glide(){
+  const target=i;last=performance.now();
+  const f=now=>{if(playing||i!==target)return;t+=Math.min(60,now-last);last=now;paint();if(t<MOVE*2)raf=requestAnimationFrame(f);else{t=1e6;paint(true)}};
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(f);
+}
+$('#play').onclick=()=>{follow=true;setPlay(!playing)};
+$('#replay').onclick=()=>{follow=true;setPlay(false);go(0,still.matches?1e6:0);if(!still.matches)setPlay(true)};
+$('#prev').onclick=()=>step(-1);
+$('#next').onclick=()=>step(1);
+for(const ev of['wheel','touchmove'])addEventListener(ev,()=>{follow=false},{passive:true});
+addEventListener('keydown',e=>{
+  if(/^(Page|Home|End|ArrowUp|ArrowDown|Tab)/.test(e.key))follow=false;
+  if($('#dlg').open||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowRight'&&i<S.length-1){e.preventDefault();step(1)}
+  else if(e.key==='ArrowLeft'&&i>0){e.preventDefault();step(-1)}
+  else if(e.key===' '&&!e.target.closest('button,a')){e.preventDefault();$('#play').click()}
+});
+
+/* Détail */
+const dlg=$('#dlg');
+function open(id){
+  const [n,,role,files,tip]=N[id],z=el(id).closest('.zone');
+  setPlay(false);
+  const at=S.findIndex(s=>s.at===id);if(at>=0){follow=false;go(at,1e6)}
+  $('#d-t').textContent=n;$('#where').textContent=WHERE[z.id];$('#d-p').textContent=fr(role);
+  $('#d-f').innerHTML=files.map(([f,w])=>`<li>${f[0]==='!'?`<b>${esc(f.slice(1))}</b><br>`:`<a href="${REPO+f}" target="_blank" rel="noopener">${esc(f)}</a>`}${esc(fr(w))}</li>`).join('');
+  $('#tip').hidden=!tip;$('#tip').textContent=fr(tip||'');
+  dlg.showModal();dlg.scrollTop=0;$('#close').focus();
+}
+stage.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)open(b.dataset.id)});
+$('#close').onclick=()=>dlg.close();
+dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientY<r.top)dlg.close()}});
+
+caption();buttons();draw();
+const ro=new ResizeObserver(()=>draw());ro.observe(stage);
+document.fonts?.ready.then(draw);
+/* Mouvement réduit : schéma complet et fixe. Sinon, lecture automatique. */
+if(still.matches)go(S.length-1,1e6);else setTimeout(()=>{if(!dlg.open&&i===0&&t===0){follow=scrollY<40;setPlay(true)}},700);
+}
+</script>
+</body>
+</html>

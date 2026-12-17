@@ -1,0 +1,44 @@
+---
+name: Pages — Schéma
+
+# Publie docs/schema/ sur GitHub Pages : https://zeggriim2.github.io/fraisZen/
+# Prérequis (une fois) : Settings → Pages → Source « GitHub Actions ».
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'docs/schema/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch: ~
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Publier le schéma
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Upload docs/schema
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/schema
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
