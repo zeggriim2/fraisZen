@@ -31,3 +31,18 @@ Avant le build de l'image, `cd-prod.yml` exécute le job `captures` (`build` en 
 
 Un échec à n'importe quelle étape arrête la release : l'image n'est ni construite ni déployée. Pour un correctif urgent, le lancement manuel (`workflow_dispatch`) propose l'entrée `reuse_captures`, qui reprend `captures.zip` de la dernière release au lieu de relancer la pile.
 
+## Schéma du déploiement (GitHub Pages)
+
+`docs/schema/index.html` est une page autonome qui présente les outils du projet et le trajet d'un commit jusqu'à la production.
+Le workflow `.github/workflows/pages.yml` la publie sur https://zeggriim2.github.io/fraisZen/ à chaque changement de `docs/schema/` sur `main`.
+Prérequis, une seule fois : dépôt GitHub → Settings → Pages → Source « GitHub Actions ».
+
+Le contenu est écrit à la main : le mettre à jour quand un outil, un job ou une étape de livraison change. Régénérer ensuite
+les aperçus animés du README (`apercu-clair.gif`, `apercu-sombre.gif`), depuis `docs/` :
+
+```bash
+npx playwright install chromium   # une seule fois
+npm run schema:apercu             # nécessite aussi ffmpeg
+```
+
+La page et les aperçus sont publics : n'y mettre ni secret, ni adresse IP, ni note interne.

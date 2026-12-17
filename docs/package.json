@@ -14,7 +14,8 @@
     "test": "node --test \"tests/**/*.test.ts\"",
     "captures": "node captures/run.ts",
     "check:captures": "node scripts/check-captures.ts",
-    "captures:placeholders": "node scripts/create-capture-placeholders.ts"
+    "captures:placeholders": "node scripts/create-capture-placeholders.ts",
+    "schema:apercu": "node scripts/schema-apercu.ts"
   },
   "devDependencies": {
     "playwright": "^1.65.2",

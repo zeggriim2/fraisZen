@@ -160,6 +160,15 @@ La CI vérifie à chaque push : PHP CS Fixer · PHPStan (niveau 5) · Psalm · T
 
 ## Déploiement
 
+<a href="https://zeggriim2.github.io/fraisZen/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/schema/apercu-sombre.gif">
+    <img src="docs/schema/apercu-clair.gif" alt="Schéma animé : un commit part du poste de travail, passe par une pull request, develop, une branche de release, main et un tag, puis GitHub Actions construit l'image et Dokploy la déploie sur le VPS.">
+  </picture>
+</a>
+
+[Ouvrir le schéma interactif](https://zeggriim2.github.io/fraisZen/) : lecture étape par étape, rôle et fichiers de configuration de chaque outil.
+
 La production (**https://fraiszen.zeggriim.fr**) tourne sur un VPS piloté par [Dokploy](https://docs.dokploy.com/).
 Le déploiement est déclenché automatiquement par un tag Git sur `main` (`v` minuscule) :
 
